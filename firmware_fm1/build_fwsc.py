@@ -149,25 +149,28 @@ def build_app():
         "-Isrc",
     ]
     cflags = [
-        "-O2", "-ffunction-sections", "-fno-builtin",
+        "-mcpu=r3", "-O2", "-ffunction-sections", "-fno-builtin",
         "-Wall", "-Wno-unused-function", "-Wno-initializer-overrides",
         "-Wno-unused-parameter", *inc
     ]
-    run_tc("cc", "-c", BSP / "chip" / "crt0.S",    "-o", OUT / "crt0.o")
-    run_tc("cc", "-c", BSP / "chip" / "fm1_vec.S", "-o", OUT / "fm1_vec.o")
-    run_tc("cc", "-c", BSP / "chip" / "fm1_isr.S", "-o", OUT / "fm1_isr.o")
+    run_tc("cc", "-mcpu=r3", "-c", BSP / "chip" / "crt0.S",    "-o", OUT / "crt0.o")
+    run_tc("cc", "-mcpu=r3", "-c", BSP / "chip" / "fm1_vec.S", "-o", OUT / "fm1_vec.o")
+    run_tc("cc", "-mcpu=r3", "-c", BSP / "chip" / "fm1_isr.S", "-o", OUT / "fm1_isr.o")
     run_tc("cc", *cflags, "-c", FW1 / "hexagon78_fm1.c", "-o", OUT / "hexagon78_fm1.o")
 
     elf = OUT / "hexagon78.elf"
+    rt_lib = str(get_toolchain() / "pi32v2" / "lib" / "r3" / "libcompiler_rt.a")
+    if container_cmd():
+        rt_lib = "/opt/jieli/pi32v2/lib/r3/libcompiler_rt.a"
     run_tc("pi32v2/bin/ld", "--gc-sections", "-T", FW1 / "app.ld",
            OUT / "crt0.o", OUT / "fm1_vec.o", OUT / "fm1_isr.o", OUT / "hexagon78_fm1.o",
-           "-o", elf)
+           rt_lib, "-o", elf)
 
     run_tc("common/bin/objcopy", "-O", "binary", "-j", ".text",     elf, OUT / "text.bin")
     run_tc("common/bin/objcopy", "-O", "binary", "-j", ".data",     elf, OUT / "data.bin")
     run_tc("common/bin/objcopy", "-O", "binary", "-j", ".ram_text", elf, OUT / "ramtext.bin")
     syms = run_tc("common/bin/objdump", "-t", elf)
-    rt   = run_tc("common/bin/objdump", "-d", "-j", ".ram_text", elf)
+    rt   = run_tc("common/bin/objdump", "-d", "-mcpu=r3", "-j", ".ram_text", elf)
 
     start = symv(syms, "_start")
     assert start == APP_XIP, f"_start={start:#x} != {APP_XIP:#x}"
