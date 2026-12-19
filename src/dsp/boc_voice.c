@@ -350,8 +350,8 @@ static inline float render_layer_b(boc_voice_t *v, const layer_b_coeffs_t *c, fl
             float h3 = boc_fast_sin_turn(p * 3.0f) * (0.18f + 0.15f * feedback);
             float n = boc_pink_next(&v->pink, &v->rng);
             float chiff = svf_bp_tick(n, c->bp1_a1, c->bp1_a2, c->bp1_a3, &v->bp1_ic1, &v->bp1_ic2);
-            float flute = (h1 * 0.78f + h2 + h3) + chiff * (0.35f + breath * 1.45f) * (0.35f + 0.65f * env_val);
-            return boc_fast_tanh(flute * 1.05f) * 0.70f;
+            float flute = (h1 * 0.84f + h2 + h3) + chiff * (0.10f + breath * 0.38f) * (0.25f + 0.75f * env_val);
+            return boc_fast_tanh(flute * 1.05f) * 0.74f;
         }
 
         case BOC_BMODE_COMBO_ORGAN: {
@@ -400,8 +400,8 @@ static inline float render_layer_b(boc_voice_t *v, const layer_b_coeffs_t *c, fl
             v->phase_b_mod += dt * 1.0055f; if (v->phase_b_mod >= 1.0f) v->phase_b_mod -= 1.0f;
             float saw1 = 2.0f * v->phase_b_car - 1.0f - boc_polyblep_fast(v->phase_b_car, dt, inv_dt);
             float saw2 = 2.0f * v->phase_b_mod - 1.0f;
-            float air  = boc_pink_next(&v->pink, &v->rng) * (0.12f + breath * 0.45f);
-            float src  = (saw1 + saw2) * 0.45f + air;
+            float air  = boc_pink_next(&v->pink, &v->rng) * (0.03f + breath * 0.14f);
+            float src  = (saw1 + saw2) * 0.48f + air;
 
             float f1 = svf_bp_tick(src, c->bp1_a1, c->bp1_a2, c->bp1_a3, &v->bp1_ic1, &v->bp1_ic2);
             float f2 = svf_bp_tick(src, c->bp2_a1, c->bp2_a2, c->bp2_a3, &v->bp2_ic1, &v->bp2_ic2);
@@ -461,8 +461,8 @@ static inline float render_layer_b(boc_voice_t *v, const layer_b_coeffs_t *c, fl
             float h5 = boc_fast_sin_turn(p * 5.0f) * (0.10f + 0.16f * feedback);
             float n = boc_pink_next(&v->pink, &v->rng);
             float edge = svf_bp_tick(n, c->bp1_a1, c->bp1_a2, c->bp1_a3, &v->bp1_ic1, &v->bp1_ic2);
-            float rec = h1 + h3 + h5 + edge * (0.40f + breath * 1.35f) * (0.45f + 0.55f * env_val);
-            return boc_fast_tanh(rec * 1.12f) * 0.68f;
+            float rec = h1 + h3 + h5 + edge * (0.12f + breath * 0.36f) * (0.30f + 0.70f * env_val);
+            return boc_fast_tanh(rec * 1.12f) * 0.72f;
         }
     }
 }
@@ -586,7 +586,7 @@ void boc_voice_process_block(boc_voice_t *v,
                        + ((v->current_note - 60.0f) * (1.0f / 48.0f)) * keytrack * 0.40f
                        + (v->velocity - 0.5f) * vel_to_filt * 0.35f
                        + (v->cal_cutoff_ratio + v->drift_filt_val * 0.12f) * effective_drift;
-    float vel_amp = (0.35f + 0.65f * v->velocity) * lfo_amp_mod * 0.55f;
+    float vel_amp = (0.45f + 0.55f * v->velocity) * lfo_amp_mod * 0.94f;
     float pan_l   = v->pan_l;
     float pan_r   = v->pan_r;
 

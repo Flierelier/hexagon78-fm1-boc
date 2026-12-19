@@ -29,8 +29,8 @@
 #else
 #define BOC_MAX_VOICES      8
 #endif
-#define BOC_NUM_PAGES       10
-#define BOC_ENCODERS_PAGE   7
+#define BOC_NUM_PAGES       20
+#define BOC_ENCODERS_PAGE   4
 #define BOC_NUM_BANKS       8
 #define BOC_PRESETS_BANK    16
 #define BOC_NUM_PRESETS     (BOC_NUM_BANKS * BOC_PRESETS_BANK) /* 128 Presets! */
@@ -255,6 +255,7 @@ typedef enum {
     P_VARISPEED_CENTS,   /* -50..+50 cents (classic BoC off-pitch cassette tuning!) */
     P_REV_SWELL,         /* 0..1 (backwards-tape slow-gear swell curve!) */
 
+    P_SCALE,             /* 0..5 (Chromatic / Minor / Dorian / Mixolydian / Major / Pentatonic) */
     P_MASTER_VOL,
 
     P_COUNT

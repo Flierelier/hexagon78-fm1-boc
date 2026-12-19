@@ -96,21 +96,40 @@ const boc_param_meta_t g_boc_param_meta[P_COUNT] = {
     [P_VARISPEED_CENTS] = {"Varispeed",    "VARI", -50.0f, 50.0f, 0.0f, 1},
     [P_REV_SWELL]       = {"Rev Swell",    "SWEL",  0.0f, 1.0f, 0.0f, 0},
 
-    [P_MASTER_VOL]      = {"Master Vol",   "VOL",   0.0f, 1.0f, 0.82f, 0}
+    [P_SCALE]           = {"Key Scale",    "SCAL",  0.0f, 5.0f, 0.0f, 1},
+    [P_MASTER_VOL]      = {"Master Vol",   "VOL",   0.0f, 1.0f, 0.85f, 0}
 };
 
-/* 10 Hardware Pages mapped to the M-VAVE FM-1's 7 rotary encoders */
+/* 20 Crystal-Clear 4-Knob Pages matching physical FM-1 buttons (K1..K4 left-to-right!) */
 const boc_ui_page_t g_boc_ui_pages[BOC_NUM_PAGES] = {
-    {"PERFORMANCE", "PERF", {P_FILT_CUTOFF, P_FILT_RESO, P_LAYER_MIX, P_VOICE_DRIFT, P_TAPE_AGE, P_DELAY_MIX, P_REVERB_MIX}},
-    {"OSC A ANALOG","OSCA", {P_OSC_A_WAVE, P_OSC_A_DETUNE, P_OSC_A_SUB, P_OSC_A_PWM, P_OSC_A_NOISE, P_OSC_A_OCTAVE, P_PITCH_SAG}},
-    {"OSC B HAUNT", "OSCB", {P_OSC_B_MODE, P_OSC_B_RATIO, P_OSC_B_INDEX, P_OSC_B_FEEDBACK, P_OSC_B_BREATH, P_OSC_B_OCTAVE, P_LAYER_MIX}},
-    {"MULTI FILTER","FILT", {P_FILT_TYPE, P_FILT_CUTOFF, P_FILT_RESO, P_FILT_ENV_AMT, P_FILT_DRIVE, P_FILT_HPF, P_FILT_KEYTRACK}},
-    {"ENVELOPES",   "ENV",  {P_AMP_ATTACK, P_AMP_DECAY, P_AMP_SUSTAIN, P_AMP_RELEASE, P_FILT_ATTACK, P_FILT_DECAY, P_FILT_RELEASE}},
-    {"MOD & CHORD", "MOD",  {P_LFO1_RATE, P_LFO1_DEPTH, P_LFO1_DEST, P_LFO2_RATE, P_GLIDE, P_VOICE_MODE, P_VOICE_DRIFT}},
-    {"TAPE / VHS",  "TAPE", {P_TAPE_AGE, P_TAPE_WOW, P_TAPE_FLUTTER, P_TAPE_SAT, P_TAPE_TONE, P_TAPE_DROPOUTS, P_LOFI_DEGRADE}},
-    {"MOD / DLY / RV","FX", {P_MODFX_MODE, P_CHORUS_MIX, P_DELAY_MODE, P_DELAY_TIME, P_DELAY_FEEDBACK, P_REVERB_SIZE, P_REVERB_DAMP}},
-    {"FIELD & DRONE","ATMO",{P_TEX_MODE, P_TEX_VINYL_HISS, P_DRONE_LEVEL, P_DRONE_PITCH, P_TAPE_POST_REV, P_VEL_TO_FILT, P_MASTER_VOL}},
-    {"MEDIA & ARP", "BOC",  {P_MEDIA_EQ, P_STEREO_WIDTH, P_VARISPEED_CENTS, P_REV_SWELL, P_ARP_MODE, P_ARP_BPM, P_ARP_SWING}}
+    /* HOME (0..1) */
+    {"HOME 1/2: PERF",  "PERF", {P_FILT_CUTOFF, P_FILT_RESO,   P_TAPE_AGE,     P_REVERB_MIX}},
+    {"HOME 2/2: MIX",   "MIX",  {P_LAYER_MIX,   P_VOICE_DRIFT, P_DELAY_MIX,    P_CHORUS_MIX}},
+    /* EDIT (2..6) */
+    {"EDIT 1/5: OSC A", "OSCA", {P_OSC_A_WAVE,  P_OSC_A_DETUNE,P_OSC_A_SUB,    P_OSC_A_PWM}},
+    {"EDIT 2/5: OSC B", "OSCB", {P_OSC_B_MODE,  P_OSC_B_RATIO, P_OSC_B_INDEX,  P_LAYER_MIX}},
+    {"EDIT 3/5: OSC +", "OSC+", {P_OSC_A_OCTAVE,P_OSC_B_OCTAVE,P_OSC_B_BREATH, P_OSC_B_FEEDBACK}},
+    {"EDIT 4/5: FILT",  "FILT", {P_FILT_TYPE,   P_FILT_CUTOFF, P_FILT_RESO,    P_FILT_ENV_AMT}},
+    {"EDIT 5/5: FILT+", "FLT+", {P_FILT_DRIVE,  P_FILT_HPF,    P_FILT_KEYTRACK,P_VEL_TO_FILT}},
+    /* ENV (7..8) */
+    {"ENV 1/2: AMP",    "AENV", {P_AMP_ATTACK,  P_AMP_DECAY,   P_AMP_SUSTAIN,  P_AMP_RELEASE}},
+    {"ENV 2/2: FILT",   "FENV", {P_FILT_ATTACK, P_FILT_DECAY,  P_FILT_RELEASE, P_REV_SWELL}},
+    /* LFO (9..10) */
+    {"LFO 1/2: MOD",    "LFO",  {P_LFO1_RATE,   P_LFO1_DEPTH,  P_LFO1_DEST,    P_LFO2_RATE}},
+    {"LFO 2/2: PITCH",  "PIT",  {P_GLIDE,       P_VOICE_DRIFT, P_PITCH_SAG,    P_VARISPEED_CENTS}},
+    /* FX (11..15) */
+    {"FX 1/5: TAPE",    "TAPE", {P_TAPE_AGE,    P_TAPE_WOW,    P_TAPE_FLUTTER, P_TAPE_SAT}},
+    {"FX 2/5: TONE",    "TONE", {P_TAPE_TONE,   P_TAPE_DROPOUTS,P_LOFI_DEGRADE,P_TAPE_POST_REV}},
+    {"FX 3/5: MOD+DL",  "MDLY", {P_MODFX_MODE,  P_CHORUS_MIX,  P_DELAY_MODE,   P_DELAY_MIX}},
+    {"FX 4/5: SPACE",   "SPCE", {P_DELAY_TIME,  P_DELAY_FEEDBACK,P_REVERB_SIZE,P_REVERB_DAMP}},
+    {"FX 5/5: MEDIA",   "MDIA", {P_MEDIA_EQ,    P_STEREO_WIDTH,P_REVERB_MIX,   P_VARISPEED_CENTS}},
+    /* SCL (16) */
+    {"SCL: SCALE",      "SCAL", {P_SCALE,       P_VOICE_MODE,  P_GLIDE,        P_VARISPEED_CENTS}},
+    /* ARP (17) */
+    {"ARP: ARPEGGIO",   "ARP",  {P_ARP_MODE,    P_ARP_BPM,     P_ARP_SWING,    P_VOICE_MODE}},
+    /* GLO (18..19) */
+    {"GLO 1/2: ATMO",   "ATMO", {P_TEX_MODE,    P_TEX_VINYL_HISS,P_DRONE_LEVEL,P_MASTER_VOL}},
+    {"GLO 2/2: GLOB",   "GLOB", {P_DRONE_PITCH, P_OSC_A_NOISE, P_TAPE_POST_REV,P_MEDIA_EQ}}
 };
 
 static void copy_str(char *dst, int dst_len, const char *src) {
@@ -131,6 +150,7 @@ void boc_format_param_value(boc_param_id_t id, float val, char *buf, int buf_len
     static const char *tmodes[] = {"VNL","RAN","SWR","16M","WND","VHS"};
     static const char *media[]  = {"FLT","VHS","NFB","AM","CAS"};
     static const char *arps[]   = {"OFF","UP","DN","U/D","RND","BOC"};
+    static const char *scales[] = {"CHR","MIN","DOR","MIX","MAJ","PNT"};
 
     int iv = (int)boc_floorf(val + (val >= 0.0f ? 0.5f : -0.5f));
     switch (id) {
@@ -145,6 +165,7 @@ void boc_format_param_value(boc_param_id_t id, float val, char *buf, int buf_len
         case P_TEX_MODE:        copy_str(buf, buf_len, tmodes[iv < 0 ? 0 : (iv > 5 ? 5 : iv)]); break;
         case P_MEDIA_EQ:        copy_str(buf, buf_len, media[iv < 0 ? 0 : (iv > 4 ? 4 : iv)]); break;
         case P_ARP_MODE:        copy_str(buf, buf_len, arps[iv < 0 ? 0 : (iv > 5 ? 5 : iv)]); break;
+        case P_SCALE:           copy_str(buf, buf_len, scales[iv < 0 ? 0 : (iv > 5 ? 5 : iv)]); break;
         case P_TAPE_POST_REV:   copy_str(buf, buf_len, iv ? "PST" : "PRE"); break;
         case P_OSC_A_OCTAVE:
         case P_OSC_B_OCTAVE:
@@ -161,26 +182,26 @@ void boc_format_param_value(boc_param_id_t id, float val, char *buf, int buf_len
 
 #define B_BASE \
     [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE] = 0.35f, [P_OSC_A_SUB] = 0.25f, \
-    [P_OSC_A_PWM] = 0.45f, [P_OSC_A_NOISE] = 0.06f, [P_OSC_A_OCTAVE] = 0.0f, \
+    [P_OSC_A_PWM] = 0.45f, [P_OSC_A_NOISE] = 0.0f, [P_OSC_A_OCTAVE] = 0.0f, \
     [P_VOICE_DRIFT] = 0.45f, [P_PITCH_SAG] = 0.12f, \
     [P_OSC_B_MODE] = BOC_BMODE_MELLO_FLUTE, [P_OSC_B_RATIO] = 0.30f, [P_OSC_B_INDEX] = 0.35f, \
-    [P_OSC_B_FEEDBACK] = 0.20f, [P_OSC_B_BREATH] = 0.35f, [P_OSC_B_OCTAVE] = 0.0f, [P_LAYER_MIX] = 0.35f, \
+    [P_OSC_B_FEEDBACK] = 0.20f, [P_OSC_B_BREATH] = 0.28f, [P_OSC_B_OCTAVE] = 0.0f, [P_LAYER_MIX] = 0.35f, \
     [P_FILT_TYPE] = BOC_FILT_LP24, [P_FILT_CUTOFF] = 0.50f, [P_FILT_RESO] = 0.22f, \
-    [P_FILT_ENV_AMT] = 0.20f, [P_FILT_DRIVE] = 0.25f, [P_FILT_HPF] = 0.08f, \
+    [P_FILT_ENV_AMT] = 0.20f, [P_FILT_DRIVE] = 0.22f, [P_FILT_HPF] = 0.06f, \
     [P_FILT_KEYTRACK] = 0.45f, [P_VEL_TO_FILT] = 0.30f, \
     [P_AMP_ATTACK] = 0.25f, [P_AMP_DECAY] = 0.55f, [P_AMP_SUSTAIN] = 0.80f, [P_AMP_RELEASE] = 0.55f, \
     [P_FILT_ATTACK] = 0.25f, [P_FILT_DECAY] = 0.50f, [P_FILT_RELEASE] = 0.50f, \
     [P_LFO1_RATE] = 0.20f, [P_LFO1_DEPTH] = 0.12f, [P_LFO1_DEST] = BOC_DEST_FILTER, \
     [P_LFO2_RATE] = 0.15f, [P_LFO2_SHAPE] = BOC_LFO_DRIFT, [P_GLIDE] = 0.05f, [P_VOICE_MODE] = BOC_VMODE_POLY8, \
-    [P_TAPE_AGE] = 0.38f, [P_TAPE_WOW] = 0.32f, [P_TAPE_FLUTTER] = 0.24f, [P_TAPE_SAT] = 0.30f, \
-    [P_TAPE_TONE] = 0.35f, [P_TAPE_DROPOUTS] = 0.16f, [P_LOFI_DEGRADE] = 0.10f, [P_TAPE_POST_REV] = 1.0f, \
+    [P_TAPE_AGE] = 0.35f, [P_TAPE_WOW] = 0.30f, [P_TAPE_FLUTTER] = 0.20f, [P_TAPE_SAT] = 0.24f, \
+    [P_TAPE_TONE] = 0.32f, [P_TAPE_DROPOUTS] = 0.10f, [P_LOFI_DEGRADE] = 0.0f, [P_TAPE_POST_REV] = 1.0f, \
     [P_MODFX_MODE] = BOC_MODFX_CHORUS, [P_CHORUS_MIX] = 0.30f, \
     [P_DELAY_TIME] = 0.50f, [P_DELAY_FEEDBACK] = 0.38f, [P_DELAY_MIX] = 0.26f, [P_DELAY_MODE] = BOC_DLY_TAPE, \
     [P_REVERB_SIZE] = 0.65f, [P_REVERB_DAMP] = 0.55f, [P_REVERB_MIX] = 0.38f, \
-    [P_TEX_MODE] = BOC_TEX_VINYL_HISS, [P_TEX_VINYL_HISS] = 0.22f, [P_DRONE_LEVEL] = 0.08f, [P_DRONE_PITCH] = 0.0f, \
+    [P_TEX_MODE] = BOC_TEX_VINYL_HISS, [P_TEX_VINYL_HISS] = 0.0f, [P_DRONE_LEVEL] = 0.0f, [P_DRONE_PITCH] = 0.0f, \
     [P_ARP_MODE] = BOC_ARP_OFF, [P_ARP_BPM] = 90.0f, [P_ARP_SWING] = 0.38f, \
     [P_MEDIA_EQ] = BOC_MEDIA_FLAT, [P_STEREO_WIDTH] = 0.85f, [P_VARISPEED_CENTS] = 0.0f, [P_REV_SWELL] = 0.0f, \
-    [P_MASTER_VOL] = 0.82f
+    [P_SCALE] = 0.0f, [P_MASTER_VOL] = 0.85f
 
 #define P(nm, er, ...) { nm, er, { B_BASE, __VA_ARGS__ } }
 
@@ -194,7 +215,7 @@ P("A01 Olson VHS", "MHTRTC",
     [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_OSC_A_DETUNE]=0.55f, [P_OSC_A_SUB]=0.30f, [P_VOICE_DRIFT]=0.68f, [P_PITCH_SAG]=0.18f,
     [P_OSC_B_MODE]=BOC_BMODE_STRING_MACH, [P_LAYER_MIX]=0.36f, [P_FILT_CUTOFF]=0.42f, [P_FILT_DRIVE]=0.32f,
     [P_AMP_ATTACK]=0.52f, [P_AMP_SUSTAIN]=0.88f, [P_AMP_RELEASE]=0.74f, [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.52f,
-    [P_TAPE_AGE]=0.54f, [P_TAPE_WOW]=0.56f, [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_REVERB_SIZE]=0.78f, [P_REVERB_MIX]=0.54f, [P_TEX_VINYL_HISS]=0.30f),
+    [P_TAPE_AGE]=0.50f, [P_TAPE_WOW]=0.54f, [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_REVERB_SIZE]=0.78f, [P_REVERB_MIX]=0.54f),
 
 P("A02 Roygbiv SH", "MHTRTC",
     [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE]=0.22f, [P_OSC_A_SUB]=0.56f, [P_VOICE_DRIFT]=0.48f, [P_PITCH_SAG]=0.15f,

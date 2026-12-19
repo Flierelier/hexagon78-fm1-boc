@@ -398,12 +398,38 @@ void fm1_timer5_irq(void) {
 
 /* ---- FM-1 Physical Matrix Mapping (matches Felucca PANEL_DEFAULT measured on hardware) ---- */
 /* Buttons: 0=OCT-, 1=OCT+, 2=FX, 3=SCL, 4=ENV, 5=LFO, 6=EDIT, 7=GLO, 8=HOME, 9=SAVE, 10=ARP, 11=SEQ, 12=PLAY, 13=REC */
-/* Encoders: 0=SELECT, 1=ALGO, 2=KNOB1, 3=KNOB2, 4=KNOB3, 5=KNOB4, 6=PRESETS */
-static const uint8_t k_enc_to_slot[7] = { 4, 5, 0, 1, 2, 3, 6 };
+/* Encoders: 0=SELECT (Page), 1=ALGO (Bank A..H), 2=KNOB1 (K1), 3=KNOB2 (K2), 4=KNOB3 (K3), 5=KNOB4 (K4), 6=PRESETS (Patch 1..128) */
+
+static void show_bank_toast(int bank_idx) {
+    if (bank_idx < 0) bank_idx = 0;
+    if (bank_idx >= BOC_NUM_BANKS) bank_idx = BOC_NUM_BANKS - 1;
+    char msg[32];
+    const char *pfx = "BANK ";
+    const char *bn  = g_boc_bank_names[bank_idx];
+    int p = 0;
+    while (pfx[p]) { msg[p] = pfx[p]; p++; }
+    while (*bn && p < 30) msg[p++] = *bn++;
+    msg[p] = '\0';
+    fm1_lcd_toast(&g_lcd, msg);
+}
+
+static void show_oct_toast(int oct) {
+    char msg[24];
+    const char *pfx = "OCTAVE ";
+    int p = 0;
+    while (pfx[p]) { msg[p] = pfx[p]; p++; }
+    boc_fmt_int(msg + p, (int)sizeof(msg) - p, oct, 1);
+    fm1_lcd_toast(&g_lcd, msg);
+}
+
+static int cycle_page_range(int cur, int first, int last) {
+    return (cur >= first && cur < last) ? (cur + 1) : first;
+}
 
 static void app_main(void) {
     uint32_t prev_btn = 0, prev_keys = 0;
     uint32_t last_lcd = 0, last_adc = 0, uboot_hold_ms = 0;
+    int32_t  master_pot_q4 = 800 * 16;
     int boots_ok = 0;
     int key_midi[27];
     for (int i = 0; i < 27; ++i) key_midi[i] = -1;
@@ -417,12 +443,24 @@ static void app_main(void) {
     fm1_lcd_init(&g_lcd);
     hw_lcd_init();
 
+    fm1_input_init();
+    fm1_adc_init();
+
+    /* Boot-read MASTER pot before starting audio (prevents startup pop / wrong initial volume!) */
+    (void)fm1_adc_read(FM1_ADC_MASTER);
+    for (int r = 0; r < 3; ++r) {
+        int32_t p0 = fm1_adc_read(FM1_ADC_MASTER);
+        if (p0 >= 0) {
+            master_pot_q4 = p0 * 16;
+            float mg = (float)p0 * (1.0f / 1023.0f);
+            g_master_gain = mg * mg;
+        }
+    }
+
     /* Initial NFB Retro Splash Frame */
     fm1_lcd_render(&g_lcd, &g_synth, 0.033f);
     hw_lcd_flush_fb(g_lcd.fb);
 
-    fm1_input_init();
-    fm1_adc_init();
     fm1_uart1_midi_init(g_um_ring, UM_RING);
     usb_start();
 
@@ -459,13 +497,14 @@ static void app_main(void) {
             g_guard.failed  = 0;
         }
 
-        /* Poll MASTER pot & battery at ~25 Hz */
+        /* Poll smoothed MASTER pot & battery at ~25 Hz */
         if (now - last_adc >= 40u) {
             last_adc = now;
             int32_t pot = fm1_adc_read(FM1_ADC_MASTER);
             if (pot >= 0) {
-                float mg = (float)pot * (1.0f / 1023.0f);
-                g_master_gain = mg * mg; /* Natural audio taper */
+                master_pot_q4 += (pot * 16 - master_pot_q4) >> 2;
+                float mg = (float)(master_pot_q4 >> 4) * (1.0f / 1023.0f);
+                g_master_gain = mg * mg; /* Smooth natural audio taper */
             }
             int32_t batt = fm1_adc_read(FM1_ADC_BATT);
             if (batt > 0) {
@@ -476,27 +515,32 @@ static void app_main(void) {
             g_lcd.cpu_pct = (int)((g_cpu_us_avg * 100u) / 2901u);
         }
 
-        /* Poll 7 Rotary Encoders */
+        /* Poll 7 Rotary Encoders — 100% consistent, intuitive roles on EVERY page! */
         for (uint32_t e = 0; e < FM1_NENC; ++e) {
             int32_t delta = fm1_enc_take(e);
             if (!delta) continue;
-            if (e == 6u && g_synth.current_page == 0) {
-                /* PRESETS knob on PERF page browses all 128 Boards of Canada presets! */
-                ev_push(EV_PRESET, (int8_t)(delta > 0 ? 1 : -1), 0, 0.0f);
-            } else if (e == 0u && (fm1_in.buttons & (1u << 8u))) {
-                /* Hold HOME + turn SELECT -> switch 10 pages */
-                int np = g_synth.current_page + (delta > 0 ? 1 : -1);
-                if (np < 0) np = BOC_NUM_PAGES - 1;
-                if (np >= BOC_NUM_PAGES) np = 0;
+            int step = (delta > 0) ? 1 : -1;
+            if (e == 6u) {
+                /* PRESETS knob: ALWAYS browses all 128 BoC presets on EVERY page! */
+                ev_push(EV_PRESET, (int8_t)step, 0, 0.0f);
+            } else if (e == 1u) {
+                /* ALGORITHM knob: ALWAYS jumps Banks A..H (8 BoC eras/categories)! */
+                int nb = ((g_synth.current_preset / BOC_PRESETS_BANK) + step + BOC_NUM_BANKS) % BOC_NUM_BANKS;
+                ev_push(EV_BANK, (int8_t)nb, 0, 0.0f);
+                show_bank_toast(nb);
+            } else if (e == 0u) {
+                /* SELECT knob: ALWAYS scrolls smoothly through all 20 4-knob pages! */
+                int np = (g_synth.current_page + step + BOC_NUM_PAGES) % BOC_NUM_PAGES;
                 ev_push(EV_PAGE, (int8_t)np, 0, 0.0f);
-            } else {
-                int slot = k_enc_to_slot[e];
+            } else if (e >= 2u && e <= 5u) {
+                /* KNOB 1..4: ALWAYS edits the 4 big K1..K4 cards on screen! */
+                int slot = (int)(e - 2u);
                 ev_push(EV_ENC, (int8_t)slot, (int8_t)delta, 0.0f);
                 fm1_lcd_notify_encoder(&g_lcd, slot);
             }
         }
 
-        /* Poll 14 Physical Panel Buttons */
+        /* Poll 14 Physical Panel Buttons — every button matches its printed FM-1 label! */
         uint32_t btn = fm1_in.buttons;
         /* Hold OCT- (0) + OCT+ (1) for 5 seconds -> safe UBOOT recovery! */
         if ((btn & 3u) == 3u) {
@@ -514,25 +558,40 @@ static void app_main(void) {
         uint32_t b_fall = ~btn & prev_btn;
         prev_btn = btn;
         if (b_rise) {
-            if (b_rise & (1u << 0u)) { if (g_synth.octave_shift > -2) g_synth.octave_shift--; }
-            if (b_rise & (1u << 1u)) { if (g_synth.octave_shift <  2) g_synth.octave_shift++; }
-            if (b_rise & (1u << 8u)) { ev_push(EV_PAGE, 0, 0, 0.0f); } /* HOME -> PERF */
-            if (b_rise & (1u << 6u)) { ev_push(EV_PAGE, (int8_t)(g_synth.current_page == 1 ? 2 : 1), 0, 0.0f); } /* EDIT -> OSCA/OSCB */
-            if (b_rise & (1u << 3u)) { ev_push(EV_PAGE, 3, 0, 0.0f); } /* SCL -> FILT */
-            if (b_rise & (1u << 4u)) { ev_push(EV_PAGE, 4, 0, 0.0f); } /* ENV -> ENV */
-            if (b_rise & (1u << 5u)) { ev_push(EV_PAGE, 5, 0, 0.0f); } /* LFO -> MOD */
-            if (b_rise & (1u << 2u)) { ev_push(EV_PAGE, (int8_t)(g_synth.current_page == 6 ? 7 : 6), 0, 0.0f); } /* FX -> TAPE/FX */
-            if (b_rise & (1u << 7u)) { ev_push(EV_PAGE, 8, 0, 0.0f); } /* GLO -> ATMO */
-            if (b_rise & (1u << 10u)){ ev_push(EV_PAGE, 9, 0, 0.0f); } /* ARP -> BOC (Media & Arp) */
-            if (b_rise & (1u << 11u)){ /* SEQ -> Next Preset Bank A..H (128 Presets)! */
+            int cp = g_synth.current_page;
+            if (b_rise & (1u << 0u)) {
+                if (g_synth.octave_shift > -2) g_synth.octave_shift--;
+                show_oct_toast(g_synth.octave_shift);
+            }
+            if (b_rise & (1u << 1u)) {
+                if (g_synth.octave_shift <  2) g_synth.octave_shift++;
+                show_oct_toast(g_synth.octave_shift);
+            }
+            if (b_rise & (1u << 8u)) { ev_push(EV_PAGE, (int8_t)cycle_page_range(cp, 0, 1), 0, 0.0f); }   /* HOME: PERF <-> MIX */
+            if (b_rise & (1u << 6u)) { ev_push(EV_PAGE, (int8_t)cycle_page_range(cp, 2, 6), 0, 0.0f); }   /* EDIT: OSCA/OSCB/OSC+/FILT/FILT+ */
+            if (b_rise & (1u << 4u)) { ev_push(EV_PAGE, (int8_t)cycle_page_range(cp, 7, 8), 0, 0.0f); }   /* ENV:  AMP <-> FILT ENV */
+            if (b_rise & (1u << 5u)) { ev_push(EV_PAGE, (int8_t)cycle_page_range(cp, 9, 10), 0, 0.0f); }  /* LFO:  MOD <-> PITCH */
+            if (b_rise & (1u << 2u)) { ev_push(EV_PAGE, (int8_t)cycle_page_range(cp, 11, 15), 0, 0.0f); } /* FX:   TAPE/TONE/MOD+DL/SPACE/MEDIA */
+            if (b_rise & (1u << 3u)) { ev_push(EV_PAGE, 16, 0, 0.0f); }                                   /* SCL:  SCALE & CHORD */
+            if (b_rise & (1u << 10u)){ ev_push(EV_PAGE, 17, 0, 0.0f); }                                   /* ARP:  ARPEGGIO */
+            if (b_rise & (1u << 7u)) { ev_push(EV_PAGE, (int8_t)cycle_page_range(cp, 18, 19), 0, 0.0f); } /* GLO:  ATMO <-> GLOBAL */
+            if (b_rise & (1u << 11u)){ /* SEQ -> Next Preset Bank A..H! */
                 int nb = ((g_synth.current_preset / BOC_PRESETS_BANK) + 1) % BOC_NUM_BANKS;
                 ev_push(EV_BANK, (int8_t)nb, 0, 0.0f);
+                show_bank_toast(nb);
             }
-            if (b_rise & (1u << 9u)) { /* SAVE -> Cycle Musical Scale Quantizer */
-                g_synth.scale_mode = (boc_scale_t)((g_synth.scale_mode + 1) % BOC_SCALE_COUNT);
+            if (b_rise & (1u << 9u)) { /* SAVE -> Reset / Reload current preset (undo knob tweaks!) */
+                ev_push(EV_PRESET, 0, 0, 0.0f);
+                fm1_lcd_toast(&g_lcd, "PRESET RELOADED");
             }
-            if (b_rise & (1u << 12u)){ ev_push(EV_TAPE_BRAKE, 1, 0, 0.0f); } /* PLAY (Hold) -> Tape Motor Brake! */
-            if (b_rise & (1u << 13u)){ ev_push(EV_TOGGLE_POST, 0, 0, 0.0f); } /* REC  -> Tape Post/Pre Reverb */
+            if (b_rise & (1u << 12u)){
+                ev_push(EV_TAPE_BRAKE, 1, 0, 0.0f); /* PLAY (Hold) -> Tape Motor Brake! */
+                fm1_lcd_toast(&g_lcd, "TAPE MOTOR BRAKE!");
+            }
+            if (b_rise & (1u << 13u)){
+                ev_push(EV_TOGGLE_POST, 0, 0, 0.0f); /* REC -> Tape Post/Pre Reverb */
+                fm1_lcd_toast(&g_lcd, g_synth.params[P_TAPE_POST_REV] >= 0.5f ? "TAPE: PRE-REVERB" : "TAPE: POST-REVERB");
+            }
         }
         if (b_fall & (1u << 12u)) {
             ev_push(EV_TAPE_BRAKE, 0, 0, 0.0f); /* Release PLAY -> Tape spool back up! */
@@ -557,17 +616,18 @@ static void app_main(void) {
             prev_keys = keys;
         }
 
-        /* Drive 41 Panel LEDs (active page + held keys + beat pulse!) */
+        /* Drive 41 Panel LEDs (active button section + held keys + Tape Brake!) */
+        int cp = g_synth.current_page;
         for (uint32_t i = 0; i < 14u; ++i) {
             int lit = ((btn >> i) & 1u) != 0u;
-            if (i == 8u && g_synth.current_page == 0) lit = 1;
-            if (i == 6u && (g_synth.current_page == 1 || g_synth.current_page == 2)) lit = 1;
-            if (i == 3u && g_synth.current_page == 3) lit = 1;
-            if (i == 4u && g_synth.current_page == 4) lit = 1;
-            if (i == 5u && g_synth.current_page == 5) lit = 1;
-            if (i == 2u && (g_synth.current_page == 6 || g_synth.current_page == 7)) lit = 1;
-            if (i == 7u && g_synth.current_page == 8) lit = 1;
-            if (i == 10u && g_synth.current_page == 9) lit = 1;
+            if (i == 8u  && cp >= 0  && cp <= 1)  lit = 1; /* HOME */
+            if (i == 6u  && cp >= 2  && cp <= 6)  lit = 1; /* EDIT */
+            if (i == 4u  && cp >= 7  && cp <= 8)  lit = 1; /* ENV  */
+            if (i == 5u  && cp >= 9  && cp <= 10) lit = 1; /* LFO  */
+            if (i == 2u  && cp >= 11 && cp <= 15) lit = 1; /* FX   */
+            if (i == 3u  && cp == 16)             lit = 1; /* SCL  */
+            if (i == 10u && cp == 17)             lit = 1; /* ARP  */
+            if (i == 7u  && cp >= 18 && cp <= 19) lit = 1; /* GLO  */
             if (i == 12u && g_synth.tape_brake_held) lit = 1;
             fm1_led_key(i, lit);
         }

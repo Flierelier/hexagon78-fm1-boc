@@ -225,14 +225,15 @@ static void start_coremidi(void) {
 }
 
 - (NSRect)encoderRect:(int)idx {
-    CGFloat x = 52 + idx * 116;
-    return NSMakeRect(x, 180, 74, 74);
+    /* 4 centered KNOB 1..4 encoders matching physical FM-1 hardware! */
+    CGFloat x = 196 + idx * 142;
+    return NSMakeRect(x, 180, 92, 74);
 }
 
 - (NSRect)pageButtonRect:(int)idx {
-    /* 10 FM-1 hardware page buttons cleanly fitted across the panel */
-    CGFloat x = 44 + idx * 82;
-    return NSMakeRect(x, 258, 76, 22);
+    /* 8 physical FM-1 section buttons (HOME, EDIT, ENV, LFO, FX, SCL, ARP, GLO) */
+    CGFloat x = 68 + idx * 98;
+    return NSMakeRect(x, 258, 88, 22);
 }
 
 - (NSRect)keyRect:(int)idx {
@@ -285,24 +286,28 @@ static void start_coremidi(void) {
     CGContextRelease(bmp);
     CGColorSpaceRelease(cs);
 
-    /* Draw 8 Page Buttons */
+    /* Draw 8 Physical FM-1 Section Buttons (tap again to cycle sub-pages!) */
     pthread_mutex_lock(&g_lock);
     int curPage = g_synth.current_page;
     const boc_ui_page_t *pg = &g_boc_ui_pages[curPage];
+
+    static const char *k_sec_names[8] = {"1 HOME","2 EDIT","3 ENV","4 LFO","5 FX","6 SCL","7 ARP","8 GLO"};
+    static const int k_sec_lo[8]      = {0, 2, 7, 9,  11, 16, 17, 18};
+    static const int k_sec_hi[8]      = {1, 6, 8, 10, 15, 16, 17, 19};
 
     NSDictionary *btnAttr = @{
         NSFontAttributeName: [NSFont fontWithName:@"Menlo-Bold" size:10] ?: [NSFont boldSystemFontOfSize:10],
         NSForegroundColorAttributeName: [NSColor colorWithCalibratedRed:0.95 green:0.91 blue:0.82 alpha:1.0]
     };
-    for (int p = 0; p < BOC_NUM_PAGES; ++p) {
-        NSRect br = [self pageButtonRect:p];
-        BOOL active = (p == curPage);
+    for (int s = 0; s < 8; ++s) {
+        NSRect br = [self pageButtonRect:s];
+        BOOL active = (curPage >= k_sec_lo[s] && curPage <= k_sec_hi[s]);
         [(active ? [NSColor colorWithCalibratedRed:0.86 green:0.42 blue:0.17 alpha:1.0]
                  : [NSColor colorWithCalibratedRed:0.22 green:0.20 blue:0.18 alpha:1.0]) setFill];
         NSBezierPath *bp = [NSBezierPath bezierPathWithRoundedRect:br xRadius:4 yRadius:4];
         [bp fill];
-        NSString *lbl = [NSString stringWithFormat:@"%d %s", (p + 1) % 10, g_boc_ui_pages[p].short_title];
-        [lbl drawAtPoint:NSMakePoint(br.origin.x + 8, br.origin.y + 4) withAttributes:btnAttr];
+        NSString *lbl = [NSString stringWithUTF8String:k_sec_names[s]];
+        [lbl drawAtPoint:NSMakePoint(br.origin.x + 12, br.origin.y + 4) withAttributes:btnAttr];
     }
 
     /* Draw 7 Interactive Rotary Encoders */
@@ -380,7 +385,7 @@ static void start_coremidi(void) {
         NSFontAttributeName: [NSFont fontWithName:@"Menlo" size:10] ?: [NSFont systemFontOfSize:10],
         NSForegroundColorAttributeName: [NSColor colorWithCalibratedRed:0.62 green:0.58 blue:0.50 alpha:1.0]
     };
-    [@"PLAY: Mac Keys (Z-M / Q-I) | USB/BT MIDI | Drag/Scroll Knobs | [ / ] 128 Presets | Space: Tape Brake | 1-9,0 Pages"
+    [@"PLAY: Mac Keys (Z-M / Q-I) | MIDI | Drag K1-K4 | [ / ] 128 Presets | Space: Tape Brake | 1-8 Sections (tap again = subpage)"
         drawAtPoint:NSMakePoint(48, 6) withAttributes:hintAttr];
 }
 
@@ -388,11 +393,15 @@ static void start_coremidi(void) {
     [[self window] makeFirstResponder:self];
     NSPoint p = [self convertPoint:[event locationInWindow] fromView:nil];
 
-    /* Check page buttons */
-    for (int i = 0; i < BOC_NUM_PAGES; ++i) {
+    /* Check 8 FM-1 section buttons (tap again cycles sub-pages!) */
+    static const int k_sec_lo[8] = {0, 2, 7, 9,  11, 16, 17, 18};
+    static const int k_sec_hi[8] = {1, 6, 8, 10, 15, 16, 17, 19};
+    for (int i = 0; i < 8; ++i) {
         if (NSPointInRect(p, [self pageButtonRect:i])) {
             pthread_mutex_lock(&g_lock);
-            boc_synth_set_page(&g_synth, i);
+            int cp = g_synth.current_page;
+            int np = (cp >= k_sec_lo[i] && cp < k_sec_hi[i]) ? (cp + 1) : k_sec_lo[i];
+            boc_synth_set_page(&g_synth, np);
             pthread_mutex_unlock(&g_lock);
             return;
         }
@@ -484,15 +493,14 @@ static void start_coremidi(void) {
     if (chars.length == 0) return;
     unichar ch = [chars characterAtIndex:0];
 
-    if (ch >= '1' && ch <= '9') {
+    if (ch >= '1' && ch <= '8') {
+        static const int k_sec_lo[8] = {0, 2, 7, 9,  11, 16, 17, 18};
+        static const int k_sec_hi[8] = {1, 6, 8, 10, 15, 16, 17, 19};
+        int idx = (int)(ch - '1');
         pthread_mutex_lock(&g_lock);
-        boc_synth_set_page(&g_synth, (int)(ch - '1'));
-        pthread_mutex_unlock(&g_lock);
-        return;
-    }
-    if (ch == '0') {
-        pthread_mutex_lock(&g_lock);
-        boc_synth_set_page(&g_synth, 9);
+        int cp = g_synth.current_page;
+        int np = (cp >= k_sec_lo[idx] && cp < k_sec_hi[idx]) ? (cp + 1) : k_sec_lo[idx];
+        boc_synth_set_page(&g_synth, np);
         pthread_mutex_unlock(&g_lock);
         return;
     }

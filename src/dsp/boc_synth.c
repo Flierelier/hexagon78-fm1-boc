@@ -78,6 +78,8 @@ void boc_synth_load_preset(boc_synth_t *s, int preset_idx) {
     if (preset_idx >= BOC_NUM_PRESETS) preset_idx = 0;
     s->current_preset = preset_idx;
     memcpy(s->params, g_boc_presets[preset_idx].values, sizeof(s->params));
+    /* Keep the player's chosen keyboard scale across preset changes */
+    s->params[P_SCALE] = (float)s->scale_mode;
 }
 
 void boc_synth_select_bank(boc_synth_t *s, int bank_idx) {
@@ -95,6 +97,12 @@ void boc_synth_set_param(boc_synth_t *s, boc_param_id_t id, float value) {
         clamped = boc_floorf(clamped + (clamped >= 0.0f ? 0.5f : -0.5f));
     }
     s->params[id] = clamped;
+    if (id == P_SCALE) {
+        int sc = (int)(clamped + 0.5f);
+        if (sc < 0) sc = 0;
+        if (sc >= BOC_SCALE_COUNT) sc = BOC_SCALE_COUNT - 1;
+        s->scale_mode = (boc_scale_t)sc;
+    }
 }
 
 void boc_synth_nudge_param(boc_synth_t *s, boc_param_id_t id, float delta) {
@@ -105,7 +113,7 @@ void boc_synth_nudge_param(boc_synth_t *s, boc_param_id_t id, float delta) {
         boc_synth_set_param(s, id, s->params[id] + step);
     } else {
         float range = m->max_val - m->min_val;
-        boc_synth_set_param(s, id, s->params[id] + delta * range * 0.025f);
+        boc_synth_set_param(s, id, s->params[id] + delta * range * 0.04f);
     }
 }
 
@@ -279,7 +287,7 @@ void boc_synth_pitch_bend(boc_synth_t *s, float bend_norm) {
 
 void boc_synth_cc(boc_synth_t *s, int cc, int value) {
     float norm = (float)value * (1.0f / 127.0f);
-    if (cc >= 20 && cc <= 26) {
+    if (cc >= 20 && cc < 20 + BOC_ENCODERS_PAGE) {
         boc_param_id_t pid = g_boc_ui_pages[s->current_page].encoders[cc - 20];
         const boc_param_meta_t *m = &g_boc_param_meta[pid];
         boc_synth_set_param(s, pid, boc_lerpf(m->min_val, m->max_val, norm));
@@ -412,17 +420,27 @@ void boc_synth_process(boc_synth_t *s, float *out_l, float *out_r, int num_sampl
         }
         s->active_voice_count = active_cnt;
 
-        /* 4. Continuous Field-Recording Atmosphere & VHS Shortwave Drone */
-        boc_texture_process(&s->texture,
-                            (int)(s->params[P_TEX_MODE] + 0.5f),
-                            s->params[P_TEX_VINYL_HISS],
-                            s->params[P_DRONE_LEVEL],
-                            s->params[P_DRONE_PITCH],
-                            s->params[P_TAPE_AGE],
-                            bl, br, n);
-
-        /* 5. Master Vintage FX, Cassette/VHS Tape Machine, Tape Brake & Media EQ */
+        /* 4. Master Vintage FX, Cassette/VHS Tape Machine, Tape Brake & Media EQ */
         boc_fx_process_block(&s->fx, s->params, s->tape_brake_held, bl, br, n);
+
+        /* 5. Continuous Field-Recording Atmosphere & VHS Drone (POST-FX so hiss never gets crushed/smeared!) */
+        if (s->params[P_TEX_VINYL_HISS] > 0.002f || s->params[P_DRONE_LEVEL] > 0.002f) {
+            float tl[BOC_BLOCK_SIZE], tr[BOC_BLOCK_SIZE];
+            memset(tl, 0, (unsigned)n * sizeof(float));
+            memset(tr, 0, (unsigned)n * sizeof(float));
+            boc_texture_process(&s->texture,
+                                (int)(s->params[P_TEX_MODE] + 0.5f),
+                                s->params[P_TEX_VINYL_HISS],
+                                s->params[P_DRONE_LEVEL],
+                                s->params[P_DRONE_PITCH],
+                                s->params[P_TAPE_AGE],
+                                tl, tr, n);
+            float mv = s->params[P_MASTER_VOL];
+            for (int i = 0; i < n; ++i) {
+                bl[i] = boc_clampf(bl[i] + tl[i] * mv, -1.0f, 1.0f);
+                br[i] = boc_clampf(br[i] + tr[i] * mv, -1.0f, 1.0f);
+            }
+        }
 
         /* 7. Update FM-1 LCD Oscilloscope & Peak Meters */
         float pl = 0.0f, pr = 0.0f;

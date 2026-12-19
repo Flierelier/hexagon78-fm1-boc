@@ -145,7 +145,7 @@ static void process_lofi(boc_fx_t *fx, float amt, float *bl, float *br, int n) {
 
     float lp_hz = 16000.0f * boc_powf(0.14f, amt);
     float lp_c  = boc_onepole_coeff(lp_hz, BOC_SAMPLE_RATE);
-    float blend = boc_clampf(amt * 3.0f, 0.0f, 1.0f);
+    float blend = boc_clampf(amt * 1.15f, 0.0f, 1.0f);
 
     for (int i = 0; i < n; ++i) {
         fx->lofi_phase += sr_ratio;
@@ -350,11 +350,11 @@ static void process_tape_machine(boc_fx_t *fx, const float *params, int tape_bra
     float oxide_c   = boc_onepole_coeff(oxide_hz, BOC_SAMPLE_RATE);
     float bump_gain = tone_amt * 0.38f;
 
-    /* Precompute tape saturation constants ONCE per block -> ZERO fdiv in loop! */
-    float sat_g  = 1.0f + sat_amt * 2.8f;
-    float sat_b  = 0.07f * sat_amt;
+    /* Precompute tape saturation constants ONCE per block -> ZERO fdiv & UNITY quiet gain! */
+    float sat_g  = 1.0f + sat_amt * 2.2f;
+    float sat_b  = 0.05f * sat_amt;
     float sat_bs = boc_fast_tanh(sat_b);
-    float sat_in = 1.0f / (1.0f + sat_amt * 0.45f);
+    float sat_in = 1.0f / (1.0f + sat_amt * 1.85f);
     float wow_scale  = wow_amt * wow_amt * 340.0f;
     float flut_scale = flutter_amt * flutter_amt * 28.0f;
     float azim_scale = wow_amt * 14.0f + flutter_amt * 6.0f;
@@ -503,7 +503,7 @@ void boc_fx_process_block(boc_fx_t *fx,
     process_mod_fx(fx, (int)(params[P_MODFX_MODE] + 0.5f), params[P_CHORUS_MIX],
                    buf_l, buf_r, num_samples);
 
-    float eff_lofi = boc_clampf(params[P_LOFI_DEGRADE] + boc_fmaxf(0.0f, age - 0.55f) * 0.45f, 0.0f, 1.0f);
+    float eff_lofi = boc_clampf(params[P_LOFI_DEGRADE] + boc_fmaxf(0.0f, age - 0.78f) * 0.35f, 0.0f, 1.0f);
     process_lofi(fx, eff_lofi, buf_l, buf_r, num_samples);
 
     process_delay(fx,
@@ -527,7 +527,7 @@ void boc_fx_process_block(boc_fx_t *fx,
     process_media_and_width(fx, (int)(params[P_MEDIA_EQ] + 0.5f), params[P_STEREO_WIDTH],
                             buf_l, buf_r, num_samples);
 
-    float vol = params[P_MASTER_VOL] * 1.15f;
+    float vol = params[P_MASTER_VOL] * 1.55f;
     for (int i = 0; i < num_samples; ++i) {
         buf_l[i] = boc_fast_tanh(buf_l[i] * vol);
         buf_r[i] = boc_fast_tanh(buf_r[i] * vol);

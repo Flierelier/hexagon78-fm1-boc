@@ -19,154 +19,81 @@ Het scherm is opgebouwd in vier zones:
 3. **Middensectie**
    - **Links**: Live turquoise oscilloscoop van de master-uitgang.
    - **Rechts**: Geanimeerd **cassette/VHS-deck** — de spoelen draaien en wobbelen fysiek mee met de Wow & Flutter én remmen zichtbaar af tot stilstand wanneer je de **Tape Motor Brake** indrukt! Onder de spoelen staat de **`AGE`**-balk (0–99), met **`DRP`** bij tape-dropouts en **`BRK`** tijdens het remmen.
-4. **Onderste 2 rijen — 7 Parameterkaarten**
-   - **Bovenste rij (4 kaarten)**: gekoppeld aan **`KNOB 1`**, **`KNOB 2`**, **`KNOB 3`**, **`KNOB 4`**.
-   - **Onderste rij (3 kaarten)**: gekoppeld aan **`SELECT`**, **`ALGORITHM`**, **`PRESETS`**.
-   - *Let op:* Op Pagina 1 (`PERF`) bladert de **`PRESETS`**-encoder rechtstreeks door alle **128 presets** (`A01`–`H16`).
+4. **Gids- & Meldingenbalk**
+   - Toont altijd de vaste functie van de 3 bovenste draaiknoppen: `SEL:PAGE  ALG:BANK  PRS:PATCH`.
+   - Zodra je aan `KNOB 1`–`4` draait of een knop indrukt, toont deze balk direct de volledige naam + waarde (bijv. `K1 FILTER CUTOFF: 52%`, `BANK G: TAPE ACOUSTIC`, `PRESET RELOADED`, `TAPE MOTOR BRAKE!`).
+5. **Onderste rij — 4 Grote `K1`–`K4` Parameterkaarten**
+   - 1-op-1 uitgelijnd van links naar rechts met de fysieke knoppen **`KNOB 1`**, **`KNOB 2`**, **`KNOB 3`**, **`KNOB 4`** op de FM-1, met duidelijke `K1`–`K4` badges, maatbalk en grote leesbare waarden.
 
 ---
 
 ## 2. Bediening op de M-VAVE FM-1 Hardware
 
-### Knoppen (14 stuks)
+### De 7 Draaiknoppen (Altijd Vaste, Voorspelbare Functies!)
+
+| Draaiknop op FM-1 | Functie (werkt op ELKE pagina hetzelfde!) |
+| --- | --- |
+| **`PRESETS`** | **Bladert altijd door alle 128 presets (`A01`–`H16`)** |
+| **`ALGORITHM`** | **Springt altijd door de 8 banken (`A` t/m `H`)** met duidelijke bank-melding op het scherm |
+| **`SELECT`** | **Scrollt altijd soepel door alle 20 parameterpagina's** |
+| **`KNOB 1` t/m `KNOB 4`** | **Besturen altijd de 4 grote kaarten `K1`, `K2`, `K3`, `K4` onderaan het scherm** |
+| **`MASTER` (potmeter)** | Analoog uitgangsvolume voor speaker & koptelefoon |
+
+### De 14 Knoppen (1-op-1 volgens de opdruk op de FM-1)
+
+*Druk nogmaals op dezelfde sectieknop om naar de volgende subpagina binnen die sectie te stappen (bijv. `EDIT 1/5` → `2/5` → …).*
 
 | Knop op FM-1 | Functie in Hexagon-78 |
 | --- | --- |
-| **`HOME`** | Ga naar **Pagina 1: `PERF`** (Performance macros). *Houd `HOME` ingedrukt + draai `SELECT` om door alle 10 pagina's te scrollen.* |
-| **`EDIT`** | Wisselt tussen **Pagina 2: `OSCA`** (10 Analog Waves) en **Pagina 3: `OSCB`** (10 Haunted/Acoustic/Vocal Engines) |
-| **`SCL`** | Ga naar **Pagina 4: `FILT`** (Multi-mode Filter & Drive) |
-| **`ENV`** | Ga naar **Pagina 5: `ENV`** (Amp & Filter Envelopes) |
-| **`LFO`** | Ga naar **Pagina 6: `MOD`** (LFOs, Glide, Voice/Chord Mode & Drift) |
-| **`FX`** | Wisselt tussen **Pagina 7: `TAPE`** (Cassette/VHS/Lo-Fi) en **Pagina 8: `FX`** (5 Mod FX / 6 Delays / Hall Reverb) |
-| **`GLO`** | Ga naar **Pagina 9: `ATMO`** (6 Field Recordings, VHS Drone & Tape Order) |
-| **`ARP`** | Ga naar **Pagina 10: `BOC`** (Vintage Media EQ, Stereo Width, Varispeed, Backwards Swell & Arpeggiator) |
-| **`SEQ`** | **Bank-switch**: springt direct naar de volgende presetbank (**A → B → C → D → E → F → G → H**) |
-| **`SAVE`** | **Scale Quantizer**: wisselt de toonladder op de 27 toetsen (`Chromatic`, `Minor`, `Dorian`, `Mixolydian`, `Major`, `Pentatonic`) |
-| **`PLAY` (ingedrukt houden)** | **Live Tape Motor Brake!** Remt de master-bandrecorder in realtime af tot een trage vinyl/tape power-down; loslaten spoelt het bandje met een lichte pitch-opstart weer op snelheid |
+| **`HOME`** | Wisselt tussen **`HOME 1/2: PERF`** (`CUT`, `RESO`, `AGE!`, `RMIX`) en **`HOME 2/2: MIX`** (`LMIX`, `DRFT`, `DMIX`, `MMIX`) |
+| **`EDIT`** | Stapt door **Oscillatoren & Filter**: `OSC A` → `OSC B` → `OSC +` → `FILT` → `FILT+` |
+| **`ENV`** | Wisselt tussen **`AMP ENV`** (`A`, `D`, `S`, `R`) en **`FILT ENV`** (`F.AT`, `F.DC`, `F.RL`, `SWEL`) |
+| **`LFO`** | Wisselt tussen **`LFO MOD`** (`L1RT`, `L1DP`, `L1DS`, `L2RT`) en **`PITCH`** (`GLID`, `DRFT`, `SAG`, `VARI`) |
+| **`FX`** | Stapt door **Tape & Effecten**: `TAPE` → `TONE` → `MOD+DL` → `SPACE` → `MEDIA` |
+| **`SCL`** | Opent **`SCALE & CHORD`**: `K1 SCAL` (Toonladder), `K2 VMOD` (Poly/Mono/1-Finger Chords), `K3 GLID`, `K4 VARI` |
+| **`ARP`** | Opent **`ARPEGGIO`**: `K1 ARP`, `K2 BPM`, `K3 SWNG`, `K4 VMOD` |
+| **`GLO`** | Wisselt tussen **`ATMO`** (`FMOD`, `FLVL` field-ruis, `DRON`, `VOL`) en **`GLOB`** (`DPIT`, `NOIS`, `POST`, `MDIA`) |
+| **`SEQ`** | **Volgende Presetbank** (`A → B → C → D → E → F → G → H`) |
+| **`SAVE`** | **Reset / Herlaad huidige preset** (maakt draaiknop-wijzigingen direct ongedaan) |
+| **`PLAY` (ingedrukt houden)** | **Live Tape Motor Brake!** Remt de master-bandrecorder in realtime af tot stilstand; loslaten spoelt het bandje weer op snelheid |
 | **`REC`** | Schakelt **Tape Machine Post-Reverb (`PST`) ↔ Pre-Reverb (`PRE`)** |
 | **`OCT-` / `OCT+`** | Verschuift het klavier van `-2` tot `+2` octaven |
 | **`OCT-` + `OCT+` (5 sec)** | **Veilige UBOOT-modus** voor herstel / firmware-updates |
 
-### Draaiknoppen (7 Encoders + Master Pot)
-
-- **`MASTER` (potentiometer)**: Analoge volume-taper voor speaker & koptelefoon.
-- **`KNOB 1` t/m `KNOB 4`**: Sturen altijd de bovenste 4 parameterkaarten op het scherm.
-- **`SELECT`**: Stuurt de kaart linksonder (Encoder 5). Met `HOME` ingedrukt scrollt hij door alle 10 pagina's.
-- **`ALGORITHM`**: Stuurt de kaart middenonder (Encoder 6).
-- **`PRESETS`**:
-  - Op **Pagina 1 (`PERF`)**: bladert direct door alle **128 presets** (`A01`–`H16`).
-  - Op **Pagina 2–10**: stuurt de kaart rechtsonder (Encoder 7).
-
 ### 27 Aanraaktoetsen
-- Bespeel het klavier direct polyfoon (6 stemmen op FM-1), in **Unison Mono**, of met **1-finger BoC Chords** (`MJ7`, `MN9`, `SU2`, `AD9`, `M11`, `5TH` op Pagina 6 `MOD` → `VMOD`).
+- Bespeel het klavier direct polyfoon (6 stemmen op FM-1), in **Unison Mono**, of met **1-finger BoC Chords** (`MJ7`, `MN9`, `SU2`, `AD9`, `M11`, `5TH` onder **`SCL` → `K2 VMOD`**).
 - Elke ingedrukte toets licht zijn eigen middelste LED op.
 
 ---
 
-## 3. Overzicht van alle 10 Parameterpagina's
+## 3. Overzicht van alle 20 Parameterpagina's (`K1`–`K4`)
 
-### Pagina 1 — `PERF` (`HOME`)
-| Encoder | Kaart | Parameter | Omschrijving |
-| --- | --- | --- | --- |
-| KNOB 1 | `CUT` | Filter Cutoff | Hoofd-cutoff van het actieve filter |
-| KNOB 2 | `RESO` | Filter Resonance | Resonantie tot aan zelf-oscillatie |
-| KNOB 3 | `LMIX` | Layer A/B Mix | `0%` = alleen Analoog (A), `100%` = alleen Haunted/Acoustic (B) |
-| KNOB 4 | `DRFT` | Voice Drift | Per-stem analoge toonhoogte- en filter-instabiliteit |
-| SELECT | `AGE!` | **Tape AGE Macro** | **Hoofd-nostalgieknop**: draait Wow, Flutter, Hiss, Sat, Oxide en Dropouts tegelijk open |
-| ALGO | `DMIX` | Delay Mix | Mengverhouding van de Tape / BBD / Reverse / Half-Spd / Shimmer / Freeze delay |
-| PRESETS | *(Preset)* | **Preset Browser** | Bladert door alle 128 presets (`A01`–`H16`) |
+| Knop | Pagina | `K1` | `K2` | `K3` | `K4` |
+| --- | --- | --- | --- | --- | --- |
+| **`HOME`** | `1/2 PERF` | `CUT` (Cutoff) | `RESO` (Reso) | `AGE!` (Tape AGE) | `RMIX` (Reverb Mix) |
+| **`HOME`** | `2/2 MIX` | `LMIX` (Layer A/B) | `DRFT` (Drift) | `DMIX` (Delay Mix) | `MMIX` (Mod FX Mix) |
+| **`EDIT`** | `1/5 OSC A` | `WAVE` (10 Analog) | `DTUN` (Detune) | `SUB` (Sub Osc) | `PWM` (PWM/Shape) |
+| **`EDIT`** | `2/5 OSC B` | `MODE` (10 Haunted) | `COLR` (Color/Vowel) | `INDX` (Harm/Index) | `LMIX` (Layer A/B) |
+| **`EDIT`** | `3/5 OSC +` | `OCTA` (Osc A Oct) | `OCTB` (Osc B Oct) | `AIR` (Air/Chiff) | `FDBK` (Fdbk/Grit) |
+| **`EDIT`** | `4/5 FILT` | `FTYP` (`L24/L12/B12/DUL`) | `CUT` (Cutoff) | `RESO` (Resonance) | `FENV` (Filt Env Amt) |
+| **`EDIT`** | `5/5 FILT+` | `DRIV` (Drive) | `HPF` (High-Pass) | `KTRK` (Keytrack) | `VELF` (Vel→Filter) |
+| **`ENV`** | `1/2 AMP` | `A.AT` (Attack) | `A.DC` (Decay) | `A.SU` (Sustain) | `A.RL` (Release) |
+| **`ENV`** | `2/2 FILT` | `F.AT` (Filt Atk) | `F.DC` (Filt Dec) | `F.RL` (Filt Rel) | `SWEL` (Rev Swell) |
+| **`LFO`** | `1/2 MOD` | `L1RT` (LFO1 Rate) | `L1DP` (LFO1 Depth) | `L1DS` (LFO1 Dest) | `L2RT` (Drift Rate) |
+| **`LFO`** | `2/2 PITCH` | `GLID` (Glide) | `DRFT` (Voice Drift) | `SAG` (Pitch Sag) | `VARI` (Varispeed) |
+| **`FX`** | `1/5 TAPE` | `AGE!` (Tape AGE) | `WOW` (Tape Wow) | `FLUT` (Flutter) | `TSAT` (Tape Sat) |
+| **`FX`** | `2/5 TONE` | `OXID` (Oxide EQ) | `DROP` (Dropouts) | `LOFI` (S1000 Lo-Fi) | `POST` (Post/Pre Rev) |
+| **`FX`** | `3/5 MOD+DL` | `MTYP` (`CHR/PHS/ENS/FLG/VBR`) | `MMIX` (Mod Mix) | `DMOD` (`TAP/BBD/REV/HLF/SHM/FRZ`) | `DMIX` (Delay Mix) |
+| **`FX`** | `4/5 SPACE` | `DTIM` (Delay Time) | `DFBK` (Delay Fdbk) | `RSIZ` (Reverb Size) | `RDMP` (Reverb Damp) |
+| **`FX`** | `5/5 MEDIA` | `MDIA` (`FLT/VHS/NFB/AM/CAS`) | `WIDE` (Mono↔Stereo) | `RMIX` (Reverb Mix) | `VARI` (Varispeed) |
+| **`SCL`** | `SCALE` | `SCAL` (`CHR/MIN/DOR/MIX/MAJ/PNT`) | `VMOD` (`PLY/UNI/MJ7..5TH`) | `GLID` (Glide) | `VARI` (Varispeed) |
+| **`ARP`** | `ARPEGGIO` | `ARP` (`OFF/UP/DN/UD/RND/BOC`) | `BPM` (50–160) | `SWNG` (Swing) | `VMOD` (Voice Mode) |
+| **`GLO`** | `1/2 ATMO` | `FMOD` (`VNL/RAN/SWR/16M/WND/VHS`) | `FLVL` (Field Level) | `DRON` (VHS Drone) | `VOL` (Master Vol) |
+| **`GLO`** | `2/2 GLOB` | `DPIT` (Drone Pitch) | `NOIS` (Osc Pink Noise) | `POST` (Post/Pre Rev) | `MDIA` (Media EQ) |
 
-### Pagina 2 — `OSCA` (`EDIT` 1×) — 10 Vintage Analog Waves
-| Encoder | Kaart | Parameter | Waarden / Omschrijving |
-| --- | --- | --- | --- |
-| KNOB 1 | `WAVE` | Osc A Golfvorm | `SAW`, `PLS` (PWM), `TRI`, `S+T` (SH-101), `2SW` (Dual Saw), `SP3` (Super-3), `SNC` (Analog Sync), `WEP` (Worn Rhodes/EP), **`C70`** (Yamaha CS-70M Brass), **`RMD`** (Geogaddi Ring-Mod) |
-| KNOB 2 | `DTUN` | Detune | Ontstemming tussen de analoge oscillatoren (of Ring-Mod ratio bij `RMD`) |
-| KNOB 3 | `SUB` | Sub Level | Warme `-1 oct` sub-oscillator (sinus/blok mix) |
-| KNOB 4 | `PWM` | PWM / Shape | Pulsbreedte, Sync-sweep, CS-70M bite of Ring-Mod diepte |
-| SELECT | `NOIS` | Pink Noise | Warme analoge roze ruis (per stem) |
-| ALGO | `OCTA` | Osc A Octave | `-2` t/m `+2` octaven |
-| PRESETS | `SAG` | Pitch Sag | Klassieke tape-start / Mellotron pitch-droop bij noot-aanslag |
-
-### Pagina 3 — `OSCB` (`EDIT` 2×) — 10 Haunted / Acoustic / Vocal Engines
-| Encoder | Kaart | Parameter | Waarden / Omschrijving |
-| --- | --- | --- | --- |
-| KNOB 1 | `MODE` | Layer B Engine | `FM` (DX7 Warm FM), `FLT` (Mellotron/NFB Flute), `ORG` (70s Farfisa Organ), `STR` (Solina Strings), `BEL` (Glass Bell), `VOX` (Formant Choir `OO-AA-EE-MM`), `GTR` (Campfire Nylon Guitar), `S1K` (12-bit S1000 Brass), **`HPN`** (Warped Felt/Honky Tape Piano), **`REC`** (1970s School Recorder) |
-| KNOB 2 | `COLR` | Color / Vowel | FM-ratio, orgel-drawbars, piano-ontstemming of **klinker-morph (`OO→AA→EE→MM`)** bij `VOX` |
-| KNOB 3 | `INDX` | Harm / Index | FM-modulatie-index, piano-hamerhardheid, boventonen of pluck-helderheid |
-| KNOB 4 | `FDBK` | Fdbk / Grit | FM-feedback, honky-tonk detune (`HPN`), orgel-drive, formant-Q of S1000 bit-grit |
-| SELECT | `AIR` | Air / Chiff | Fluit-/blokfluit-adem, koor-lucht, vilt-hamer of gitaarkast-resonantie |
-| ALGO | `OCTB` | Osc B Octave | `-2` t/m `+2` octaven |
-| PRESETS | `LMIX` | Layer A/B Mix | Balans tussen Layer A en Layer B |
-
-### Pagina 4 — `FILT` (`SCL`) — Multi-Mode Filter
-| Encoder | Kaart | Parameter | Waarden / Omschrijving |
-| --- | --- | --- | --- |
-| KNOB 1 | `FTYP` | Filter Type | `L24` (24 dB Ladder), `L12` (12 dB CS-70M), `B12` (12 dB Radio Bandpass), `DUL` (24 dB LPF + resonant 12 dB HPF) |
-| KNOB 2 | `CUT` | Cutoff | Filter-afsnijfrequentie (36 Hz – 15.8 kHz) |
-| KNOB 3 | `RESO` | Resonance | Resonantie met bas-compensatie |
-| KNOB 4 | `FENV` | Filt Env Amt | `-99` t/m `+99` filter-envelope diepte |
-| SELECT | `DRIV` | Filter Drive | Warme saturatie vóór het filter |
-| ALGO | `HPF` | HPF Cutoff | 12 dB High-Pass (18 Hz – 2.6 kHz) voor luchtige pads |
-| PRESETS | `KTRK` | Keytrack | Filter volgt de toonhoogte op het klavier |
-
-### Pagina 5 — `ENV` (`ENV`) — Amp & Filter Envelopes
-- **KNOB 1–4**: `A.AT` (Amp Attack), `A.DC` (Amp Decay), `A.SU` (Amp Sustain), `A.RL` (Amp Release)
-- **SELECT / ALGO / PRESETS**: `F.AT` (Filt Attack), `F.DC` (Filt Decay), `F.RL` (Filt Release)
-
-### Pagina 6 — `MOD` (`LFO`) — LFOs, Glide & Voice/Chord Modes
-| Encoder | Kaart | Parameter | Waarden / Omschrijving |
-| --- | --- | --- | --- |
-| KNOB 1 | `L1RT` | LFO1 Rate | 0.04 Hz – 17 Hz |
-| KNOB 2 | `L1DP` | LFO1 Depth | Modulatiediepte |
-| KNOB 3 | `L1DS` | LFO1 Dest | `PIT` (Pitch), `FLT` (Filter), `PWM`, `FMX` (Layer B Index), `TRM` (Tremolo) |
-| KNOB 4 | `L2RT` | LFO2 Rate | Organische random-walk drift-LFO snelheid |
-| SELECT | `GLID` | Glide / Porta | Portamento tussen noten (ideaal voor *Roygbiv* / *Aquarius*) |
-| ALGO | `VMOD` | Voice Mode | `PLY` (6-voice Poly), `UNI` (3-osc Unison Mono), `MJ7`, `MN9`, `SU2`, `AD9`, `M11`, `5TH` (1-finger BoC chords!) |
-| PRESETS | `DRFT` | Voice Drift | Per-stem analoge instabiliteit |
-
-### Pagina 7 — `TAPE` (`FX` 1×) — Cassette / VHS / Lo-Fi Machine
-| Encoder | Kaart | Parameter | Omschrijving |
-| --- | --- | --- | --- |
-| KNOB 1 | `AGE!` | **Tape AGE** | Master nostalgie-macro (0% schoon analoog → 100% 1978 zolder-VHS) |
-| KNOB 2 | `WOW` | Tape Wow | Langzame pitch-drift & stereo azimuth head-skew |
-| KNOB 3 | `FLUT` | Tape Flutter | Snellere capstan-motor jitter |
-| KNOB 4 | `TSAT` | Tape Sat | Asymmetrische magnetische tape-saturatie & lijmcompressie |
-| SELECT | `OXID` | Oxide Warmth | 90 Hz head-bump + 2-polige hoge-tonen tape roll-off |
-| ALGO | `DROP` | Dropouts | Willekeurige korte tape-slijtage dips in volume & hoog |
-| PRESETS | `LOFI` | S1000 Lo-Fi | Sample-rate decimatie & bit-depth reductie met warm post-filter |
-
-### Pagina 8 — `FX` (`FX` 2×) — 5 Mod FX, 6-Mode Delay & Reverb
-| Encoder | Kaart | Parameter | Waarden / Omschrijving |
-| --- | --- | --- | --- |
-| KNOB 1 | `MTYP` | Mod FX Type | `CHR` (Juno-60 Chorus), `PHS` (4-Stage Small Stone Phaser), `ENS` (Solina Ensemble), **`FLG`** (Vintage Tape / Electric Mistress Flanger), **`VBR`** (Boss VB-2 Warped Vinyl Vibrato) |
-| KNOB 2 | `MMIX` | Mod FX Mix | Mengverhouding van de gekozen Mod FX |
-| KNOB 3 | `DMOD` | Delay Mode | `TAP` (Space Echo), `BBD` (Dark Analog), **`REV`** (Backmasking Reverse), **`HLF`** (Half-Speed -1 oct), **`SHM`** (Ping-Pong Shimmer +1 oct), **`FRZ`** (Infinite Ambient Freeze Cloud!) |
-| KNOB 4 | `DTIM` | Delay Time | 45 ms – 700 ms (bepaalt ook de grain-/wolk-lengte van `REV`/`HLF`/`SHM`/`FRZ`) |
-| SELECT | `DFBK` | Delay Fdbk | Feedback met warme saturatie & bandpass in de loop |
-| ALGO | `RSIZ` | Reverb Size | Grootte / decay van de Dark Vintage Hall |
-| PRESETS | `RDMP` | Reverb Damp | Hoge-tonen demping in de galm |
-
-### Pagina 9 — `ATMO` (`GLO`) — 6 Field Recordings, VHS Drone & Global
-| Encoder | Kaart | Parameter | Waarden / Omschrijving |
-| --- | --- | --- | --- |
-| KNOB 1 | `FMOD` | Field Mode | `VNL` (Vinyl + Hiss + 50 Hz hum), `RAN` (Rain on Tape), `SWR` (Numbers Station Shortwave Radio), `16M` (16mm NFB Film Projector), **`WND`** (Scottish Highlands Wind & Sea), **`VHS`** (Late-Night VHS Tracking Buzz + 60 Hz CRT Hum) |
-| KNOB 2 | `FLVL` | Field Level | Volume van de doorlopende sfeerrand |
-| KNOB 3 | `DRON` | VHS Drone | Volume van de 3-osc + bandpass shortwave drone |
-| KNOB 4 | `DPIT` | Drone Pitch | `0%` = volgt automatisch je laatst gespeelde grondtoon; `>5%` = handmatig C2–C5 |
-| SELECT | `POST` | Tape Order | `PST` = Tape vervormt ook de galm (echte BoC-cassette); `PRE` = Tape vóór de galm |
-| ALGO | `VELF` | Vel → Filter | Hoe sterk MIDI-aanslag het filter opent |
-| PRESETS | `VOL` | Master Vol | Software-uitgangsniveau (naast de fysieke MASTER pot) |
-
-### Pagina 10 — `BOC` (`ARP`) — Vintage Playback Media, Varispeed, Swell & Arp
-| Encoder | Kaart | Parameter | Waarden / Omschrijving |
-| --- | --- | --- | --- |
-| KNOB 1 | `MDIA` | **Media EQ** | Emuleert het fysieke afspeelmedium: `FLT` (Flat Analoog), **`VHS`** (VHS Hi-Fi/LP), **`NFB`** (16mm NFB Optische Filmband), **`AM`** (AM/Transistorradio), **`CAS`** (Type-I Ferric Cassette) |
-| KNOB 2 | `WIDE` | Stereo Width | `0%` = authentieke jaren '70 mono film-/radiomix ↔ `100%` = breed stereo |
-| KNOB 3 | `VARI` | **Varispeed** | `-50` t/m `+50` cents meester-bandverstemming (bijv. `-32` voor 432 Hz of vertraagde VHS-stemming!) |
-| KNOB 4 | `SWEL` | **Rev Swell** | Concaaf "omgekeerd bandje" opzwel-karakter op elke noot-attack (ideaal bij *Geogaddi* pads & reverse delay) |
-| SELECT | `ARP` | Arp Mode | `OFF`, `UP`, `DN`, `U/D`, `RND`, **`BOC`** (gesyncopeerd gehumaniseerd BoC-patroon) |
-| ALGO | `BPM` | Arp BPM | 50 – 160 BPM |
-| PRESETS | `SWNG` | Arp Swing | Losse jaren '90 swing & micro-timing drift |
+- **Layer A (10 Waves)**: `SAW`, `PLS`, `TRI`, `S+T` (SH-101), `2SW` (Dual Saw), `SP3` (Super-3), `SNC` (Analog Sync), `WEP` (Worn EP), `C70` (Yamaha CS-70M Brass), `RMD` (Geogaddi Ring-Mod).
+- **Layer B (10 Engines)**: `FM` (DX7 Warm FM), `FLT` (Mellotron Flute), `ORG` (70s Farfisa Organ), `STR` (Solina Strings), `BEL` (Glass Bell), `VOX` (Formant Choir `OO-AA-EE-MM`), `GTR` (Nylon Guitar), `S1K` (12-bit S1000 Brass), `HPN` (Warped Felt/Honky Tape Piano), `REC` (1970s School Recorder).
+- **Ruisvrij standaard**: `FLVL` (Field Level) en `DRON` (VHS Drone) staan op gewone presets op `0%` (volledig stil in rust) en lopen ná de galm/delay, zodat je zelf met **`GLO` → `K2 FLVL`** precies kiest hoeveel vinyl, regen, shortwave, 16mm-projector, wind of VHS-sfeer je wilt toevoegen.
 
 ---
 
@@ -331,7 +258,7 @@ Sluit een extern MIDI-klavier, DAW of sequencer aan via USB-C of de 3.5 mm TRS M
 | **Program Change (`0–127`)** | Selecteert direct alle **128 presets** (`A01`–`H16`) 1-op-1! |
 | **CC 1 (Mod Wheel)** | **`Tape AGE!`** master nostalgie-macro |
 | **CC 7** | Master Volume |
-| **CC 20 – CC 26** | Sturen de **7 encoders van de huidige pagina** |
+| **CC 20 – CC 23** | Sturen de **4 `K1`–`K4` knoppen van de huidige pagina** |
 | **CC 64** | Sustain-pedaal |
 | **CC 71 / CC 74** | Filter Resonance / Filter Cutoff |
 | **CC 91 / CC 93** | Reverb Mix / Mod FX Mix |
