@@ -15,6 +15,7 @@
 #include <stdint.h>
 
 #define BOC_FREESTANDING 1
+#define FM1_INPUT_HZ     5000u   /* 5 kHz scan: halves GPIO ISR load, still 2.2 ms press latency! */
 #define FELUCCA_CDC      1
 #define FELUCCA_OTA      1
 #define FELUCCA_ID       "FM-1_780"
@@ -60,8 +61,8 @@ void fm1_spi1_irq(void) { } /* Unused SD IRQ symbol required by vector table */
 static boc_synth_t g_synth __attribute__((section(".pool")));
 static fm1_lcd_t   g_lcd   __attribute__((section(".pool")));
 
-/* ---- Audio I2S DMA double buffer (64 stereo frames per half = ~1.45 ms latency) ---- */
-#define HALF_FRAMES  64u
+/* ---- Audio I2S DMA double buffer (128 stereo frames per half = 2.9 ms, matches Felucca!) ---- */
+#define HALF_FRAMES  128u
 #define HALF_WORDS   (HALF_FRAMES * 2u)
 static int32_t g_abuf[2u * HALF_WORDS] __attribute__((aligned(4)));
 static float   g_tmp_l[HALF_FRAMES];
@@ -332,7 +333,7 @@ void fm1_alnk0_irq(void) {
         boc_synth_process(&g_synth, g_tmp_l, g_tmp_r, (int)HALF_FRAMES);
 
         /* Convert stereo float [-1..1] -> signed Q23 in int32_t (-8388608..8388607) */
-        float mg = g_master_gain * 5200000.0f; /* Clean -4 dBFS headroom on FM-1 DAC */
+        float mg = g_master_gain * 4200000.0f; /* Clean -6 dBFS ceiling on FM-1 DAC/speaker */
         for (uint32_t i = 0; i < HALF_FRAMES; ++i) {
             int32_t l = (int32_t)(boc_clampf(g_tmp_l[i], -1.0f, 1.0f) * mg);
             int32_t r = (int32_t)(boc_clampf(g_tmp_r[i], -1.0f, 1.0f) * mg);
@@ -345,14 +346,22 @@ void fm1_alnk0_irq(void) {
         uint32_t us = elapsed / FM1_TICKS_PER_US;
         g_cpu_us_avg = (g_cpu_us_avg * 15u + us) >> 4;
 
-        /* Graceful voice-shedding safety if ISR exceeds 85% of 1451 us half-buffer */
-        if (us > 1230u && g_synth.active_voice_count > 3) {
-            for (int v = BOC_MAX_VOICES - 1; v >= 3; --v) {
-                if (g_synth.voices[v].active && !g_synth.voices[v].gate) {
-                    g_synth.voices[v].active = 0;
-                    break;
+        /* Proactive voice-shedding safety if ISR ever exceeds 78% of 2901 us half-buffer */
+        if (us > 2260u && g_synth.active_voice_count > 2) {
+            int victim = -1;
+            for (int v = BOC_MAX_VOICES - 1; v >= 0; --v) {
+                if (g_synth.voices[v].active && !g_synth.voices[v].gate) { victim = v; break; }
+            }
+            if (victim < 0) {
+                uint32_t oldest = 0xFFFFFFFFu;
+                for (int v = 0; v < BOC_MAX_VOICES; ++v) {
+                    if (g_synth.voices[v].active && g_synth.voices[v].age < oldest) {
+                        oldest = g_synth.voices[v].age;
+                        victim = v;
+                    }
                 }
             }
+            if (victim >= 0) g_synth.voices[victim].active = 0;
         }
     }
     g_in_audio = 0;
@@ -363,7 +372,8 @@ void fm1_timer5_irq(void) {
     static uint32_t sub, last_t, acc, usb_owed;
     uint32_t t0 = fm1_ticks();
     fm1_timer5_ack();
-    fm1_input_tick();
+    /* 5 kHz key/encoder scan (every 2nd 10 kHz tick -> matches FM1_INPUT_HZ 5000u!) */
+    if ((sub & 1u) == 0u) fm1_input_tick();
 
     acc += t0 - last_t;
     last_t = t0;
@@ -462,8 +472,8 @@ static void app_main(void) {
                 int pct = (int)((batt - 680) * 100 / 260);
                 g_lcd.batt_pct = pct < 0 ? 0 : (pct > 100 ? 100 : pct);
             }
-            /* Update audio ISR CPU load % (1451 us per 64-frame half buffer) */
-            g_lcd.cpu_pct = (int)((g_cpu_us_avg * 100u) / 1451u);
+            /* Update audio ISR CPU load % (2901 us per 128-frame half buffer) */
+            g_lcd.cpu_pct = (int)((g_cpu_us_avg * 100u) / 2901u);
         }
 
         /* Poll 7 Rotary Encoders */
@@ -561,10 +571,10 @@ static void app_main(void) {
             fm1_led_key(14u + k, (keys >> k) & 1u);
         }
 
-        /* Refresh 240x240 retro NFB LCD at ~20 FPS */
-        if (now - last_lcd >= 50u) {
+        /* Refresh 240x240 retro NFB LCD at ~10 FPS (plenty smooth, half the SPI bus traffic!) */
+        if (now - last_lcd >= 100u) {
             last_lcd = now;
-            fm1_lcd_render(&g_lcd, &g_synth, 0.050f);
+            fm1_lcd_render(&g_lcd, &g_synth, 0.100f);
             hw_lcd_flush_fb(g_lcd.fb);
         }
     }

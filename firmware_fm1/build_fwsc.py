@@ -149,7 +149,8 @@ def build_app():
         "-Isrc",
     ]
     cflags = [
-        "-mcpu=r3", "-O2", "-ffunction-sections", "-fno-builtin",
+        "-mcpu=r3", "-O3", "-fno-math-errno", "-fno-trapping-math",
+        "-ffunction-sections", "-fno-builtin",
         "-Wall", "-Wno-unused-function", "-Wno-initializer-overrides",
         "-Wno-unused-parameter", *inc
     ]
@@ -171,6 +172,12 @@ def build_app():
     run_tc("common/bin/objcopy", "-O", "binary", "-j", ".ram_text", elf, OUT / "ramtext.bin")
     syms = run_tc("common/bin/objdump", "-t", elf)
     rt   = run_tc("common/bin/objdump", "-d", "-mcpu=r3", "-j", ".ram_text", elf)
+    # Audit: check if any slow software float/div helpers got pulled in from libcompiler_rt
+    sw_helpers = sorted(set(re.findall(r"\s(__[a-z0-9_]+(?:sf3|df3|si3|di3))\b", syms)))
+    if sw_helpers:
+        print(f"  [INFO] compiler_rt helpers linked: {', '.join(sw_helpers)}")
+    else:
+        print("  [OK] ZERO software float/div helpers linked (100% hardware FPU!)")
 
     start = symv(syms, "_start")
     assert start == APP_XIP, f"_start={start:#x} != {APP_XIP:#x}"

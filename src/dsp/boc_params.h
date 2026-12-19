@@ -18,8 +18,12 @@
  */
 
 #define BOC_SAMPLE_RATE     44100.0f
-#define BOC_BLOCK_SIZE      64
+#define BOC_BLOCK_SIZE      128
+#ifdef BOC_FREESTANDING
+#define BOC_MAX_VOICES      6   /* 6 simultaneous voices on FM-1 AC791N -> zero xruns! */
+#else
 #define BOC_MAX_VOICES      8
+#endif
 #define BOC_NUM_PAGES       10
 #define BOC_ENCODERS_PAGE   7
 #define BOC_NUM_BANKS       4

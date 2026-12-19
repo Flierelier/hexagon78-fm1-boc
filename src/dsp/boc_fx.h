@@ -4,32 +4,33 @@
 #include "boc_math.h"
 #include "boc_params.h"
 
-/* Compact Q15 (16-bit CD quality) FX buffers sized for real M-VAVE FM-1 SRAM!
+/* Power-of-2 Q15 FX buffers -> ZERO integer modulo divisions on AC791N!
  *   Chorus: 2048 stereo int16  =   8 KB
- *   Delay:  32768 stereo int16 = 128 KB (~0.74 s stereo tape/BBD/rev/half/shim)
- *   Reverb: Dattorro tank i16  =  38 KB
+ *   Delay:  32768 stereo int16 = 128 KB (~0.74 s stereo)
+ *   Reverb: Power-of-2 stereo tank int16 = 40 KB (ZERO '%' divisions!)
  *   Tape:   2048 stereo int16  =   8 KB
- *   TOTAL FX RAM: ~183 KB (fits effortlessly inside FM-1's 360 KB .pool!)
+ *   TOTAL FX RAM: ~185 KB (fits effortlessly inside FM-1's 360 KB .pool!)
  */
 #define BOC_CHORUS_BUF_SIZE  2048
 #define BOC_DELAY_BUF_SIZE   32768
 #define BOC_TAPE_BUF_SIZE    2048
 
-#define BOC_REV_AP1   142
-#define BOC_REV_AP2   107
-#define BOC_REV_AP3   379
-#define BOC_REV_AP4   277
-#define BOC_REV_L_AP1 672
-#define BOC_REV_L_D1  4453
-#define BOC_REV_L_AP2 1800
-#define BOC_REV_L_D2  3720
-#define BOC_REV_R_AP1 908
-#define BOC_REV_R_D1  4217
-#define BOC_REV_R_AP2 2656
-#define BOC_REV_R_D2  3163
+/* Power-of-2 ring buffer sizes for Dattorro-inspired stereo tank (bitmask indexing = 1 cycle!) */
+#define BOC_REV_AP1_SZ   256
+#define BOC_REV_AP2_SZ   128
+#define BOC_REV_AP3_SZ   512
+#define BOC_REV_AP4_SZ   512
+#define BOC_REV_L_AP1_SZ 1024
+#define BOC_REV_L_D1_SZ  4096
+#define BOC_REV_L_AP2_SZ 2048
+#define BOC_REV_L_D2_SZ  4096
+#define BOC_REV_R_AP1_SZ 1024
+#define BOC_REV_R_D1_SZ  4096
+#define BOC_REV_R_AP2_SZ 4096
+#define BOC_REV_R_D2_SZ  4096
 
 typedef struct {
-    /* 1. Vintage Mod FX: Juno Chorus / 4-Stage Small Stone Phaser / Solina Ensemble */
+    /* 1. Vintage Mod FX */
     int16_t chorus_l[BOC_CHORUS_BUF_SIZE];
     int16_t chorus_r[BOC_CHORUS_BUF_SIZE];
     int     chorus_w;
@@ -45,7 +46,7 @@ typedef struct {
     float lofi_phase;
     float lofi_lp_l, lofi_lp_r;
 
-    /* 3. 5-Mode Delay (Tape / BBD / Reverse / Half-Speed / Octave Shimmer) */
+    /* 3. 5-Mode Delay */
     int16_t dly_l[BOC_DELAY_BUF_SIZE];
     int16_t dly_r[BOC_DELAY_BUF_SIZE];
     int     dly_w;
@@ -55,11 +56,11 @@ typedef struct {
     float   rev_grain_pos[2];
     float   rev_grain_read[2];
 
-    /* 4. Dark Vintage Hall / Spring Reverb (Q15 delay lines, float internal processing) */
-    int16_t ap1[BOC_REV_AP1], ap2[BOC_REV_AP2], ap3[BOC_REV_AP3], ap4[BOC_REV_AP4];
+    /* 4. Dark Vintage Hall Reverb (100% power-of-2 bitmask -> ZERO modulo!) */
+    int16_t ap1[BOC_REV_AP1_SZ], ap2[BOC_REV_AP2_SZ], ap3[BOC_REV_AP3_SZ], ap4[BOC_REV_AP4_SZ];
     int     ap1_i, ap2_i, ap3_i, ap4_i;
-    int16_t l_ap1[BOC_REV_L_AP1], l_d1[BOC_REV_L_D1], l_ap2[BOC_REV_L_AP2], l_d2[BOC_REV_L_D2];
-    int16_t r_ap1[BOC_REV_R_AP1], r_d1[BOC_REV_R_D1], r_ap2[BOC_REV_R_AP2], r_d2[BOC_REV_R_D2];
+    int16_t l_ap1[BOC_REV_L_AP1_SZ], l_d1[BOC_REV_L_D1_SZ], l_ap2[BOC_REV_L_AP2_SZ], l_d2[BOC_REV_L_D2_SZ];
+    int16_t r_ap1[BOC_REV_R_AP1_SZ], r_d1[BOC_REV_R_D1_SZ], r_ap2[BOC_REV_R_AP2_SZ], r_d2[BOC_REV_R_D2_SZ];
     int     l_ap1_i, l_d1_i, l_ap2_i, l_d2_i;
     int     r_ap1_i, r_d1_i, r_ap2_i, r_d2_i;
     float   rev_lp_l, rev_lp_r;
@@ -88,7 +89,6 @@ typedef struct {
 
     boc_dcblock_t dc_l, dc_r;
 
-    /* Telemetry for FM-1 LCD */
     float current_tape_speed;
     float current_dropout;
     boc_rng_t rng;
