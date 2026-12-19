@@ -67,7 +67,7 @@ typedef struct {
     float   rev_tank_l, rev_tank_r;
     float   rev_mod_phase;
 
-    /* 5. Master Cassette / VHS Tape Machine */
+    /* 5. Master Cassette / VHS Tape Machine + Tape Motor Brake + Media EQ */
     int16_t tape_l[BOC_TAPE_BUF_SIZE];
     int16_t tape_r[BOC_TAPE_BUF_SIZE];
     int     tape_w;
@@ -80,11 +80,15 @@ typedef struct {
     float   dropout_gain;
     float   dropout_target;
     int     dropout_timer;
+    float   brake_delay;      /* Smoothly grows when PLAY Tape Brake is held! */
+    float   brake_vel;        /* 0.0 = normal speed, -> 1.0 = motor stopping */
 
     float bump_lp_l, bump_lp_r;
     float bump_hp_l, bump_hp_r;
     float oxide_lp_l, oxide_lp_r;
     float oxide_lp2_l, oxide_lp2_r;
+    float media_hp_l, media_hp_r;
+    float media_lp_l, media_lp_r;
     float tape_env;
 
     boc_dcblock_t dc_l, dc_r;
@@ -97,6 +101,7 @@ typedef struct {
 void boc_fx_init(boc_fx_t *fx);
 void boc_fx_process_block(boc_fx_t *fx,
                           const float *params,
+                          int tape_brake_held,
                           float *buf_l,
                           float *buf_r,
                           int num_samples);

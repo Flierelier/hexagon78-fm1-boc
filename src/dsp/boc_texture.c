@@ -116,6 +116,32 @@ void boc_texture_process(boc_texture_t *t,
                     tex_r += hiss * 1.05f * shutter + clatter * 0.85f + hum * 1.4f;
                     break;
                 }
+                case BOC_TEX_WIND_SEA: {
+                    /* Scottish Highlands wind / distant ocean wash */
+                    t->sw_drift_phase += 0.085f / BOC_SAMPLE_RATE;
+                    if (t->sw_drift_phase >= 1.0f) t->sw_drift_phase -= 1.0f;
+                    float swell = 0.35f + 0.65f * (0.5f + 0.5f * boc_fast_sin_turn(t->sw_drift_phase));
+                    float wc = 0.04f + swell * 0.14f;
+                    t->rain_lp_l += (pn - t->rain_lp_l) * wc;
+                    t->rain_lp_r += (pn * 0.85f + boc_rng_bipolar(&t->rng) * 0.15f - t->rain_lp_r) * (wc * 0.85f);
+                    tex_l += t->rain_lp_l * 0.085f * swell * eff_tex + hiss * 0.45f;
+                    tex_r += t->rain_lp_r * 0.085f * (1.25f - swell * 0.45f) * eff_tex + hiss * 0.45f;
+                    break;
+                }
+                case BOC_TEX_VHS_STATIC: {
+                    /* Late-night VHS tracking buzz + 60Hz CRT hum + oxide hiss */
+                    t->sw_carrier_phase += 60.0f / BOC_SAMPLE_RATE;
+                    if (t->sw_carrier_phase >= 1.0f) t->sw_carrier_phase -= 1.0f;
+                    float crt = (boc_fast_sin_turn(t->sw_carrier_phase) * 0.55f
+                               + boc_fast_sin_turn(t->sw_carrier_phase * 2.0f) * 0.35f
+                               + boc_fast_sin_turn(t->sw_carrier_phase * 3.0f) * 0.20f) * (0.011f * eff_tex);
+                    t->proj_phase += 25.0f / BOC_SAMPLE_RATE; /* PAL 25fps VHS head-switching pulse */
+                    if (t->proj_phase >= 1.0f) t->proj_phase -= 1.0f;
+                    float head_sw = (t->proj_phase < 0.04f) ? (pn * 0.030f * eff_tex) : 0.0f;
+                    tex_l += hiss * 1.25f + crt + head_sw;
+                    tex_r += hiss * 1.15f + crt * 0.90f - head_sw * 0.7f;
+                    break;
+                }
                 case BOC_TEX_VINYL_HISS:
                 default: {
                     float r = boc_rng_unipolar(&t->rng);

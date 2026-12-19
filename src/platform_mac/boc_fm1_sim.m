@@ -380,7 +380,7 @@ static void start_coremidi(void) {
         NSFontAttributeName: [NSFont fontWithName:@"Menlo" size:10] ?: [NSFont systemFontOfSize:10],
         NSForegroundColorAttributeName: [NSColor colorWithCalibratedRed:0.62 green:0.58 blue:0.50 alpha:1.0]
     };
-    [@"PLAY: Mac Keys (Z-M / Q-I) | USB/BT MIDI | Drag/Scroll Knobs | [ / ] 64 Presets | 1-9,0 Pages (10 Pages)"
+    [@"PLAY: Mac Keys (Z-M / Q-I) | USB/BT MIDI | Drag/Scroll Knobs | [ / ] 128 Presets | Space: Tape Brake | 1-9,0 Pages"
         drawAtPoint:NSMakePoint(48, 6) withAttributes:hintAttr];
 }
 
@@ -520,6 +520,12 @@ static void start_coremidi(void) {
         pthread_mutex_unlock(&g_lock);
         return;
     }
+    if (ch == ' ') {
+        pthread_mutex_lock(&g_lock);
+        g_synth.tape_brake_held = 1;
+        pthread_mutex_unlock(&g_lock);
+        return;
+    }
 
     int kidx = [self qwertyCharToKeyIndex:ch];
     if (kidx >= 0 && kidx < 27 && ch < 256 && !_qwertyHeld[ch]) {
@@ -536,6 +542,12 @@ static void start_coremidi(void) {
     NSString *chars = [[event charactersIgnoringModifiers] lowercaseString];
     if (chars.length == 0) return;
     unichar ch = [chars characterAtIndex:0];
+    if (ch == ' ') {
+        pthread_mutex_lock(&g_lock);
+        g_synth.tape_brake_held = 0;
+        pthread_mutex_unlock(&g_lock);
+        return;
+    }
     int kidx = [self qwertyCharToKeyIndex:ch];
     if (kidx >= 0 && kidx < 27 && ch < 256 && _qwertyHeld[ch]) {
         _qwertyHeld[ch] = 0;
@@ -556,6 +568,7 @@ static void start_coremidi(void) {
     NSPopUpButton *_presetMenu;
     NSButton      *_jamBtn;
     NSButton      *_recBtn;
+    NSButton      *_brakeBtn;
 }
 @end
 
@@ -640,10 +653,15 @@ static void start_coremidi(void) {
     [tapeOrderBtn setTarget:self]; [tapeOrderBtn setAction:@selector(onToggleTapeOrder:)];
     [_panel addSubview:tapeOrderBtn];
 
-    /* 4 Bank Quick-Jump Buttons (A/B/C/D = 64 Presets!) */
-    const char *bankLabels[4] = {"A: MHTRTC", "B: GEOGADDI", "C: CAMPFIRE", "D: HARVEST"};
-    for (int b = 0; b < 4; ++b) {
-        NSButton *bb = [[NSButton alloc] initWithFrame:NSMakeRect(742, 474 - b * 30, 148, 24)];
+    /* 8 Bank Quick-Jump Buttons (A..H = 128 Presets in 2x4 compact grid!) */
+    const char *bankLabels[8] = {
+        "A:MHTR", "B:GEOG", "C:CAMP", "D:HARV",
+        "E:EPS",  "F:ANLG", "G:ACOU", "H:VHS"
+    };
+    for (int b = 0; b < BOC_NUM_BANKS; ++b) {
+        int col = b & 1;
+        int row = b >> 1;
+        NSButton *bb = [[NSButton alloc] initWithFrame:NSMakeRect(742 + col * 76, 474 - row * 30, 72, 24)];
         [bb setTitle:[NSString stringWithUTF8String:bankLabels[b]]];
         [bb setBezelStyle:NSBezelStyleRounded];
         [bb setTag:b];
@@ -651,11 +669,11 @@ static void start_coremidi(void) {
         [_panel addSubview:bb];
     }
 
-    NSButton *beatQuick = [[NSButton alloc] initWithFrame:NSMakeRect(742, 348, 148, 28)];
-    [beatQuick setTitle:@"CYCLE DUSTY BEAT"];
-    [beatQuick setBezelStyle:NSBezelStyleRounded];
-    [beatQuick setTarget:self]; [beatQuick setAction:@selector(onCycleBeat:)];
-    [_panel addSubview:beatQuick];
+    _brakeBtn = [[NSButton alloc] initWithFrame:NSMakeRect(742, 348, 148, 28)];
+    [_brakeBtn setTitle:@"▼ TAPE MOTOR BRAKE"];
+    [_brakeBtn setBezelStyle:NSBezelStyleRounded];
+    [_brakeBtn setTarget:self]; [_brakeBtn setAction:@selector(onToggleTapeBrake:)];
+    [_panel addSubview:_brakeBtn];
 
     /* 30 FPS UI Refresh Timer */
     [NSTimer scheduledTimerWithTimeInterval:(1.0 / 30.0)
@@ -777,12 +795,13 @@ static void start_coremidi(void) {
     [_win makeFirstResponder:_panel];
 }
 
-- (void)onCycleBeat:(id)sender {
+- (void)onToggleTapeBrake:(id)sender {
     (void)sender;
     pthread_mutex_lock(&g_lock);
-    int cur = (int)(g_synth.params[P_BEAT_PAT] + 0.5f);
-    boc_synth_set_param(&g_synth, P_BEAT_PAT, (float)((cur + 1) % BOC_BEAT_COUNT));
+    g_synth.tape_brake_held = !g_synth.tape_brake_held;
+    int held = g_synth.tape_brake_held;
     pthread_mutex_unlock(&g_lock);
+    [_brakeBtn setTitle:(held ? @"■ RELEASE BRAKE" : @"▼ TAPE MOTOR BRAKE")];
     [_win makeFirstResponder:_panel];
 }
 

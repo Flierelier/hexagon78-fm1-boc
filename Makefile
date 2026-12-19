@@ -5,7 +5,6 @@ LDFLAGS = -lm
 
 DSP_SRCS = src/dsp/boc_math.c \
            src/dsp/boc_voice.c \
-           src/dsp/boc_drums.c \
            src/dsp/boc_texture.c \
            src/dsp/boc_fx.c \
            src/dsp/boc_presets.c \

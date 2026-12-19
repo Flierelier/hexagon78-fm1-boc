@@ -2,97 +2,101 @@
 #include "boc_math.h"
 
 const char *g_boc_bank_names[BOC_NUM_BANKS] = {
-    "A: MHTRTC / HiScores",
-    "B: Geogaddi / Occult",
-    "C: Campfire / Sunlit",
-    "D: Harvest / Archive"
+    "A: MHTRTC",
+    "B: Geogaddi",
+    "C: Campfire",
+    "D: Harvest",
+    "E: Early & EPs",
+    "F: Analog Lab",
+    "G: Tape Acoustic",
+    "H: VHS & Drones"
 };
 
 const boc_param_meta_t g_boc_param_meta[P_COUNT] = {
-    /* Layer A */
-    [P_OSC_A_WAVE]     = {"OscA Wave",    "WAVE",  0.0f, 7.0f, 3.0f, 1},
-    [P_OSC_A_DETUNE]   = {"OscA Detune",  "DTUN",  0.0f, 1.0f, 0.35f, 0},
-    [P_OSC_A_SUB]      = {"Sub Level",    "SUB",   0.0f, 1.0f, 0.30f, 0},
-    [P_OSC_A_PWM]      = {"PWM / Shape",  "PWM",   0.0f, 1.0f, 0.45f, 0},
-    [P_OSC_A_NOISE]    = {"Pink Noise",   "NOIS",  0.0f, 1.0f, 0.08f, 0},
-    [P_OSC_A_OCTAVE]   = {"OscA Octave",  "OCTA", -2.0f, 2.0f, 0.0f, 1},
-    [P_VOICE_DRIFT]    = {"Voice Drift",  "DRFT",  0.0f, 1.0f, 0.45f, 0},
-    [P_PITCH_SAG]      = {"Pitch Sag",    "SAG",   0.0f, 1.0f, 0.12f, 0},
+    /* Layer A (10 waves) */
+    [P_OSC_A_WAVE]      = {"OscA Wave",    "WAVE",  0.0f, 9.0f, 3.0f, 1},
+    [P_OSC_A_DETUNE]    = {"OscA Detune",  "DTUN",  0.0f, 1.0f, 0.35f, 0},
+    [P_OSC_A_SUB]       = {"Sub Level",    "SUB",   0.0f, 1.0f, 0.30f, 0},
+    [P_OSC_A_PWM]       = {"PWM / Shape",  "PWM",   0.0f, 1.0f, 0.45f, 0},
+    [P_OSC_A_NOISE]     = {"Pink Noise",   "NOIS",  0.0f, 1.0f, 0.08f, 0},
+    [P_OSC_A_OCTAVE]    = {"OscA Octave",  "OCTA", -2.0f, 2.0f, 0.0f, 1},
+    [P_VOICE_DRIFT]     = {"Voice Drift",  "DRFT",  0.0f, 1.0f, 0.45f, 0},
+    [P_PITCH_SAG]       = {"Pitch Sag",    "SAG",   0.0f, 1.0f, 0.12f, 0},
 
-    /* Layer B */
-    [P_OSC_B_MODE]     = {"LayerB Mode",  "MODE",  0.0f, 7.0f, 1.0f, 1},
-    [P_OSC_B_RATIO]    = {"Color/Vowel",  "COLR",  0.0f, 1.0f, 0.30f, 0},
-    [P_OSC_B_INDEX]    = {"Harm/Index",   "INDX",  0.0f, 1.0f, 0.40f, 0},
-    [P_OSC_B_FEEDBACK] = {"Fdbk/Grit",    "FDBK",  0.0f, 1.0f, 0.20f, 0},
-    [P_OSC_B_BREATH]   = {"Air/Chiff",    "AIR",   0.0f, 1.0f, 0.35f, 0},
-    [P_OSC_B_OCTAVE]   = {"OscB Octave",  "OCTB", -2.0f, 2.0f, 0.0f, 1},
-    [P_LAYER_MIX]      = {"Layer A/B",    "LMIX",  0.0f, 1.0f, 0.35f, 0},
+    /* Layer B (10 haunted engines) */
+    [P_OSC_B_MODE]      = {"LayerB Mode",  "MODE",  0.0f, 9.0f, 1.0f, 1},
+    [P_OSC_B_RATIO]     = {"Color/Vowel",  "COLR",  0.0f, 1.0f, 0.30f, 0},
+    [P_OSC_B_INDEX]     = {"Harm/Index",   "INDX",  0.0f, 1.0f, 0.40f, 0},
+    [P_OSC_B_FEEDBACK]  = {"Fdbk/Grit",    "FDBK",  0.0f, 1.0f, 0.20f, 0},
+    [P_OSC_B_BREATH]    = {"Air/Chiff",    "AIR",   0.0f, 1.0f, 0.35f, 0},
+    [P_OSC_B_OCTAVE]    = {"OscB Octave",  "OCTB", -2.0f, 2.0f, 0.0f, 1},
+    [P_LAYER_MIX]       = {"Layer A/B",    "LMIX",  0.0f, 1.0f, 0.35f, 0},
 
     /* Multi-Mode Filter */
-    [P_FILT_TYPE]      = {"Filter Type",  "FTYP",  0.0f, 3.0f, 0.0f, 1},
-    [P_FILT_CUTOFF]    = {"Filter Cut",   "CUT",   0.0f, 1.0f, 0.52f, 0},
-    [P_FILT_RESO]      = {"Filter Reso",  "RESO",  0.0f, 1.0f, 0.25f, 0},
-    [P_FILT_ENV_AMT]   = {"Filt EnvAmt",  "FENV", -1.0f, 1.0f, 0.25f, 0},
-    [P_FILT_DRIVE]     = {"Filter Drive", "DRIV",  0.0f, 1.0f, 0.25f, 0},
-    [P_FILT_HPF]       = {"HPF Cutoff",   "HPF",   0.0f, 1.0f, 0.08f, 0},
-    [P_FILT_KEYTRACK]  = {"Keytrack",     "KTRK",  0.0f, 1.0f, 0.50f, 0},
-    [P_VEL_TO_FILT]    = {"Vel->Filter",  "VELF",  0.0f, 1.0f, 0.35f, 0},
+    [P_FILT_TYPE]       = {"Filter Type",  "FTYP",  0.0f, 3.0f, 0.0f, 1},
+    [P_FILT_CUTOFF]     = {"Filter Cut",   "CUT",   0.0f, 1.0f, 0.52f, 0},
+    [P_FILT_RESO]       = {"Filter Reso",  "RESO",  0.0f, 1.0f, 0.25f, 0},
+    [P_FILT_ENV_AMT]    = {"Filt EnvAmt",  "FENV", -1.0f, 1.0f, 0.25f, 0},
+    [P_FILT_DRIVE]      = {"Filter Drive", "DRIV",  0.0f, 1.0f, 0.25f, 0},
+    [P_FILT_HPF]        = {"HPF Cutoff",   "HPF",   0.0f, 1.0f, 0.08f, 0},
+    [P_FILT_KEYTRACK]   = {"Keytrack",     "KTRK",  0.0f, 1.0f, 0.50f, 0},
+    [P_VEL_TO_FILT]     = {"Vel->Filter",  "VELF",  0.0f, 1.0f, 0.35f, 0},
 
     /* Envelopes */
-    [P_AMP_ATTACK]     = {"Amp Attack",   "A.AT",  0.0f, 1.0f, 0.28f, 0},
-    [P_AMP_DECAY]      = {"Amp Decay",    "A.DC",  0.0f, 1.0f, 0.50f, 0},
-    [P_AMP_SUSTAIN]    = {"Amp Sustain",  "A.SU",  0.0f, 1.0f, 0.78f, 0},
-    [P_AMP_RELEASE]    = {"Amp Release",  "A.RL",  0.0f, 1.0f, 0.55f, 0},
-    [P_FILT_ATTACK]    = {"Filt Attack",  "F.AT",  0.0f, 1.0f, 0.25f, 0},
-    [P_FILT_DECAY]     = {"Filt Decay",   "F.DC",  0.0f, 1.0f, 0.48f, 0},
-    [P_FILT_RELEASE]   = {"Filt Release", "F.RL",  0.0f, 1.0f, 0.50f, 0},
+    [P_AMP_ATTACK]      = {"Amp Attack",   "A.AT",  0.0f, 1.0f, 0.28f, 0},
+    [P_AMP_DECAY]       = {"Amp Decay",    "A.DC",  0.0f, 1.0f, 0.50f, 0},
+    [P_AMP_SUSTAIN]     = {"Amp Sustain",  "A.SU",  0.0f, 1.0f, 0.78f, 0},
+    [P_AMP_RELEASE]     = {"Amp Release",  "A.RL",  0.0f, 1.0f, 0.55f, 0},
+    [P_FILT_ATTACK]     = {"Filt Attack",  "F.AT",  0.0f, 1.0f, 0.25f, 0},
+    [P_FILT_DECAY]      = {"Filt Decay",   "F.DC",  0.0f, 1.0f, 0.48f, 0},
+    [P_FILT_RELEASE]    = {"Filt Release", "F.RL",  0.0f, 1.0f, 0.50f, 0},
 
     /* Modulation & Play Mode */
-    [P_LFO1_RATE]      = {"LFO1 Rate",    "L1RT",  0.0f, 1.0f, 0.22f, 0},
-    [P_LFO1_DEPTH]     = {"LFO1 Depth",   "L1DP",  0.0f, 1.0f, 0.15f, 0},
-    [P_LFO1_DEST]      = {"LFO1 Dest",    "L1DS",  0.0f, 4.0f, 1.0f, 1},
-    [P_LFO2_RATE]      = {"LFO2 Rate",    "L2RT",  0.0f, 1.0f, 0.16f, 0},
-    [P_LFO2_SHAPE]     = {"LFO2 Shape",   "L2SH",  0.0f, 3.0f, 2.0f, 1},
-    [P_GLIDE]          = {"Glide/Porta",  "GLID",  0.0f, 1.0f, 0.08f, 0},
-    [P_VOICE_MODE]     = {"Voice Mode",   "VMOD",  0.0f, 7.0f, 0.0f, 1},
+    [P_LFO1_RATE]       = {"LFO1 Rate",    "L1RT",  0.0f, 1.0f, 0.22f, 0},
+    [P_LFO1_DEPTH]      = {"LFO1 Depth",   "L1DP",  0.0f, 1.0f, 0.15f, 0},
+    [P_LFO1_DEST]       = {"LFO1 Dest",    "L1DS",  0.0f, 4.0f, 1.0f, 1},
+    [P_LFO2_RATE]       = {"LFO2 Rate",    "L2RT",  0.0f, 1.0f, 0.16f, 0},
+    [P_LFO2_SHAPE]      = {"LFO2 Shape",   "L2SH",  0.0f, 3.0f, 2.0f, 1},
+    [P_GLIDE]           = {"Glide/Porta",  "GLID",  0.0f, 1.0f, 0.08f, 0},
+    [P_VOICE_MODE]      = {"Voice Mode",   "VMOD",  0.0f, 7.0f, 0.0f, 1},
 
     /* Tape / VHS / Lo-Fi */
-    [P_TAPE_AGE]       = {"Tape AGE",     "AGE!",  0.0f, 1.0f, 0.38f, 0},
-    [P_TAPE_WOW]       = {"Tape Wow",     "WOW",   0.0f, 1.0f, 0.30f, 0},
-    [P_TAPE_FLUTTER]   = {"Tape Flutter", "FLUT",  0.0f, 1.0f, 0.22f, 0},
-    [P_TAPE_SAT]       = {"Tape Saturat", "TSAT",  0.0f, 1.0f, 0.30f, 0},
-    [P_TAPE_TONE]      = {"Oxide Warmth", "OXID",  0.0f, 1.0f, 0.35f, 0},
-    [P_TAPE_DROPOUTS]  = {"Dropouts",     "DROP",  0.0f, 1.0f, 0.18f, 0},
-    [P_LOFI_DEGRADE]   = {"S1000 Lo-Fi",  "LOFI",  0.0f, 1.0f, 0.12f, 0},
-    [P_TAPE_POST_REV]  = {"Tape PostRev", "POST",  0.0f, 1.0f, 1.0f, 1},
+    [P_TAPE_AGE]        = {"Tape AGE",     "AGE!",  0.0f, 1.0f, 0.38f, 0},
+    [P_TAPE_WOW]        = {"Tape Wow",     "WOW",   0.0f, 1.0f, 0.30f, 0},
+    [P_TAPE_FLUTTER]    = {"Tape Flutter", "FLUT",  0.0f, 1.0f, 0.22f, 0},
+    [P_TAPE_SAT]        = {"Tape Saturat", "TSAT",  0.0f, 1.0f, 0.30f, 0},
+    [P_TAPE_TONE]       = {"Oxide Warmth", "OXID",  0.0f, 1.0f, 0.35f, 0},
+    [P_TAPE_DROPOUTS]   = {"Dropouts",     "DROP",  0.0f, 1.0f, 0.18f, 0},
+    [P_LOFI_DEGRADE]    = {"S1000 Lo-Fi",  "LOFI",  0.0f, 1.0f, 0.12f, 0},
+    [P_TAPE_POST_REV]   = {"Tape PostRev", "POST",  0.0f, 1.0f, 1.0f, 1},
 
     /* Mod FX, Delay, Reverb */
-    [P_MODFX_MODE]     = {"Mod FX Type",  "MTYP",  0.0f, 2.0f, 0.0f, 1},
-    [P_CHORUS_MIX]     = {"Mod FX Mix",   "MMIX",  0.0f, 1.0f, 0.32f, 0},
-    [P_DELAY_TIME]     = {"Delay Time",   "DTIM",  0.0f, 1.0f, 0.52f, 0},
-    [P_DELAY_FEEDBACK] = {"Delay Fdbk",   "DFBK",  0.0f, 1.0f, 0.42f, 0},
-    [P_DELAY_MIX]      = {"Delay Mix",    "DMIX",  0.0f, 1.0f, 0.28f, 0},
-    [P_DELAY_MODE]     = {"Delay Mode",   "DMOD",  0.0f, 4.0f, 0.0f, 1},
-    [P_REVERB_SIZE]    = {"Reverb Size",  "RSIZ",  0.0f, 1.0f, 0.65f, 0},
-    [P_REVERB_DAMP]    = {"Reverb Damp",  "RDMP",  0.0f, 1.0f, 0.55f, 0},
-    [P_REVERB_MIX]     = {"Reverb Mix",   "RMIX",  0.0f, 1.0f, 0.40f, 0},
+    [P_MODFX_MODE]      = {"Mod FX Type",  "MTYP",  0.0f, 4.0f, 0.0f, 1},
+    [P_CHORUS_MIX]      = {"Mod FX Mix",   "MMIX",  0.0f, 1.0f, 0.32f, 0},
+    [P_DELAY_TIME]      = {"Delay Time",   "DTIM",  0.0f, 1.0f, 0.52f, 0},
+    [P_DELAY_FEEDBACK]  = {"Delay Fdbk",   "DFBK",  0.0f, 1.0f, 0.42f, 0},
+    [P_DELAY_MIX]       = {"Delay Mix",    "DMIX",  0.0f, 1.0f, 0.28f, 0},
+    [P_DELAY_MODE]      = {"Delay Mode",   "DMOD",  0.0f, 5.0f, 0.0f, 1},
+    [P_REVERB_SIZE]     = {"Reverb Size",  "RSIZ",  0.0f, 1.0f, 0.65f, 0},
+    [P_REVERB_DAMP]     = {"Reverb Damp",  "RDMP",  0.0f, 1.0f, 0.55f, 0},
+    [P_REVERB_MIX]      = {"Reverb Mix",   "RMIX",  0.0f, 1.0f, 0.40f, 0},
 
     /* Atmosphere & Drone */
-    [P_TEX_MODE]       = {"Field Mode",   "FMOD",  0.0f, 3.0f, 0.0f, 1},
-    [P_TEX_VINYL_HISS] = {"Field Level",  "FLVL",  0.0f, 1.0f, 0.25f, 0},
-    [P_DRONE_LEVEL]    = {"VHS Drone",    "DRON",  0.0f, 1.0f, 0.12f, 0},
-    [P_DRONE_PITCH]    = {"Drone Pitch",  "DPIT",  0.0f, 1.0f, 0.0f, 0},
+    [P_TEX_MODE]        = {"Field Mode",   "FMOD",  0.0f, 5.0f, 0.0f, 1},
+    [P_TEX_VINYL_HISS]  = {"Field Level",  "FLVL",  0.0f, 1.0f, 0.25f, 0},
+    [P_DRONE_LEVEL]     = {"VHS Drone",    "DRON",  0.0f, 1.0f, 0.12f, 0},
+    [P_DRONE_PITCH]     = {"Drone Pitch",  "DPIT",  0.0f, 1.0f, 0.0f, 0},
 
-    /* Arp & Dusty Beat Companion */
-    [P_ARP_MODE]       = {"Arp Mode",     "ARP",   0.0f, 5.0f, 0.0f, 1},
-    [P_ARP_BPM]        = {"Tempo BPM",    "BPM",  50.0f, 160.0f, 92.0f, 1},
-    [P_ARP_SWING]      = {"Swing/Feel",   "SWNG",  0.0f, 1.0f, 0.35f, 0},
-    [P_ARP_GATE]       = {"Arp Gate",     "GATE",  0.0f, 1.0f, 0.55f, 0},
-    [P_BEAT_PAT]       = {"Dusty Beat",   "BEAT",  0.0f, 7.0f, 0.0f, 1},
-    [P_BEAT_LEVEL]     = {"Beat Level",   "BLVL",  0.0f, 1.0f, 0.55f, 0},
-    [P_BEAT_TONE]      = {"Beat Tone",    "BTON",  0.0f, 1.0f, 0.42f, 0},
+    /* Arp + Vintage Media EQ + Width + Varispeed + Swell */
+    [P_ARP_MODE]        = {"Arp Mode",     "ARP",   0.0f, 5.0f, 0.0f, 1},
+    [P_ARP_BPM]         = {"Arp BPM",      "BPM",  50.0f, 160.0f, 90.0f, 1},
+    [P_ARP_SWING]       = {"Arp Swing",    "SWNG",  0.0f, 1.0f, 0.38f, 0},
+    [P_MEDIA_EQ]        = {"Media EQ",     "MDIA",  0.0f, 4.0f, 0.0f, 1},
+    [P_STEREO_WIDTH]    = {"Stereo Width", "WIDE",  0.0f, 1.0f, 0.85f, 0},
+    [P_VARISPEED_CENTS] = {"Varispeed",    "VARI", -50.0f, 50.0f, 0.0f, 1},
+    [P_REV_SWELL]       = {"Rev Swell",    "SWEL",  0.0f, 1.0f, 0.0f, 0},
 
-    [P_MASTER_VOL]     = {"Master Vol",   "VOL",   0.0f, 1.0f, 0.80f, 0}
+    [P_MASTER_VOL]      = {"Master Vol",   "VOL",   0.0f, 1.0f, 0.82f, 0}
 };
 
 /* 10 Hardware Pages mapped to the M-VAVE FM-1's 7 rotary encoders */
@@ -102,11 +106,11 @@ const boc_ui_page_t g_boc_ui_pages[BOC_NUM_PAGES] = {
     {"OSC B HAUNT", "OSCB", {P_OSC_B_MODE, P_OSC_B_RATIO, P_OSC_B_INDEX, P_OSC_B_FEEDBACK, P_OSC_B_BREATH, P_OSC_B_OCTAVE, P_LAYER_MIX}},
     {"MULTI FILTER","FILT", {P_FILT_TYPE, P_FILT_CUTOFF, P_FILT_RESO, P_FILT_ENV_AMT, P_FILT_DRIVE, P_FILT_HPF, P_FILT_KEYTRACK}},
     {"ENVELOPES",   "ENV",  {P_AMP_ATTACK, P_AMP_DECAY, P_AMP_SUSTAIN, P_AMP_RELEASE, P_FILT_ATTACK, P_FILT_DECAY, P_FILT_RELEASE}},
-    {"MOD & PLAY",  "MOD",  {P_LFO1_RATE, P_LFO1_DEPTH, P_LFO1_DEST, P_LFO2_RATE, P_GLIDE, P_VOICE_MODE, P_VOICE_DRIFT}},
+    {"MOD & CHORD", "MOD",  {P_LFO1_RATE, P_LFO1_DEPTH, P_LFO1_DEST, P_LFO2_RATE, P_GLIDE, P_VOICE_MODE, P_VOICE_DRIFT}},
     {"TAPE / VHS",  "TAPE", {P_TAPE_AGE, P_TAPE_WOW, P_TAPE_FLUTTER, P_TAPE_SAT, P_TAPE_TONE, P_TAPE_DROPOUTS, P_LOFI_DEGRADE}},
     {"MOD / DLY / RV","FX", {P_MODFX_MODE, P_CHORUS_MIX, P_DELAY_MODE, P_DELAY_TIME, P_DELAY_FEEDBACK, P_REVERB_SIZE, P_REVERB_DAMP}},
     {"FIELD & DRONE","ATMO",{P_TEX_MODE, P_TEX_VINYL_HISS, P_DRONE_LEVEL, P_DRONE_PITCH, P_TAPE_POST_REV, P_VEL_TO_FILT, P_MASTER_VOL}},
-    {"ARP & BEATS", "GROV", {P_ARP_MODE, P_ARP_BPM, P_ARP_SWING, P_BEAT_PAT, P_BEAT_LEVEL, P_BEAT_TONE, P_ARP_GATE}}
+    {"MEDIA & ARP", "BOC",  {P_MEDIA_EQ, P_STEREO_WIDTH, P_VARISPEED_CENTS, P_REV_SWELL, P_ARP_MODE, P_ARP_BPM, P_ARP_SWING}}
 };
 
 static void copy_str(char *dst, int dst_len, const char *src) {
@@ -116,36 +120,37 @@ static void copy_str(char *dst, int dst_len, const char *src) {
 }
 
 void boc_format_param_value(boc_param_id_t id, float val, char *buf, int buf_len) {
-    static const char *waves[]  = {"SAW", "PLS", "TRI", "S+T", "2SW", "SP3", "SNC", "WEP"};
-    static const char *bmodes[] = {"FM",  "FLT", "ORG", "STR", "BEL", "VOX", "GTR", "S1K"};
-    static const char *ftypes[] = {"L24", "L12", "B12", "DUL"};
-    static const char *dests[]  = {"PIT", "FLT", "PWM", "FMX", "TRM"};
-    static const char *lfosh[]  = {"SIN", "TRI", "DRF", "S&H"};
-    static const char *vmodes[] = {"PLY", "UNI", "MJ7", "MN9", "SU2", "AD9", "M11", "5TH"};
-    static const char *mfx[]    = {"CHR", "PHS", "ENS"};
-    static const char *dmodes[] = {"TAP", "BBD", "REV", "HLF", "SHM"};
-    static const char *tmodes[] = {"VNL", "RAN", "SWR", "16M"};
-    static const char *arps[]   = {"OFF", "UP",  "DN",  "U/D", "RND", "BOC"};
-    static const char *beats[]  = {"OFF", "MHT", "ROY", "AQU", "GEO", "CMP", "HRV", "HRT"};
+    static const char *waves[]  = {"SAW","PLS","TRI","S+T","2SW","SP3","SNC","WEP","C70","RMD"};
+    static const char *bmodes[] = {"FM","FLT","ORG","STR","BEL","VOX","GTR","S1K","HPN","REC"};
+    static const char *ftypes[] = {"L24","L12","B12","DUL"};
+    static const char *dests[]  = {"PIT","FLT","PWM","FMX","TRM"};
+    static const char *lfosh[]  = {"SIN","TRI","DRF","S&H"};
+    static const char *vmodes[] = {"PLY","UNI","MJ7","MN9","SU2","AD9","M11","5TH"};
+    static const char *mfx[]    = {"CHR","PHS","ENS","FLG","VBR"};
+    static const char *dmodes[] = {"TAP","BBD","REV","HLF","SHM","FRZ"};
+    static const char *tmodes[] = {"VNL","RAN","SWR","16M","WND","VHS"};
+    static const char *media[]  = {"FLT","VHS","NFB","AM","CAS"};
+    static const char *arps[]   = {"OFF","UP","DN","U/D","RND","BOC"};
 
     int iv = (int)boc_floorf(val + (val >= 0.0f ? 0.5f : -0.5f));
     switch (id) {
-        case P_OSC_A_WAVE:    copy_str(buf, buf_len, waves[iv < 0 ? 0 : (iv > 7 ? 7 : iv)]); break;
-        case P_OSC_B_MODE:    copy_str(buf, buf_len, bmodes[iv < 0 ? 0 : (iv > 7 ? 7 : iv)]); break;
-        case P_FILT_TYPE:     copy_str(buf, buf_len, ftypes[iv < 0 ? 0 : (iv > 3 ? 3 : iv)]); break;
-        case P_LFO1_DEST:     copy_str(buf, buf_len, dests[iv < 0 ? 0 : (iv > 4 ? 4 : iv)]); break;
-        case P_LFO2_SHAPE:    copy_str(buf, buf_len, lfosh[iv < 0 ? 0 : (iv > 3 ? 3 : iv)]); break;
-        case P_VOICE_MODE:    copy_str(buf, buf_len, vmodes[iv < 0 ? 0 : (iv > 7 ? 7 : iv)]); break;
-        case P_MODFX_MODE:    copy_str(buf, buf_len, mfx[iv < 0 ? 0 : (iv > 2 ? 2 : iv)]); break;
-        case P_DELAY_MODE:    copy_str(buf, buf_len, dmodes[iv < 0 ? 0 : (iv > 4 ? 4 : iv)]); break;
-        case P_TEX_MODE:      copy_str(buf, buf_len, tmodes[iv < 0 ? 0 : (iv > 3 ? 3 : iv)]); break;
-        case P_ARP_MODE:      copy_str(buf, buf_len, arps[iv < 0 ? 0 : (iv > 5 ? 5 : iv)]); break;
-        case P_BEAT_PAT:      copy_str(buf, buf_len, beats[iv < 0 ? 0 : (iv > 7 ? 7 : iv)]); break;
-        case P_TAPE_POST_REV: copy_str(buf, buf_len, iv ? "PST" : "PRE"); break;
+        case P_OSC_A_WAVE:      copy_str(buf, buf_len, waves[iv < 0 ? 0 : (iv > 9 ? 9 : iv)]); break;
+        case P_OSC_B_MODE:      copy_str(buf, buf_len, bmodes[iv < 0 ? 0 : (iv > 9 ? 9 : iv)]); break;
+        case P_FILT_TYPE:       copy_str(buf, buf_len, ftypes[iv < 0 ? 0 : (iv > 3 ? 3 : iv)]); break;
+        case P_LFO1_DEST:       copy_str(buf, buf_len, dests[iv < 0 ? 0 : (iv > 4 ? 4 : iv)]); break;
+        case P_LFO2_SHAPE:      copy_str(buf, buf_len, lfosh[iv < 0 ? 0 : (iv > 3 ? 3 : iv)]); break;
+        case P_VOICE_MODE:      copy_str(buf, buf_len, vmodes[iv < 0 ? 0 : (iv > 7 ? 7 : iv)]); break;
+        case P_MODFX_MODE:      copy_str(buf, buf_len, mfx[iv < 0 ? 0 : (iv > 4 ? 4 : iv)]); break;
+        case P_DELAY_MODE:      copy_str(buf, buf_len, dmodes[iv < 0 ? 0 : (iv > 5 ? 5 : iv)]); break;
+        case P_TEX_MODE:        copy_str(buf, buf_len, tmodes[iv < 0 ? 0 : (iv > 5 ? 5 : iv)]); break;
+        case P_MEDIA_EQ:        copy_str(buf, buf_len, media[iv < 0 ? 0 : (iv > 4 ? 4 : iv)]); break;
+        case P_ARP_MODE:        copy_str(buf, buf_len, arps[iv < 0 ? 0 : (iv > 5 ? 5 : iv)]); break;
+        case P_TAPE_POST_REV:   copy_str(buf, buf_len, iv ? "PST" : "PRE"); break;
         case P_OSC_A_OCTAVE:
-        case P_OSC_B_OCTAVE:  boc_fmt_int(buf, buf_len, iv, 1); break;
-        case P_ARP_BPM:       boc_fmt_int(buf, buf_len, iv, 0); break;
-        case P_FILT_ENV_AMT:  boc_fmt_int(buf, buf_len, (int)(val * 99.0f), 1); break;
+        case P_OSC_B_OCTAVE:
+        case P_VARISPEED_CENTS: boc_fmt_int(buf, buf_len, iv, 1); break;
+        case P_ARP_BPM:         boc_fmt_int(buf, buf_len, iv, 0); break;
+        case P_FILT_ENV_AMT:    boc_fmt_int(buf, buf_len, (int)(val * 99.0f), 1); break;
         default: {
             int n = boc_fmt_int(buf, buf_len - 1, (int)(val * 100.0f + 0.5f), 0);
             if (n < buf_len - 1) { buf[n++] = '%'; buf[n] = '\0'; }
@@ -154,10 +159,10 @@ void boc_format_param_value(boc_param_id_t id, float val, char *buf, int buf_len
     }
 }
 
-#define PRESET_BASE \
+#define B_BASE \
     [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE] = 0.35f, [P_OSC_A_SUB] = 0.25f, \
     [P_OSC_A_PWM] = 0.45f, [P_OSC_A_NOISE] = 0.06f, [P_OSC_A_OCTAVE] = 0.0f, \
-    [P_VOICE_DRIFT] = 0.45f, [P_PITCH_SAG] = 0.10f, \
+    [P_VOICE_DRIFT] = 0.45f, [P_PITCH_SAG] = 0.12f, \
     [P_OSC_B_MODE] = BOC_BMODE_MELLO_FLUTE, [P_OSC_B_RATIO] = 0.30f, [P_OSC_B_INDEX] = 0.35f, \
     [P_OSC_B_FEEDBACK] = 0.20f, [P_OSC_B_BREATH] = 0.35f, [P_OSC_B_OCTAVE] = 0.0f, [P_LAYER_MIX] = 0.35f, \
     [P_FILT_TYPE] = BOC_FILT_LP24, [P_FILT_CUTOFF] = 0.50f, [P_FILT_RESO] = 0.22f, \
@@ -172,471 +177,684 @@ void boc_format_param_value(boc_param_id_t id, float val, char *buf, int buf_len
     [P_MODFX_MODE] = BOC_MODFX_CHORUS, [P_CHORUS_MIX] = 0.30f, \
     [P_DELAY_TIME] = 0.50f, [P_DELAY_FEEDBACK] = 0.38f, [P_DELAY_MIX] = 0.26f, [P_DELAY_MODE] = BOC_DLY_TAPE, \
     [P_REVERB_SIZE] = 0.65f, [P_REVERB_DAMP] = 0.55f, [P_REVERB_MIX] = 0.38f, \
-    [P_TEX_MODE] = BOC_TEX_VINYL_HISS, [P_TEX_VINYL_HISS] = 0.22f, [P_DRONE_LEVEL] = 0.10f, [P_DRONE_PITCH] = 0.0f, \
-    [P_ARP_MODE] = BOC_ARP_OFF, [P_ARP_BPM] = 90.0f, [P_ARP_SWING] = 0.38f, [P_ARP_GATE] = 0.55f, \
-    [P_BEAT_PAT] = BOC_BEAT_OFF, [P_BEAT_LEVEL] = 0.52f, [P_BEAT_TONE] = 0.40f, [P_MASTER_VOL] = 0.82f
+    [P_TEX_MODE] = BOC_TEX_VINYL_HISS, [P_TEX_VINYL_HISS] = 0.22f, [P_DRONE_LEVEL] = 0.08f, [P_DRONE_PITCH] = 0.0f, \
+    [P_ARP_MODE] = BOC_ARP_OFF, [P_ARP_BPM] = 90.0f, [P_ARP_SWING] = 0.38f, \
+    [P_MEDIA_EQ] = BOC_MEDIA_FLAT, [P_STEREO_WIDTH] = 0.85f, [P_VARISPEED_CENTS] = 0.0f, [P_REV_SWELL] = 0.0f, \
+    [P_MASTER_VOL] = 0.82f
 
-/* ============================================================================
- * 64 AUTHENTIC BOARDS OF CANADA PRESETS (4 BANKS x 16) — STORED IN FLASH ROM!
- * ============================================================================ */
+#define P(nm, er, ...) { nm, er, { B_BASE, __VA_ARGS__ } }
+
+/* ====================================================================================
+ * 128 AUTHENTIC BOARDS OF CANADA PRESETS (8 BANKS x 16) — 0 BYTES RAM (XIP FLASH ROM!)
+ * ==================================================================================== */
 const boc_preset_t g_boc_presets[BOC_NUM_PRESETS] = {
 
-    /* ================= BANK A (01–16): MHTRTC, HI SCORES & TWOISM ================= */
-
-    /* A01 */ {"A01 Olson VHS", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SUPER3, [P_OSC_A_DETUNE] = 0.55f, [P_OSC_A_SUB] = 0.30f,
-        [P_VOICE_DRIFT] = 0.68f, [P_PITCH_SAG] = 0.18f, [P_OSC_B_MODE] = BOC_BMODE_STRING_MACH, [P_LAYER_MIX] = 0.36f,
-        [P_FILT_CUTOFF] = 0.42f, [P_FILT_RESO] = 0.18f, [P_FILT_DRIVE] = 0.30f,
-        [P_AMP_ATTACK] = 0.52f, [P_AMP_SUSTAIN] = 0.88f, [P_AMP_RELEASE] = 0.72f, [P_FILT_ATTACK] = 0.55f,
-        [P_TAPE_AGE] = 0.52f, [P_TAPE_WOW] = 0.55f, [P_TAPE_FLUTTER] = 0.35f, [P_TAPE_TONE] = 0.48f,
-        [P_MODFX_MODE] = BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX] = 0.52f, [P_REVERB_SIZE] = 0.78f, [P_REVERB_MIX] = 0.52f,
-        [P_TEX_VINYL_HISS] = 0.32f, [P_DRONE_LEVEL] = 0.14f }},
-
-    /* A02 */ {"A02 Roygbiv SH", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE] = 0.22f, [P_OSC_A_SUB] = 0.55f,
-        [P_VOICE_DRIFT] = 0.48f, [P_PITCH_SAG] = 0.15f, [P_LAYER_MIX] = 0.08f,
-        [P_FILT_CUTOFF] = 0.46f, [P_FILT_RESO] = 0.36f, [P_FILT_ENV_AMT] = 0.34f, [P_FILT_DRIVE] = 0.40f,
-        [P_AMP_ATTACK] = 0.04f, [P_AMP_DECAY] = 0.42f, [P_AMP_SUSTAIN] = 0.75f, [P_AMP_RELEASE] = 0.28f,
-        [P_FILT_ATTACK] = 0.03f, [P_FILT_DECAY] = 0.35f, [P_GLIDE] = 0.28f,
-        [P_TAPE_AGE] = 0.36f, [P_TAPE_WOW] = 0.38f, [P_TAPE_SAT] = 0.42f, [P_DELAY_MIX] = 0.24f, [P_REVERB_MIX] = 0.25f }},
-
-    /* A03 */ {"A03 Turquoise", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_TRI, [P_OSC_A_DETUNE] = 0.35f, [P_VOICE_DRIFT] = 0.52f,
-        [P_OSC_B_MODE] = BOC_BMODE_GLASS_BELL, [P_OSC_B_RATIO] = 0.22f, [P_OSC_B_INDEX] = 0.42f, [P_LAYER_MIX] = 0.58f,
-        [P_FILT_TYPE] = BOC_FILT_LP12, [P_FILT_CUTOFF] = 0.56f, [P_AMP_ATTACK] = 0.38f, [P_AMP_RELEASE] = 0.75f,
-        [P_CHORUS_MIX] = 0.45f, [P_DELAY_TIME] = 0.60f, [P_DELAY_MIX] = 0.34f,
-        [P_REVERB_SIZE] = 0.85f, [P_REVERB_MIX] = 0.58f, [P_TAPE_AGE] = 0.42f, [P_DRONE_LEVEL] = 0.15f }},
-
-    /* A04 */ {"A04 Aquarius Bs", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW, [P_OSC_A_DETUNE] = 0.32f, [P_OSC_A_SUB] = 0.75f, [P_OSC_A_OCTAVE] = -1.0f,
-        [P_VOICE_DRIFT] = 0.35f, [P_LAYER_MIX] = 0.0f, [P_FILT_CUTOFF] = 0.26f, [P_FILT_RESO] = 0.48f,
-        [P_FILT_ENV_AMT] = 0.58f, [P_FILT_DRIVE] = 0.52f, [P_AMP_ATTACK] = 0.01f, [P_AMP_DECAY] = 0.40f,
-        [P_AMP_SUSTAIN] = 0.55f, [P_AMP_RELEASE] = 0.18f, [P_FILT_ATTACK] = 0.01f, [P_FILT_DECAY] = 0.28f,
-        [P_GLIDE] = 0.24f, [P_VOICE_MODE] = BOC_VMODE_UNISON_MONO, [P_TAPE_AGE] = 0.28f, [P_TAPE_SAT] = 0.48f,
-        [P_CHORUS_MIX] = 0.12f, [P_DELAY_MIX] = 0.12f, [P_REVERB_MIX] = 0.14f }},
-
-    /* A05 */ {"A05 Eagle Mind", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_PULSE, [P_OSC_A_PWM] = 0.28f, [P_VOICE_DRIFT] = 0.55f,
-        [P_OSC_B_MODE] = BOC_BMODE_S1000_BRASS, [P_OSC_B_FEEDBACK] = 0.45f, [P_LAYER_MIX] = 0.55f,
-        [P_FILT_TYPE] = BOC_FILT_DUAL, [P_FILT_CUTOFF] = 0.44f, [P_FILT_HPF] = 0.22f, [P_FILT_RESO] = 0.32f,
-        [P_TAPE_AGE] = 0.48f, [P_LOFI_DEGRADE] = 0.28f, [P_MODFX_MODE] = BOC_MODFX_PHASER, [P_CHORUS_MIX] = 0.38f,
-        [P_DELAY_MODE] = BOC_DLY_BBD, [P_DELAY_MIX] = 0.36f, [P_REVERB_MIX] = 0.45f }},
-
-    /* A06 */ {"A06 Telephasic", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_NOISE] = 0.14f, [P_VOICE_DRIFT] = 0.62f,
-        [P_OSC_B_MODE] = BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO] = 0.32f, [P_OSC_B_BREATH] = 0.55f, [P_LAYER_MIX] = 0.68f,
-        [P_FILT_TYPE] = BOC_FILT_BP12, [P_FILT_CUTOFF] = 0.55f, [P_FILT_RESO] = 0.35f,
-        [P_AMP_ATTACK] = 0.12f, [P_AMP_DECAY] = 0.45f, [P_AMP_SUSTAIN] = 0.62f,
-        [P_LOFI_DEGRADE] = 0.36f, [P_TAPE_AGE] = 0.55f, [P_DELAY_MIX] = 0.40f, [P_REVERB_MIX] = 0.44f }},
-
-    /* A07 */ {"A07 Sixtyten", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_DUAL_SAW, [P_OSC_A_DETUNE] = 0.44f, [P_OSC_A_SUB] = 0.45f,
-        [P_OSC_B_MODE] = BOC_BMODE_FM_WARM, [P_OSC_B_RATIO] = 0.18f, [P_LAYER_MIX] = 0.32f,
-        [P_FILT_CUTOFF] = 0.36f, [P_FILT_RESO] = 0.38f, [P_FILT_ENV_AMT] = 0.38f, [P_FILT_DRIVE] = 0.48f,
-        [P_TAPE_AGE] = 0.44f, [P_TAPE_SAT] = 0.52f, [P_LOFI_DEGRADE] = 0.22f, [P_REVERB_MIX] = 0.34f }},
-
-    /* A08 */ {"A08 Kaini Arp", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE] = 0.25f, [P_VOICE_DRIFT] = 0.48f,
-        [P_OSC_B_MODE] = BOC_BMODE_FM_WARM, [P_OSC_B_RATIO] = 0.34f, [P_OSC_B_INDEX] = 0.45f, [P_LAYER_MIX] = 0.42f,
-        [P_FILT_CUTOFF] = 0.48f, [P_FILT_RESO] = 0.28f, [P_FILT_ENV_AMT] = 0.42f,
-        [P_AMP_ATTACK] = 0.01f, [P_AMP_DECAY] = 0.34f, [P_AMP_SUSTAIN] = 0.15f, [P_AMP_RELEASE] = 0.32f,
-        [P_FILT_ATTACK] = 0.01f, [P_FILT_DECAY] = 0.25f, [P_ARP_MODE] = BOC_ARP_BOC_BROKEN, [P_ARP_BPM] = 88.0f,
-        [P_ARP_SWING] = 0.45f, [P_DELAY_TIME] = 0.46f, [P_DELAY_FEEDBACK] = 0.48f, [P_DELAY_MIX] = 0.42f }},
-
-    /* A09 */ {"A09 Balloon Key", "HiScores", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_WORN_EP, [P_OSC_A_DETUNE] = 0.30f, [P_VOICE_DRIFT] = 0.54f, [P_PITCH_SAG] = 0.22f,
-        [P_OSC_B_MODE] = BOC_BMODE_FM_WARM, [P_OSC_B_RATIO] = 0.18f, [P_OSC_B_INDEX] = 0.38f, [P_LAYER_MIX] = 0.46f,
-        [P_FILT_CUTOFF] = 0.56f, [P_AMP_ATTACK] = 0.03f, [P_AMP_DECAY] = 0.58f, [P_AMP_SUSTAIN] = 0.45f,
-        [P_LFO1_RATE] = 0.18f, [P_LFO1_DEPTH] = 0.10f, [P_LFO1_DEST] = BOC_DEST_PITCH,
-        [P_TAPE_AGE] = 0.46f, [P_LOFI_DEGRADE] = 0.25f, [P_DELAY_MIX] = 0.30f, [P_TEX_VINYL_HISS] = 0.34f }},
-
-    /* A10 */ {"A10 Nlogax 96", "HiScores", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_PULSE, [P_OSC_A_PWM] = 0.34f, [P_OSC_A_SUB] = 0.50f,
-        [P_LAYER_MIX] = 0.15f, [P_FILT_CUTOFF] = 0.42f, [P_FILT_RESO] = 0.42f, [P_FILT_ENV_AMT] = 0.48f,
-        [P_AMP_ATTACK] = 0.02f, [P_AMP_DECAY] = 0.36f, [P_AMP_SUSTAIN] = 0.42f, [P_AMP_RELEASE] = 0.24f,
-        [P_MODFX_MODE] = BOC_MODFX_PHASER, [P_CHORUS_MIX] = 0.44f, [P_TAPE_AGE] = 0.34f, [P_LOFI_DEGRADE] = 0.22f }},
-
-    /* A11 */ {"A11 Smokes Qty", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_TRI, [P_OSC_A_DETUNE] = 0.42f, [P_VOICE_DRIFT] = 0.65f,
-        [P_OSC_B_MODE] = BOC_BMODE_COMBO_ORGAN, [P_OSC_B_RATIO] = 0.25f, [P_LAYER_MIX] = 0.48f,
-        [P_FILT_CUTOFF] = 0.40f, [P_AMP_ATTACK] = 0.45f, [P_AMP_RELEASE] = 0.68f,
-        [P_TAPE_AGE] = 0.58f, [P_TAPE_WOW] = 0.54f, [P_TAPE_DROPOUTS] = 0.32f, [P_REVERB_MIX] = 0.54f }},
-
-    /* A12 */ {"A12 Open Light", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SUPER3, [P_OSC_A_DETUNE] = 0.48f, [P_VOICE_DRIFT] = 0.55f,
-        [P_OSC_B_MODE] = BOC_BMODE_GLASS_BELL, [P_LAYER_MIX] = 0.42f, [P_FILT_TYPE] = BOC_FILT_LP12,
-        [P_FILT_CUTOFF] = 0.60f, [P_AMP_ATTACK] = 0.62f, [P_AMP_RELEASE] = 0.80f,
-        [P_MODFX_MODE] = BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX] = 0.58f, [P_DELAY_MODE] = BOC_DLY_SHIMMER,
-        [P_DELAY_MIX] = 0.36f, [P_REVERB_SIZE] = 0.88f, [P_REVERB_MIX] = 0.58f, [P_TAPE_AGE] = 0.36f }},
-
-    /* A13 */ {"A13 Wildlife", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_DUAL_SAW, [P_OSC_A_DETUNE] = 0.50f, [P_VOICE_DRIFT] = 0.72f, [P_PITCH_SAG] = 0.28f,
-        [P_OSC_B_MODE] = BOC_BMODE_S1000_BRASS, [P_OSC_B_FEEDBACK] = 0.52f, [P_LAYER_MIX] = 0.58f,
-        [P_FILT_CUTOFF] = 0.38f, [P_AMP_ATTACK] = 0.44f, [P_AMP_RELEASE] = 0.66f, [P_VOICE_MODE] = BOC_VMODE_CHORD_MAJ7,
-        [P_TAPE_AGE] = 0.64f, [P_TAPE_WOW] = 0.62f, [P_TEX_MODE] = BOC_TEX_PROJECTOR, [P_TEX_VINYL_HISS] = 0.40f }},
-
-    /* A14 */ {"A14 Pete Alone", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_SUB] = 0.45f, [P_VOICE_DRIFT] = 0.52f,
-        [P_OSC_B_MODE] = BOC_BMODE_MELLO_FLUTE, [P_LAYER_MIX] = 0.38f, [P_FILT_CUTOFF] = 0.46f, [P_FILT_RESO] = 0.30f,
-        [P_AMP_ATTACK] = 0.14f, [P_AMP_RELEASE] = 0.48f, [P_DELAY_MODE] = BOC_DLY_BBD, [P_DELAY_MIX] = 0.38f,
-        [P_TAPE_AGE] = 0.46f, [P_BEAT_PAT] = BOC_BEAT_MHTRTC, [P_ARP_BPM] = 86.0f, [P_BEAT_LEVEL] = 0.46f }},
-
-    /* A15 */ {"A15 Happy Cycl", "MHTRTC", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW, [P_OSC_A_DETUNE] = 0.38f, [P_VOICE_DRIFT] = 0.58f,
-        [P_OSC_B_MODE] = BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO] = 0.65f, [P_LAYER_MIX] = 0.42f,
-        [P_FILT_CUTOFF] = 0.48f, [P_FILT_RESO] = 0.32f, [P_LFO1_RATE] = 0.28f, [P_LFO1_DEPTH] = 0.26f,
-        [P_LFO1_DEST] = BOC_DEST_FILTER, [P_DELAY_TIME] = 0.44f, [P_DELAY_FEEDBACK] = 0.55f, [P_DELAY_MIX] = 0.40f,
-        [P_TAPE_AGE] = 0.48f, [P_REVERB_MIX] = 0.50f }},
-
-    /* A16 */ {"A16 Twoism Pad", "Twoism", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SUPER3, [P_OSC_A_DETUNE] = 0.62f, [P_OSC_A_NOISE] = 0.14f, [P_VOICE_DRIFT] = 0.74f,
-        [P_OSC_B_MODE] = BOC_BMODE_STRING_MACH, [P_LAYER_MIX] = 0.45f, [P_FILT_CUTOFF] = 0.36f,
-        [P_AMP_ATTACK] = 0.56f, [P_AMP_RELEASE] = 0.78f, [P_VOICE_MODE] = BOC_VMODE_CHORD_MIN11,
-        [P_TAPE_AGE] = 0.68f, [P_TAPE_WOW] = 0.65f, [P_TAPE_TONE] = 0.62f, [P_REVERB_SIZE] = 0.82f, [P_REVERB_MIX] = 0.58f }},
-
-
-    /* ================= BANK B (17–32): GEOGADDI & IN A BEAUTIFUL PLACE ================= */
-
-    /* B01 */ {"B01 Music Math", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE] = 0.62f, [P_OSC_A_NOISE] = 0.14f,
-        [P_VOICE_DRIFT] = 0.85f, [P_PITCH_SAG] = 0.25f, [P_OSC_B_MODE] = BOC_BMODE_FM_WARM, [P_OSC_B_RATIO] = 0.18f,
-        [P_LAYER_MIX] = 0.28f, [P_FILT_CUTOFF] = 0.40f, [P_FILT_RESO] = 0.32f,
-        [P_AMP_ATTACK] = 0.30f, [P_AMP_SUSTAIN] = 0.82f, [P_AMP_RELEASE] = 0.60f,
-        [P_TAPE_AGE] = 0.62f, [P_TAPE_WOW] = 0.65f, [P_TAPE_FLUTTER] = 0.48f, [P_TAPE_DROPOUTS] = 0.38f,
-        [P_LOFI_DEGRADE] = 0.32f, [P_DELAY_MIX] = 0.35f, [P_REVERB_MIX] = 0.48f, [P_DRONE_LEVEL] = 0.18f }},
-
-    /* B02 */ {"B02 1969 Choir", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_PULSE, [P_OSC_A_PWM] = 0.30f, [P_VOICE_DRIFT] = 0.64f,
-        [P_OSC_B_MODE] = BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO] = 0.40f, [P_OSC_B_INDEX] = 0.58f,
-        [P_OSC_B_BREATH] = 0.50f, [P_LAYER_MIX] = 0.78f, [P_FILT_CUTOFF] = 0.52f, [P_FILT_DRIVE] = 0.42f,
-        [P_AMP_ATTACK] = 0.26f, [P_AMP_SUSTAIN] = 0.88f, [P_AMP_RELEASE] = 0.55f,
-        [P_MODFX_MODE] = BOC_MODFX_PHASER, [P_CHORUS_MIX] = 0.42f,
-        [P_TAPE_AGE] = 0.60f, [P_TAPE_WOW] = 0.54f, [P_TAPE_DROPOUTS] = 0.35f, [P_REVERB_MIX] = 0.52f }},
-
-    /* B03 */ {"B03 1969 Organ", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_PULSE, [P_OSC_A_PWM] = 0.28f, [P_VOICE_DRIFT] = 0.60f,
-        [P_OSC_B_MODE] = BOC_BMODE_COMBO_ORGAN, [P_OSC_B_RATIO] = 0.42f, [P_OSC_B_INDEX] = 0.55f,
-        [P_OSC_B_FEEDBACK] = 0.48f, [P_LAYER_MIX] = 0.80f, [P_FILT_CUTOFF] = 0.52f, [P_FILT_RESO] = 0.28f,
-        [P_FILT_DRIVE] = 0.45f, [P_FILT_HPF] = 0.16f, [P_AMP_ATTACK] = 0.05f, [P_AMP_SUSTAIN] = 0.90f,
-        [P_LFO1_RATE] = 0.48f, [P_LFO1_DEPTH] = 0.16f, [P_LFO1_DEST] = BOC_DEST_PITCH,
-        [P_TAPE_AGE] = 0.58f, [P_TAPE_WOW] = 0.52f, [P_TAPE_FLUTTER] = 0.44f, [P_REVERB_MIX] = 0.44f }},
-
-    /* B04 */ {"B04 Julie Candy", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_PULSE, [P_OSC_A_PWM] = 0.42f, [P_VOICE_DRIFT] = 0.72f, [P_PITCH_SAG] = 0.28f,
-        [P_OSC_B_MODE] = BOC_BMODE_MELLO_FLUTE, [P_OSC_B_RATIO] = 0.45f, [P_OSC_B_BREATH] = 0.75f, [P_LAYER_MIX] = 0.65f,
-        [P_FILT_CUTOFF] = 0.48f, [P_FILT_RESO] = 0.30f, [P_FILT_DRIVE] = 0.38f, [P_GLIDE] = 0.18f,
-        [P_TAPE_AGE] = 0.64f, [P_TAPE_WOW] = 0.62f, [P_TAPE_FLUTTER] = 0.52f, [P_TAPE_DROPOUTS] = 0.55f,
-        [P_DELAY_TIME] = 0.55f, [P_DELAY_FEEDBACK] = 0.48f, [P_DELAY_MIX] = 0.36f, [P_REVERB_MIX] = 0.50f }},
-
-    /* B05 */ {"B05 Gyroscope", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SYNC, [P_OSC_A_PWM] = 0.40f, [P_VOICE_DRIFT] = 0.66f,
-        [P_OSC_B_MODE] = BOC_BMODE_GLASS_BELL, [P_LAYER_MIX] = 0.44f, [P_FILT_TYPE] = BOC_FILT_BP12,
-        [P_FILT_CUTOFF] = 0.48f, [P_FILT_RESO] = 0.42f, [P_AMP_ATTACK] = 0.16f, [P_AMP_RELEASE] = 0.52f,
-        [P_TEX_MODE] = BOC_TEX_SHORTWAVE, [P_TEX_VINYL_HISS] = 0.48f, [P_DRONE_LEVEL] = 0.24f,
-        [P_BEAT_PAT] = BOC_BEAT_GEOGADDI, [P_ARP_BPM] = 104.0f, [P_BEAT_LEVEL] = 0.52f, [P_TAPE_AGE] = 0.56f }},
-
-    /* B06 */ {"B06 Sunshine Rc", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_DUAL_SAW, [P_OSC_A_DETUNE] = 0.46f, [P_VOICE_DRIFT] = 0.62f,
-        [P_OSC_B_MODE] = BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO] = 0.15f, [P_LAYER_MIX] = 0.58f,
-        [P_FILT_CUTOFF] = 0.46f, [P_AMP_ATTACK] = 0.44f, [P_AMP_RELEASE] = 0.68f,
-        [P_MODFX_MODE] = BOC_MODFX_PHASER, [P_CHORUS_MIX] = 0.54f, [P_TAPE_AGE] = 0.56f, [P_REVERB_MIX] = 0.54f }},
-
-    /* B07 */ {"B07 Dawn Half", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_PULSE, [P_OSC_A_PWM] = 0.32f, [P_VOICE_DRIFT] = 0.64f,
-        [P_OSC_B_MODE] = BOC_BMODE_COMBO_ORGAN, [P_OSC_B_RATIO] = 0.50f, [P_LAYER_MIX] = 0.55f,
-        [P_FILT_CUTOFF] = 0.45f, [P_FILT_RESO] = 0.25f, [P_AMP_ATTACK] = 0.24f, [P_AMP_RELEASE] = 0.62f,
-        [P_DELAY_MODE] = BOC_DLY_HALFSPEED, [P_DELAY_TIME] = 0.65f, [P_DELAY_FEEDBACK] = 0.55f, [P_DELAY_MIX] = 0.58f,
-        [P_REVERB_SIZE] = 0.80f, [P_REVERB_MIX] = 0.48f, [P_TAPE_AGE] = 0.54f, [P_TAPE_WOW] = 0.56f }},
-
-    /* B08 */ {"B08 Backmask", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_TRI, [P_VOICE_DRIFT] = 0.58f,
-        [P_OSC_B_MODE] = BOC_BMODE_MELLO_FLUTE, [P_OSC_B_BREATH] = 0.55f, [P_LAYER_MIX] = 0.72f,
-        [P_FILT_CUTOFF] = 0.55f, [P_AMP_ATTACK] = 0.18f, [P_AMP_RELEASE] = 0.55f,
-        [P_DELAY_MODE] = BOC_DLY_REVERSE, [P_DELAY_TIME] = 0.62f, [P_DELAY_FEEDBACK] = 0.58f, [P_DELAY_MIX] = 0.62f,
-        [P_REVERB_SIZE] = 0.78f, [P_REVERB_MIX] = 0.50f, [P_TAPE_AGE] = 0.55f, [P_DRONE_LEVEL] = 0.20f }},
-
-    /* B09 */ {"B09 Horizon Rdr", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE] = 0.42f, [P_OSC_A_SUB] = 0.15f,
-        [P_VOICE_DRIFT] = 0.78f, [P_PITCH_SAG] = 0.30f, [P_OSC_B_MODE] = BOC_BMODE_FM_WARM, [P_OSC_B_RATIO] = 0.10f,
-        [P_OSC_B_INDEX] = 0.22f, [P_LAYER_MIX] = 0.30f, [P_FILT_CUTOFF] = 0.34f, [P_FILT_DRIVE] = 0.35f,
-        [P_AMP_ATTACK] = 0.34f, [P_AMP_SUSTAIN] = 0.78f, [P_AMP_RELEASE] = 0.68f,
-        [P_TAPE_AGE] = 0.70f, [P_TAPE_WOW] = 0.72f, [P_TAPE_FLUTTER] = 0.52f, [P_TAPE_TONE] = 0.65f,
-        [P_TAPE_DROPOUTS] = 0.42f, [P_REVERB_SIZE] = 0.76f, [P_REVERB_MIX] = 0.52f, [P_TEX_VINYL_HISS] = 0.45f }},
-
-    /* B10 */ {"B10 A Is To B", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_TRI, [P_VOICE_DRIFT] = 0.70f, [P_OSC_B_MODE] = BOC_BMODE_VOCAL_CHOIR,
-        [P_OSC_B_RATIO] = 0.82f, [P_LAYER_MIX] = 0.70f, [P_FILT_TYPE] = BOC_FILT_BP12, [P_FILT_CUTOFF] = 0.44f,
-        [P_DELAY_MODE] = BOC_DLY_REVERSE, [P_DELAY_TIME] = 0.48f, [P_DELAY_FEEDBACK] = 0.62f, [P_DELAY_MIX] = 0.58f,
-        [P_TEX_MODE] = BOC_TEX_SHORTWAVE, [P_TEX_VINYL_HISS] = 0.42f, [P_TAPE_AGE] = 0.66f }},
-
-    /* B11 */ {"B11 Alpha Omega", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SYNC, [P_OSC_A_PWM] = 0.55f, [P_OSC_A_SUB] = 0.48f,
-        [P_OSC_B_MODE] = BOC_BMODE_COMBO_ORGAN, [P_LAYER_MIX] = 0.40f, [P_FILT_CUTOFF] = 0.42f, [P_FILT_RESO] = 0.36f,
-        [P_FILT_DRIVE] = 0.54f, [P_MODFX_MODE] = BOC_MODFX_PHASER, [P_CHORUS_MIX] = 0.48f,
-        [P_TAPE_AGE] = 0.52f, [P_DELAY_MODE] = BOC_DLY_BBD, [P_DELAY_MIX] = 0.34f }},
-
-    /* B12 */ {"B12 Corsair Drn", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SUPER3, [P_OSC_A_DETUNE] = 0.68f, [P_OSC_A_SUB] = 0.45f,
-        [P_VOICE_DRIFT] = 0.80f, [P_OSC_B_MODE] = BOC_BMODE_GLASS_BELL, [P_LAYER_MIX] = 0.44f,
-        [P_FILT_CUTOFF] = 0.32f, [P_AMP_ATTACK] = 0.82f, [P_AMP_SUSTAIN] = 0.95f, [P_AMP_RELEASE] = 0.90f,
-        [P_MODFX_MODE] = BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX] = 0.65f, [P_REVERB_SIZE] = 0.95f, [P_REVERB_MIX] = 0.72f,
-        [P_TAPE_AGE] = 0.58f, [P_TAPE_WOW] = 0.58f, [P_DRONE_LEVEL] = 0.55f, [P_TEX_VINYL_HISS] = 0.38f }},
-
-    /* B13 */ {"B13 Kid 4 Today", "Country", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_WORN_EP, [P_OSC_A_DETUNE] = 0.28f, [P_VOICE_DRIFT] = 0.48f,
-        [P_OSC_B_MODE] = BOC_BMODE_STRING_MACH, [P_LAYER_MIX] = 0.38f, [P_FILT_CUTOFF] = 0.54f,
-        [P_AMP_ATTACK] = 0.14f, [P_AMP_DECAY] = 0.60f, [P_AMP_SUSTAIN] = 0.62f, [P_AMP_RELEASE] = 0.58f,
-        [P_CHORUS_MIX] = 0.44f, [P_DELAY_TIME] = 0.56f, [P_DELAY_MIX] = 0.34f, [P_REVERB_MIX] = 0.48f,
-        [P_TAPE_AGE] = 0.44f, [P_TEX_MODE] = BOC_TEX_RAIN_TAPE, [P_TEX_VINYL_HISS] = 0.32f }},
-
-    /* B14 */ {"B14 Amo Bishop", "Country", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE] = 0.40f, [P_VOICE_DRIFT] = 0.58f,
-        [P_OSC_B_MODE] = BOC_BMODE_FM_WARM, [P_OSC_B_RATIO] = 0.24f, [P_LAYER_MIX] = 0.44f,
-        [P_FILT_TYPE] = BOC_FILT_DUAL, [P_FILT_CUTOFF] = 0.46f, [P_FILT_HPF] = 0.20f,
-        [P_ARP_MODE] = BOC_ARP_UPDOWN, [P_ARP_BPM] = 94.0f, [P_ARP_SWING] = 0.32f,
-        [P_AMP_ATTACK] = 0.02f, [P_AMP_DECAY] = 0.36f, [P_AMP_SUSTAIN] = 0.22f,
-        [P_DELAY_MIX] = 0.42f, [P_REVERB_MIX] = 0.46f, [P_TAPE_AGE] = 0.46f }},
-
-    /* B15 */ {"B15 Beaut Place", "Country", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_TRI, [P_OSC_A_DETUNE] = 0.42f, [P_VOICE_DRIFT] = 0.66f, [P_PITCH_SAG] = 0.22f,
-        [P_OSC_B_MODE] = BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO] = 0.22f, [P_OSC_B_BREATH] = 0.60f, [P_LAYER_MIX] = 0.56f,
-        [P_FILT_CUTOFF] = 0.46f, [P_AMP_ATTACK] = 0.46f, [P_AMP_RELEASE] = 0.74f, [P_VOICE_MODE] = BOC_VMODE_CHORD_MAJ7,
-        [P_MODFX_MODE] = BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX] = 0.52f, [P_REVERB_SIZE] = 0.84f, [P_REVERB_MIX] = 0.58f,
-        [P_TAPE_AGE] = 0.54f, [P_DRONE_LEVEL] = 0.20f }},
-
-    /* B16 */ {"B16 Friendly St", "Geogaddi", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_WORN_EP, [P_VOICE_DRIFT] = 0.72f, [P_PITCH_SAG] = 0.35f,
-        [P_OSC_B_MODE] = BOC_BMODE_NYLON_PLUCK, [P_OSC_B_INDEX] = 0.48f, [P_LAYER_MIX] = 0.62f,
-        [P_FILT_CUTOFF] = 0.50f, [P_AMP_ATTACK] = 0.01f, [P_AMP_DECAY] = 0.48f, [P_AMP_SUSTAIN] = 0.20f,
-        [P_TAPE_AGE] = 0.68f, [P_TAPE_WOW] = 0.64f, [P_TAPE_DROPOUTS] = 0.45f,
-        [P_TEX_MODE] = BOC_TEX_PROJECTOR, [P_TEX_VINYL_HISS] = 0.46f, [P_REVERB_MIX] = 0.42f }},
-
-
-    /* ================= BANK C (33–48): THE CAMPFIRE HEADPHASE & TRANS CANADA ================= */
-
-    /* C01 */ {"C01 Dayvan Str", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SUPER3, [P_OSC_A_DETUNE] = 0.48f, [P_OSC_A_SUB] = 0.20f, [P_VOICE_DRIFT] = 0.50f,
-        [P_OSC_B_MODE] = BOC_BMODE_STRING_MACH, [P_OSC_B_RATIO] = 0.55f, [P_OSC_B_BREATH] = 0.50f, [P_LAYER_MIX] = 0.62f,
-        [P_FILT_TYPE] = BOC_FILT_LP12, [P_FILT_CUTOFF] = 0.54f, [P_FILT_HPF] = 0.14f,
-        [P_AMP_ATTACK] = 0.58f, [P_AMP_SUSTAIN] = 0.90f, [P_AMP_RELEASE] = 0.68f,
-        [P_MODFX_MODE] = BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX] = 0.72f, [P_TAPE_AGE] = 0.38f,
-        [P_REVERB_SIZE] = 0.82f, [P_REVERB_MIX] = 0.55f }},
-
-    /* C02 */ {"C02 Peacock Flt", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_TRI, [P_OSC_A_DETUNE] = 0.15f, [P_VOICE_DRIFT] = 0.55f, [P_PITCH_SAG] = 0.24f,
-        [P_OSC_B_MODE] = BOC_BMODE_MELLO_FLUTE, [P_OSC_B_RATIO] = 0.35f, [P_OSC_B_BREATH] = 0.65f, [P_LAYER_MIX] = 0.74f,
-        [P_FILT_CUTOFF] = 0.58f, [P_FILT_HPF] = 0.18f, [P_AMP_ATTACK] = 0.32f, [P_AMP_RELEASE] = 0.50f,
-        [P_TAPE_AGE] = 0.46f, [P_TAPE_WOW] = 0.48f, [P_DELAY_TIME] = 0.58f, [P_DELAY_FEEDBACK] = 0.46f,
-        [P_DELAY_MIX] = 0.38f, [P_REVERB_SIZE] = 0.72f, [P_REVERB_MIX] = 0.45f, [P_TEX_VINYL_HISS] = 0.30f }},
-
-    /* C03 */ {"C03 Chromakey", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_WORN_EP, [P_OSC_A_SUB] = 0.18f, [P_VOICE_DRIFT] = 0.42f,
-        [P_OSC_B_MODE] = BOC_BMODE_FM_WARM, [P_OSC_B_RATIO] = 0.28f, [P_OSC_B_INDEX] = 0.48f, [P_LAYER_MIX] = 0.62f,
-        [P_FILT_CUTOFF] = 0.62f, [P_FILT_ENV_AMT] = 0.28f, [P_AMP_ATTACK] = 0.03f, [P_AMP_DECAY] = 0.62f,
-        [P_AMP_SUSTAIN] = 0.38f, [P_AMP_RELEASE] = 0.52f, [P_DELAY_MODE] = BOC_DLY_BBD, [P_DELAY_TIME] = 0.54f,
-        [P_DELAY_FEEDBACK] = 0.48f, [P_DELAY_MIX] = 0.36f, [P_TAPE_AGE] = 0.35f, [P_LOFI_DEGRADE] = 0.18f }},
-
-    /* C04 */ {"C04 Satellite G", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_TRI, [P_VOICE_DRIFT] = 0.48f, [P_PITCH_SAG] = 0.20f,
-        [P_OSC_B_MODE] = BOC_BMODE_NYLON_PLUCK, [P_OSC_B_RATIO] = 0.44f, [P_OSC_B_INDEX] = 0.58f,
-        [P_OSC_B_BREATH] = 0.52f, [P_LAYER_MIX] = 0.84f, [P_FILT_TYPE] = BOC_FILT_LP12, [P_FILT_CUTOFF] = 0.64f,
-        [P_AMP_ATTACK] = 0.01f, [P_AMP_DECAY] = 0.58f, [P_AMP_SUSTAIN] = 0.22f, [P_AMP_RELEASE] = 0.56f,
-        [P_CHORUS_MIX] = 0.46f, [P_DELAY_TIME] = 0.52f, [P_DELAY_MIX] = 0.36f, [P_REVERB_SIZE] = 0.76f,
-        [P_REVERB_MIX] = 0.50f, [P_TAPE_AGE] = 0.40f }},
-
-    /* C05 */ {"C05 Saturday Sn", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE] = 0.32f, [P_VOICE_DRIFT] = 0.46f,
-        [P_OSC_B_MODE] = BOC_BMODE_NYLON_PLUCK, [P_OSC_B_INDEX] = 0.42f, [P_LAYER_MIX] = 0.54f,
-        [P_FILT_CUTOFF] = 0.56f, [P_AMP_ATTACK] = 0.02f, [P_AMP_DECAY] = 0.52f, [P_AMP_SUSTAIN] = 0.44f,
-        [P_VOICE_MODE] = BOC_VMODE_CHORD_ADD9, [P_MODFX_MODE] = BOC_MODFX_PHASER, [P_CHORUS_MIX] = 0.36f,
-        [P_DELAY_MIX] = 0.34f, [P_REVERB_MIX] = 0.46f, [P_TAPE_AGE] = 0.36f }},
-
-    /* C06 */ {"C06 84 Pontiac", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_DUAL_SAW, [P_OSC_A_DETUNE] = 0.42f, [P_OSC_A_SUB] = 0.34f,
-        [P_OSC_B_MODE] = BOC_BMODE_STRING_MACH, [P_LAYER_MIX] = 0.35f, [P_FILT_CUTOFF] = 0.52f, [P_FILT_RESO] = 0.26f,
-        [P_AMP_ATTACK] = 0.20f, [P_AMP_RELEASE] = 0.55f, [P_MODFX_MODE] = BOC_MODFX_CHORUS, [P_CHORUS_MIX] = 0.52f,
-        [P_TAPE_AGE] = 0.36f, [P_DELAY_MIX] = 0.30f, [P_REVERB_MIX] = 0.44f }},
-
-    /* C07 */ {"C07 Oscar RedEy", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_PULSE, [P_OSC_A_PWM] = 0.26f, [P_OSC_A_SUB] = 0.48f,
-        [P_OSC_B_MODE] = BOC_BMODE_S1000_BRASS, [P_LAYER_MIX] = 0.38f, [P_FILT_CUTOFF] = 0.44f, [P_FILT_RESO] = 0.38f,
-        [P_FILT_DRIVE] = 0.48f, [P_MODFX_MODE] = BOC_MODFX_PHASER, [P_CHORUS_MIX] = 0.55f,
-        [P_TAPE_AGE] = 0.42f, [P_LOFI_DEGRADE] = 0.20f, [P_DELAY_MODE] = BOC_DLY_BBD, [P_DELAY_MIX] = 0.32f }},
-
-    /* C08 */ {"C08 Slow Bird", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_TRI, [P_OSC_A_DETUNE] = 0.45f, [P_VOICE_DRIFT] = 0.58f,
-        [P_OSC_B_MODE] = BOC_BMODE_MELLO_FLUTE, [P_OSC_B_BREATH] = 0.55f, [P_LAYER_MIX] = 0.58f,
-        [P_FILT_CUTOFF] = 0.44f, [P_AMP_ATTACK] = 0.52f, [P_AMP_RELEASE] = 0.78f,
-        [P_DELAY_MODE] = BOC_DLY_HALFSPEED, [P_DELAY_TIME] = 0.60f, [P_DELAY_MIX] = 0.45f,
-        [P_REVERB_SIZE] = 0.86f, [P_REVERB_MIX] = 0.58f, [P_TAPE_AGE] = 0.48f }},
-
-    /* C09 */ {"C09 Compound Ey", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SUPER3, [P_OSC_A_DETUNE] = 0.58f, [P_VOICE_DRIFT] = 0.65f,
-        [P_OSC_B_MODE] = BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO] = 0.12f, [P_LAYER_MIX] = 0.48f,
-        [P_FILT_TYPE] = BOC_FILT_LP12, [P_FILT_CUTOFF] = 0.40f, [P_AMP_ATTACK] = 0.68f, [P_AMP_RELEASE] = 0.86f,
-        [P_MODFX_MODE] = BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX] = 0.62f, [P_REVERB_SIZE] = 0.90f, [P_REVERB_MIX] = 0.66f,
-        [P_TAPE_AGE] = 0.52f, [P_DRONE_LEVEL] = 0.25f }},
-
-    /* C10 */ {"C10 Farewell Fr", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE] = 0.46f, [P_VOICE_DRIFT] = 0.64f,
-        [P_OSC_B_MODE] = BOC_BMODE_GLASS_BELL, [P_OSC_B_RATIO] = 0.18f, [P_LAYER_MIX] = 0.42f,
-        [P_FILT_CUTOFF] = 0.36f, [P_AMP_ATTACK] = 0.60f, [P_AMP_RELEASE] = 0.88f,
-        [P_DELAY_MODE] = BOC_DLY_SHIMMER, [P_DELAY_MIX] = 0.38f, [P_REVERB_SIZE] = 0.92f, [P_REVERB_MIX] = 0.68f,
-        [P_TAPE_AGE] = 0.58f, [P_TEX_VINYL_HISS] = 0.40f }},
-
-    /* C11 */ {"C11 Left Side", "TransCan", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_DUAL_SAW, [P_OSC_A_DETUNE] = 0.36f, [P_OSC_A_SUB] = 0.38f,
-        [P_OSC_B_MODE] = BOC_BMODE_S1000_BRASS, [P_LAYER_MIX] = 0.40f, [P_FILT_CUTOFF] = 0.50f, [P_FILT_ENV_AMT] = 0.30f,
-        [P_AMP_ATTACK] = 0.12f, [P_AMP_RELEASE] = 0.52f, [P_MODFX_MODE] = BOC_MODFX_CHORUS, [P_CHORUS_MIX] = 0.46f,
-        [P_TAPE_AGE] = 0.36f, [P_BEAT_PAT] = BOC_BEAT_CAMPFIRE, [P_ARP_BPM] = 96.0f, [P_BEAT_LEVEL] = 0.45f }},
-
-    /* C12 */ {"C12 Skyliner", "TransCan", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_WORN_EP, [P_VOICE_DRIFT] = 0.44f,
-        [P_OSC_B_MODE] = BOC_BMODE_FM_WARM, [P_OSC_B_RATIO] = 0.42f, [P_OSC_B_INDEX] = 0.52f, [P_LAYER_MIX] = 0.58f,
-        [P_FILT_CUTOFF] = 0.58f, [P_AMP_ATTACK] = 0.02f, [P_AMP_DECAY] = 0.48f, [P_AMP_SUSTAIN] = 0.36f,
-        [P_DELAY_MODE] = BOC_DLY_SHIMMER, [P_DELAY_TIME] = 0.48f, [P_DELAY_MIX] = 0.40f,
-        [P_REVERB_MIX] = 0.50f, [P_TAPE_AGE] = 0.34f }},
-
-    /* C13 */ {"C13 Macquarie", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE] = 0.42f, [P_VOICE_DRIFT] = 0.52f,
-        [P_OSC_B_MODE] = BOC_BMODE_NYLON_PLUCK, [P_LAYER_MIX] = 0.48f, [P_FILT_CUTOFF] = 0.54f,
-        [P_VOICE_MODE] = BOC_VMODE_CHORD_SUS2, [P_AMP_ATTACK] = 0.16f, [P_AMP_RELEASE] = 0.62f,
-        [P_CHORUS_MIX] = 0.52f, [P_DELAY_MIX] = 0.36f, [P_REVERB_SIZE] = 0.80f, [P_REVERB_MIX] = 0.52f }},
-
-    /* C14 */ {"C14 Sherbet Hd", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_PULSE, [P_OSC_A_PWM] = 0.36f, [P_VOICE_DRIFT] = 0.56f,
-        [P_OSC_B_MODE] = BOC_BMODE_COMBO_ORGAN, [P_OSC_B_RATIO] = 0.62f, [P_LAYER_MIX] = 0.50f,
-        [P_FILT_CUTOFF] = 0.48f, [P_FILT_RESO] = 0.30f, [P_LFO1_RATE] = 0.35f, [P_LFO1_DEPTH] = 0.24f,
-        [P_LFO1_DEST] = BOC_DEST_PWM, [P_MODFX_MODE] = BOC_MODFX_PHASER, [P_CHORUS_MIX] = 0.44f, [P_TAPE_AGE] = 0.44f }},
-
-    /* C15 */ {"C15 Moment Clr", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_TRI, [P_VOICE_DRIFT] = 0.46f, [P_PITCH_SAG] = 0.18f,
-        [P_OSC_B_MODE] = BOC_BMODE_GLASS_BELL, [P_OSC_B_RATIO] = 0.12f, [P_OSC_B_INDEX] = 0.34f, [P_LAYER_MIX] = 0.65f,
-        [P_FILT_TYPE] = BOC_FILT_LP12, [P_FILT_CUTOFF] = 0.66f, [P_AMP_ATTACK] = 0.08f, [P_AMP_DECAY] = 0.65f,
-        [P_AMP_SUSTAIN] = 0.40f, [P_AMP_RELEASE] = 0.72f, [P_DELAY_MODE] = BOC_DLY_SHIMMER, [P_DELAY_MIX] = 0.44f,
-        [P_REVERB_SIZE] = 0.86f, [P_REVERB_MIX] = 0.56f, [P_TAPE_AGE] = 0.32f }},
-
-    /* C16 */ {"C16 Const Chrom", "Campfire", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_WORN_EP, [P_OSC_A_DETUNE] = 0.40f, [P_VOICE_DRIFT] = 0.60f,
-        [P_OSC_B_MODE] = BOC_BMODE_NYLON_PLUCK, [P_OSC_B_BREATH] = 0.45f, [P_LAYER_MIX] = 0.55f,
-        [P_ARP_MODE] = BOC_ARP_BOC_BROKEN, [P_ARP_BPM] = 84.0f, [P_ARP_SWING] = 0.48f, [P_ARP_GATE] = 0.48f,
-        [P_AMP_ATTACK] = 0.01f, [P_AMP_DECAY] = 0.44f, [P_AMP_SUSTAIN] = 0.18f,
-        [P_DELAY_TIME] = 0.52f, [P_DELAY_FEEDBACK] = 0.52f, [P_DELAY_MIX] = 0.44f, [P_TAPE_AGE] = 0.46f }},
-
-
-    /* ================= BANK D (49–64): TOMORROW'S HARVEST, ARCHIVE & BEATS ================= */
-
-    /* D01 */ {"D01 Reach Dead", "Harvest", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SUPER3, [P_OSC_A_DETUNE] = 0.45f, [P_OSC_A_SUB] = 0.40f,
-        [P_OSC_A_NOISE] = 0.12f, [P_VOICE_DRIFT] = 0.42f, [P_OSC_B_MODE] = BOC_BMODE_S1000_BRASS, [P_LAYER_MIX] = 0.28f,
-        [P_FILT_CUTOFF] = 0.36f, [P_FILT_RESO] = 0.34f, [P_FILT_ENV_AMT] = 0.46f, [P_FILT_DRIVE] = 0.55f,
-        [P_AMP_ATTACK] = 0.18f, [P_AMP_SUSTAIN] = 0.84f, [P_AMP_RELEASE] = 0.58f, [P_FILT_ATTACK] = 0.32f,
-        [P_TAPE_AGE] = 0.40f, [P_LOFI_DEGRADE] = 0.16f, [P_REVERB_SIZE] = 0.84f, [P_REVERB_MIX] = 0.52f, [P_DRONE_LEVEL] = 0.22f }},
-
-    /* D02 */ {"D02 Cold Earth", "Harvest", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_PULSE, [P_OSC_A_DETUNE] = 0.38f, [P_OSC_A_PWM] = 0.25f, [P_VOICE_DRIFT] = 0.50f,
-        [P_OSC_B_MODE] = BOC_BMODE_GLASS_BELL, [P_LAYER_MIX] = 0.20f, [P_FILT_TYPE] = BOC_FILT_DUAL,
-        [P_FILT_CUTOFF] = 0.44f, [P_FILT_RESO] = 0.35f, [P_FILT_HPF] = 0.15f,
-        [P_LFO1_RATE] = 0.26f, [P_LFO1_DEPTH] = 0.32f, [P_LFO1_DEST] = BOC_DEST_PWM, [P_LFO2_SHAPE] = BOC_LFO_SH,
-        [P_AMP_ATTACK] = 0.42f, [P_AMP_RELEASE] = 0.65f, [P_DELAY_MODE] = BOC_DLY_BBD, [P_DELAY_FEEDBACK] = 0.52f,
-        [P_DELAY_MIX] = 0.42f, [P_TAPE_AGE] = 0.44f, [P_REVERB_MIX] = 0.48f, [P_DRONE_LEVEL] = 0.24f }},
-
-    /* D03 */ {"D03 Jacquard", "Harvest", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SYNC, [P_OSC_A_PWM] = 0.38f, [P_OSC_A_SUB] = 0.35f, [P_VOICE_DRIFT] = 0.60f,
-        [P_OSC_B_MODE] = BOC_BMODE_FM_WARM, [P_OSC_B_RATIO] = 0.65f, [P_OSC_B_INDEX] = 0.60f, [P_LAYER_MIX] = 0.45f,
-        [P_FILT_CUTOFF] = 0.46f, [P_FILT_RESO] = 0.40f, [P_FILT_ENV_AMT] = 0.36f, [P_FILT_DRIVE] = 0.50f,
-        [P_ARP_MODE] = BOC_ARP_UP, [P_ARP_BPM] = 112.0f, [P_ARP_SWING] = 0.18f,
-        [P_AMP_ATTACK] = 0.01f, [P_AMP_DECAY] = 0.30f, [P_AMP_SUSTAIN] = 0.24f,
-        [P_DELAY_MODE] = BOC_DLY_TAPE, [P_DELAY_MIX] = 0.38f, [P_TAPE_AGE] = 0.48f }},
-
-    /* D04 */ {"D04 White Cycl", "Harvest", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_DUAL_SAW, [P_OSC_A_NOISE] = 0.18f, [P_VOICE_DRIFT] = 0.55f,
-        [P_OSC_B_MODE] = BOC_BMODE_STRING_MACH, [P_LAYER_MIX] = 0.52f, [P_FILT_TYPE] = BOC_FILT_BP12,
-        [P_FILT_CUTOFF] = 0.42f, [P_FILT_RESO] = 0.30f, [P_AMP_ATTACK] = 0.48f, [P_AMP_RELEASE] = 0.72f,
-        [P_TEX_MODE] = BOC_TEX_SHORTWAVE, [P_TEX_VINYL_HISS] = 0.36f, [P_REVERB_SIZE] = 0.88f, [P_REVERB_MIX] = 0.60f }},
-
-    /* D05 */ {"D05 Sick Times", "Harvest", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW, [P_OSC_A_SUB] = 0.55f, [P_OSC_A_OCTAVE] = -1.0f,
-        [P_OSC_B_MODE] = BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO] = 0.08f, [P_LAYER_MIX] = 0.44f,
-        [P_FILT_CUTOFF] = 0.34f, [P_FILT_RESO] = 0.38f, [P_FILT_DRIVE] = 0.52f,
-        [P_TAPE_AGE] = 0.54f, [P_TAPE_WOW] = 0.58f, [P_REVERB_SIZE] = 0.80f, [P_REVERB_MIX] = 0.50f }},
-
-    /* D06 */ {"D06 Palace Posy", "Harvest", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_PULSE, [P_OSC_A_PWM] = 0.22f, [P_OSC_A_SUB] = 0.45f,
-        [P_OSC_B_MODE] = BOC_BMODE_S1000_BRASS, [P_LAYER_MIX] = 0.36f, [P_FILT_CUTOFF] = 0.48f, [P_FILT_RESO] = 0.36f,
-        [P_FILT_ENV_AMT] = 0.48f, [P_AMP_ATTACK] = 0.01f, [P_AMP_DECAY] = 0.32f, [P_AMP_SUSTAIN] = 0.30f,
-        [P_BEAT_PAT] = BOC_BEAT_HARVEST, [P_ARP_BPM] = 110.0f, [P_BEAT_LEVEL] = 0.50f, [P_TAPE_AGE] = 0.38f }},
-
-    /* D07 */ {"D07 New Seeds", "Harvest", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SUPER3, [P_OSC_A_DETUNE] = 0.50f, [P_VOICE_DRIFT] = 0.48f,
-        [P_OSC_B_MODE] = BOC_BMODE_FM_WARM, [P_OSC_B_RATIO] = 0.32f, [P_LAYER_MIX] = 0.42f,
-        [P_FILT_CUTOFF] = 0.48f, [P_FILT_ENV_AMT] = 0.32f, [P_AMP_ATTACK] = 0.30f, [P_AMP_RELEASE] = 0.66f,
-        [P_MODFX_MODE] = BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX] = 0.52f, [P_DELAY_MIX] = 0.34f, [P_REVERB_MIX] = 0.52f }},
-
-    /* D08 */ {"D08 Come 2 Dust", "Harvest", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE] = 0.54f, [P_VOICE_DRIFT] = 0.62f,
-        [P_OSC_B_MODE] = BOC_BMODE_STRING_MACH, [P_LAYER_MIX] = 0.48f, [P_FILT_CUTOFF] = 0.38f, [P_FILT_DRIVE] = 0.42f,
-        [P_VOICE_MODE] = BOC_VMODE_DUO_5TH, [P_AMP_ATTACK] = 0.40f, [P_AMP_RELEASE] = 0.72f,
-        [P_TAPE_AGE] = 0.56f, [P_REVERB_SIZE] = 0.86f, [P_REVERB_MIX] = 0.58f, [P_DRONE_LEVEL] = 0.28f }},
-
-    /* D09 */ {"D09 Sundown Pad", "Harvest", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_TRI, [P_OSC_A_DETUNE] = 0.48f, [P_VOICE_DRIFT] = 0.68f,
-        [P_OSC_B_MODE] = BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO] = 0.92f, [P_LAYER_MIX] = 0.54f,
-        [P_FILT_TYPE] = BOC_FILT_LP12, [P_FILT_CUTOFF] = 0.36f, [P_AMP_ATTACK] = 0.76f, [P_AMP_RELEASE] = 0.90f,
-        [P_MODFX_MODE] = BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX] = 0.58f, [P_REVERB_SIZE] = 0.94f, [P_REVERB_MIX] = 0.70f,
-        [P_TAPE_AGE] = 0.54f, [P_DRONE_LEVEL] = 0.30f }},
-
-    /* D10 */ {"D10 Semena Mrtv", "Harvest", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_DUAL_SAW, [P_OSC_A_DETUNE] = 0.70f, [P_OSC_A_SUB] = 0.50f, [P_VOICE_DRIFT] = 0.84f,
-        [P_OSC_B_MODE] = BOC_BMODE_COMBO_ORGAN, [P_OSC_B_OCTAVE] = -1.0f, [P_LAYER_MIX] = 0.46f,
-        [P_FILT_CUTOFF] = 0.26f, [P_FILT_RESO] = 0.28f, [P_AMP_ATTACK] = 0.70f, [P_AMP_RELEASE] = 0.88f,
-        [P_DELAY_MODE] = BOC_DLY_HALFSPEED, [P_DELAY_MIX] = 0.55f, [P_REVERB_SIZE] = 0.92f, [P_REVERB_MIX] = 0.66f,
-        [P_TAPE_AGE] = 0.72f, [P_DRONE_LEVEL] = 0.42f }},
-
-    /* D11 */ {"D11 1978 Attic", "Archive", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_DUAL_SAW, [P_OSC_A_DETUNE] = 0.58f, [P_OSC_A_NOISE] = 0.16f,
-        [P_VOICE_DRIFT] = 0.88f, [P_PITCH_SAG] = 0.38f, [P_OSC_B_MODE] = BOC_BMODE_COMBO_ORGAN, [P_LAYER_MIX] = 0.40f,
-        [P_FILT_CUTOFF] = 0.38f, [P_FILT_DRIVE] = 0.44f, [P_AMP_ATTACK] = 0.46f, [P_AMP_RELEASE] = 0.74f,
-        [P_VOICE_MODE] = BOC_VMODE_CHORD_MIN9, [P_TAPE_AGE] = 0.86f, [P_TAPE_WOW] = 0.78f, [P_TAPE_FLUTTER] = 0.68f,
-        [P_TAPE_SAT] = 0.62f, [P_TAPE_TONE] = 0.72f, [P_TAPE_DROPOUTS] = 0.65f, [P_LOFI_DEGRADE] = 0.42f,
-        [P_REVERB_SIZE] = 0.80f, [P_REVERB_MIX] = 0.56f, [P_TEX_VINYL_HISS] = 0.60f, [P_DRONE_LEVEL] = 0.28f }},
-
-    /* D12 */ {"D12 NFB 16mm", "Archive", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_VOICE_DRIFT] = 0.68f, [P_PITCH_SAG] = 0.30f,
-        [P_OSC_B_MODE] = BOC_BMODE_MELLO_FLUTE, [P_OSC_B_BREATH] = 0.68f, [P_LAYER_MIX] = 0.60f,
-        [P_FILT_TYPE] = BOC_FILT_BP12, [P_FILT_CUTOFF] = 0.52f, [P_FILT_RESO] = 0.22f,
-        [P_VOICE_MODE] = BOC_VMODE_CHORD_MAJ7, [P_AMP_ATTACK] = 0.36f, [P_AMP_RELEASE] = 0.62f,
-        [P_TEX_MODE] = BOC_TEX_PROJECTOR, [P_TEX_VINYL_HISS] = 0.58f,
-        [P_TAPE_AGE] = 0.72f, [P_TAPE_WOW] = 0.66f, [P_TAPE_DROPOUTS] = 0.48f, [P_REVERB_MIX] = 0.48f }},
-
-    /* D13 */ {"D13 Numbers SW", "Archive", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_TRI, [P_VOICE_DRIFT] = 0.76f,
-        [P_OSC_B_MODE] = BOC_BMODE_GLASS_BELL, [P_OSC_B_RATIO] = 0.48f, [P_LAYER_MIX] = 0.70f,
-        [P_FILT_TYPE] = BOC_FILT_BP12, [P_FILT_CUTOFF] = 0.48f, [P_FILT_RESO] = 0.45f,
-        [P_DELAY_MODE] = BOC_DLY_REVERSE, [P_DELAY_TIME] = 0.58f, [P_DELAY_FEEDBACK] = 0.60f, [P_DELAY_MIX] = 0.55f,
-        [P_TEX_MODE] = BOC_TEX_SHORTWAVE, [P_TEX_VINYL_HISS] = 0.65f, [P_DRONE_LEVEL] = 0.36f, [P_TAPE_AGE] = 0.68f }},
-
-    /* D14 */ {"D14 Rain Study", "Archive", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_WORN_EP, [P_OSC_A_DETUNE] = 0.34f, [P_VOICE_DRIFT] = 0.56f,
-        [P_OSC_B_MODE] = BOC_BMODE_NYLON_PLUCK, [P_LAYER_MIX] = 0.46f, [P_FILT_TYPE] = BOC_FILT_LP12,
-        [P_FILT_CUTOFF] = 0.52f, [P_AMP_ATTACK] = 0.08f, [P_AMP_DECAY] = 0.62f, [P_AMP_SUSTAIN] = 0.44f,
-        [P_AMP_RELEASE] = 0.70f, [P_VOICE_MODE] = BOC_VMODE_CHORD_MIN11,
-        [P_TEX_MODE] = BOC_TEX_RAIN_TAPE, [P_TEX_VINYL_HISS] = 0.62f, [P_REVERB_SIZE] = 0.84f, [P_REVERB_MIX] = 0.58f,
-        [P_TAPE_AGE] = 0.52f }},
-
-    /* D15 */ {"D15 Dusty Jam", "Groove", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE] = 0.40f, [P_OSC_A_SUB] = 0.32f, [P_VOICE_DRIFT] = 0.56f,
-        [P_OSC_B_MODE] = BOC_BMODE_S1000_BRASS, [P_LAYER_MIX] = 0.38f, [P_FILT_CUTOFF] = 0.46f,
-        [P_VOICE_MODE] = BOC_VMODE_CHORD_MAJ7, [P_AMP_ATTACK] = 0.22f, [P_AMP_RELEASE] = 0.52f,
-        [P_BEAT_PAT] = BOC_BEAT_ROYGBIV, [P_ARP_BPM] = 88.0f, [P_ARP_SWING] = 0.46f, [P_BEAT_LEVEL] = 0.58f,
-        [P_BEAT_TONE] = 0.44f, [P_TAPE_AGE] = 0.48f, [P_LOFI_DEGRADE] = 0.20f, [P_REVERB_MIX] = 0.36f }},
-
-    /* D16 */ {"D16 Inf VHS", "Archive", { PRESET_BASE,
-        [P_OSC_A_WAVE] = BOC_WAVE_SUPER3, [P_OSC_A_DETUNE] = 0.64f, [P_VOICE_DRIFT] = 0.80f,
-        [P_OSC_B_MODE] = BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO] = 0.35f, [P_LAYER_MIX] = 0.52f,
-        [P_FILT_CUTOFF] = 0.38f, [P_AMP_ATTACK] = 0.85f, [P_AMP_SUSTAIN] = 0.96f, [P_AMP_RELEASE] = 0.94f,
-        [P_MODFX_MODE] = BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX] = 0.68f,
-        [P_DELAY_MODE] = BOC_DLY_SHIMMER, [P_DELAY_FEEDBACK] = 0.68f, [P_DELAY_MIX] = 0.52f,
-        [P_REVERB_SIZE] = 0.96f, [P_REVERB_MIX] = 0.74f, [P_TAPE_AGE] = 0.68f, [P_DRONE_LEVEL] = 0.46f,
-        [P_BEAT_PAT] = BOC_BEAT_HEARTBEAT, [P_ARP_BPM] = 74.0f, [P_BEAT_LEVEL] = 0.38f }}
+/* =================== BANK A (001–016): MUSIC HAS THE RIGHT TO CHILDREN =================== */
+P("A01 Olson VHS", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_OSC_A_DETUNE]=0.55f, [P_OSC_A_SUB]=0.30f, [P_VOICE_DRIFT]=0.68f, [P_PITCH_SAG]=0.18f,
+    [P_OSC_B_MODE]=BOC_BMODE_STRING_MACH, [P_LAYER_MIX]=0.36f, [P_FILT_CUTOFF]=0.42f, [P_FILT_DRIVE]=0.32f,
+    [P_AMP_ATTACK]=0.52f, [P_AMP_SUSTAIN]=0.88f, [P_AMP_RELEASE]=0.74f, [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.52f,
+    [P_TAPE_AGE]=0.54f, [P_TAPE_WOW]=0.56f, [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_REVERB_SIZE]=0.78f, [P_REVERB_MIX]=0.54f, [P_TEX_VINYL_HISS]=0.30f),
+
+P("A02 Roygbiv SH", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE]=0.22f, [P_OSC_A_SUB]=0.56f, [P_VOICE_DRIFT]=0.48f, [P_PITCH_SAG]=0.15f,
+    [P_LAYER_MIX]=0.08f, [P_FILT_CUTOFF]=0.46f, [P_FILT_RESO]=0.36f, [P_FILT_ENV_AMT]=0.34f, [P_FILT_DRIVE]=0.42f,
+    [P_AMP_ATTACK]=0.04f, [P_AMP_DECAY]=0.42f, [P_AMP_SUSTAIN]=0.76f, [P_AMP_RELEASE]=0.28f, [P_GLIDE]=0.28f,
+    [P_TAPE_AGE]=0.38f, [P_TAPE_WOW]=0.38f, [P_MEDIA_EQ]=BOC_MEDIA_CASSETTE, [P_DELAY_MIX]=0.24f, [P_REVERB_MIX]=0.26f),
+
+P("A03 Turquoise", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_OSC_A_DETUNE]=0.36f, [P_VOICE_DRIFT]=0.52f,
+    [P_OSC_B_MODE]=BOC_BMODE_GLASS_BELL, [P_OSC_B_RATIO]=0.22f, [P_OSC_B_INDEX]=0.44f, [P_LAYER_MIX]=0.58f,
+    [P_FILT_TYPE]=BOC_FILT_LP12, [P_FILT_CUTOFF]=0.56f, [P_AMP_ATTACK]=0.38f, [P_AMP_RELEASE]=0.76f,
+    [P_CHORUS_MIX]=0.46f, [P_DELAY_TIME]=0.60f, [P_DELAY_MIX]=0.34f, [P_REVERB_SIZE]=0.85f, [P_REVERB_MIX]=0.58f, [P_TAPE_AGE]=0.42f),
+
+P("A04 Aquarius Bs", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW, [P_OSC_A_DETUNE]=0.32f, [P_OSC_A_SUB]=0.76f, [P_OSC_A_OCTAVE]=-1.0f,
+    [P_VOICE_DRIFT]=0.35f, [P_LAYER_MIX]=0.0f, [P_FILT_CUTOFF]=0.26f, [P_FILT_RESO]=0.48f, [P_FILT_ENV_AMT]=0.58f, [P_FILT_DRIVE]=0.52f,
+    [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.40f, [P_AMP_SUSTAIN]=0.55f, [P_AMP_RELEASE]=0.18f, [P_FILT_ATTACK]=0.01f, [P_FILT_DECAY]=0.28f,
+    [P_GLIDE]=0.24f, [P_VOICE_MODE]=BOC_VMODE_UNISON_MONO, [P_TAPE_AGE]=0.28f, [P_MEDIA_EQ]=BOC_MEDIA_CASSETTE, [P_REVERB_MIX]=0.14f),
+
+P("A05 Eagle Mind", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_OSC_A_PWM]=0.28f, [P_VOICE_DRIFT]=0.55f, [P_OSC_B_MODE]=BOC_BMODE_S1000_BRASS,
+    [P_OSC_B_FEEDBACK]=0.46f, [P_LAYER_MIX]=0.56f, [P_FILT_TYPE]=BOC_FILT_DUAL, [P_FILT_CUTOFF]=0.44f, [P_FILT_HPF]=0.22f,
+    [P_MODFX_MODE]=BOC_MODFX_PHASER, [P_CHORUS_MIX]=0.42f, [P_DELAY_MODE]=BOC_DLY_BBD, [P_DELAY_MIX]=0.36f, [P_LOFI_DEGRADE]=0.28f, [P_TAPE_AGE]=0.48f),
+
+P("A06 Telephasic", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_OSC_A_NOISE]=0.14f, [P_VOICE_DRIFT]=0.62f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR,
+    [P_OSC_B_RATIO]=0.32f, [P_OSC_B_BREATH]=0.55f, [P_LAYER_MIX]=0.70f, [P_FILT_TYPE]=BOC_FILT_BP12, [P_FILT_CUTOFF]=0.55f,
+    [P_LOFI_DEGRADE]=0.36f, [P_TAPE_AGE]=0.55f, [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_DELAY_MIX]=0.40f, [P_REVERB_MIX]=0.44f),
+
+P("A07 Sixtyten", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_DETUNE]=0.44f, [P_OSC_A_SUB]=0.46f, [P_OSC_B_MODE]=BOC_BMODE_FM_WARM,
+    [P_OSC_B_RATIO]=0.18f, [P_LAYER_MIX]=0.32f, [P_FILT_CUTOFF]=0.36f, [P_FILT_RESO]=0.38f, [P_FILT_ENV_AMT]=0.38f, [P_FILT_DRIVE]=0.48f,
+    [P_TAPE_AGE]=0.44f, [P_TAPE_SAT]=0.54f, [P_LOFI_DEGRADE]=0.22f, [P_REVERB_MIX]=0.34f),
+
+P("A08 Kaini Rec", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.56f, [P_PITCH_SAG]=0.24f, [P_OSC_B_MODE]=BOC_BMODE_RECORDER,
+    [P_OSC_B_BREATH]=0.62f, [P_LAYER_MIX]=0.72f, [P_FILT_CUTOFF]=0.54f, [P_ARP_MODE]=BOC_ARP_BOC_BROKEN, [P_ARP_BPM]=88.0f,
+    [P_AMP_ATTACK]=0.03f, [P_AMP_DECAY]=0.38f, [P_AMP_SUSTAIN]=0.22f, [P_MEDIA_EQ]=BOC_MEDIA_NFB_16MM, [P_DELAY_MIX]=0.42f, [P_TAPE_AGE]=0.48f),
+
+P("A09 Wildlife", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_DETUNE]=0.52f, [P_VOICE_DRIFT]=0.74f, [P_PITCH_SAG]=0.28f,
+    [P_OSC_B_MODE]=BOC_BMODE_RECORDER, [P_LAYER_MIX]=0.54f, [P_FILT_CUTOFF]=0.38f, [P_AMP_ATTACK]=0.44f, [P_AMP_RELEASE]=0.66f,
+    [P_VOICE_MODE]=BOC_VMODE_CHORD_MAJ7, [P_TEX_MODE]=BOC_TEX_PROJECTOR, [P_TEX_VINYL_HISS]=0.44f, [P_MEDIA_EQ]=BOC_MEDIA_NFB_16MM,
+    [P_STEREO_WIDTH]=0.30f, [P_VARISPEED_CENTS]=-18.0f, [P_TAPE_AGE]=0.66f),
+
+P("A10 Open Light", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_OSC_A_DETUNE]=0.48f, [P_VOICE_DRIFT]=0.56f, [P_OSC_B_MODE]=BOC_BMODE_GLASS_BELL,
+    [P_LAYER_MIX]=0.44f, [P_FILT_TYPE]=BOC_FILT_LP12, [P_FILT_CUTOFF]=0.60f, [P_AMP_ATTACK]=0.62f, [P_AMP_RELEASE]=0.82f,
+    [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.58f, [P_DELAY_MODE]=BOC_DLY_SHIMMER, [P_DELAY_MIX]=0.38f,
+    [P_REVERB_SIZE]=0.88f, [P_REVERB_MIX]=0.58f, [P_TAPE_AGE]=0.38f),
+
+P("A11 Pete Alone", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_OSC_A_SUB]=0.44f, [P_VOICE_DRIFT]=0.54f, [P_OSC_B_MODE]=BOC_BMODE_MELLO_FLUTE,
+    [P_LAYER_MIX]=0.42f, [P_FILT_CUTOFF]=0.46f, [P_FILT_RESO]=0.30f, [P_MODFX_MODE]=BOC_MODFX_VIBRATO, [P_CHORUS_MIX]=0.28f,
+    [P_DELAY_MODE]=BOC_DLY_BBD, [P_DELAY_MIX]=0.38f, [P_TAPE_AGE]=0.48f),
+
+P("A12 Happy Cycl", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW, [P_OSC_A_DETUNE]=0.38f, [P_VOICE_DRIFT]=0.58f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR,
+    [P_OSC_B_RATIO]=0.65f, [P_LAYER_MIX]=0.44f, [P_FILT_CUTOFF]=0.48f, [P_LFO1_RATE]=0.28f, [P_LFO1_DEPTH]=0.26f,
+    [P_DELAY_TIME]=0.44f, [P_DELAY_FEEDBACK]=0.55f, [P_DELAY_MIX]=0.40f, [P_TAPE_AGE]=0.48f, [P_REVERB_MIX]=0.50f),
+
+P("A13 Rue Whirl", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_OSC_A_PWM]=0.35f, [P_VOICE_DRIFT]=0.58f, [P_OSC_B_MODE]=BOC_BMODE_COMBO_ORGAN,
+    [P_LAYER_MIX]=0.52f, [P_MODFX_MODE]=BOC_MODFX_FLANGER, [P_CHORUS_MIX]=0.44f, [P_DELAY_MODE]=BOC_DLY_TAPE, [P_DELAY_MIX]=0.36f,
+    [P_TAPE_AGE]=0.52f, [P_LOFI_DEGRADE]=0.24f),
+
+P("A14 Smokes Qty", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_OSC_A_DETUNE]=0.44f, [P_VOICE_DRIFT]=0.66f, [P_OSC_B_MODE]=BOC_BMODE_FELT_PIANO,
+    [P_OSC_B_FEEDBACK]=0.55f, [P_LAYER_MIX]=0.56f, [P_FILT_CUTOFF]=0.42f, [P_AMP_ATTACK]=0.38f, [P_AMP_RELEASE]=0.70f,
+    [P_TAPE_AGE]=0.60f, [P_TAPE_WOW]=0.56f, [P_TAPE_DROPOUTS]=0.34f, [P_REVERB_MIX]=0.54f),
+
+P("A15 Important", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_VOICE_DRIFT]=0.72f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO]=0.20f,
+    [P_LAYER_MIX]=0.52f, [P_FILT_CUTOFF]=0.38f, [P_AMP_ATTACK]=0.54f, [P_AMP_RELEASE]=0.78f, [P_MEDIA_EQ]=BOC_MEDIA_VHS,
+    [P_TEX_MODE]=BOC_TEX_VHS_STATIC, [P_TEX_VINYL_HISS]=0.42f, [P_TAPE_AGE]=0.62f, [P_REVERB_SIZE]=0.82f, [P_REVERB_MIX]=0.56f),
+
+P("A16 Bocuma Flt", "MHTRTC",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.58f, [P_PITCH_SAG]=0.26f, [P_OSC_B_MODE]=BOC_BMODE_MELLO_FLUTE,
+    [P_OSC_B_BREATH]=0.68f, [P_LAYER_MIX]=0.78f, [P_FILT_CUTOFF]=0.54f, [P_AMP_ATTACK]=0.28f, [P_AMP_RELEASE]=0.64f,
+    [P_MEDIA_EQ]=BOC_MEDIA_CASSETTE, [P_VARISPEED_CENTS]=-12.0f, [P_DELAY_MIX]=0.36f, [P_REVERB_MIX]=0.52f, [P_TAPE_AGE]=0.50f),
+
+
+/* =================== BANK B (017–032): GEOGADDI & OCCULT =================== */
+P("B01 Music Math", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE]=0.62f, [P_OSC_A_NOISE]=0.14f, [P_VOICE_DRIFT]=0.86f, [P_PITCH_SAG]=0.26f,
+    [P_OSC_B_MODE]=BOC_BMODE_FM_WARM, [P_OSC_B_RATIO]=0.18f, [P_LAYER_MIX]=0.28f, [P_FILT_CUTOFF]=0.40f, [P_FILT_RESO]=0.32f,
+    [P_AMP_ATTACK]=0.30f, [P_AMP_RELEASE]=0.62f, [P_TAPE_AGE]=0.64f, [P_TAPE_WOW]=0.66f, [P_TAPE_DROPOUTS]=0.40f,
+    [P_LOFI_DEGRADE]=0.32f, [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_DELAY_MIX]=0.35f, [P_REVERB_MIX]=0.48f),
+
+P("B02 1969 Choir", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_OSC_A_PWM]=0.30f, [P_VOICE_DRIFT]=0.64f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR,
+    [P_OSC_B_RATIO]=0.40f, [P_OSC_B_INDEX]=0.58f, [P_OSC_B_BREATH]=0.52f, [P_LAYER_MIX]=0.78f, [P_FILT_CUTOFF]=0.52f,
+    [P_MODFX_MODE]=BOC_MODFX_PHASER, [P_CHORUS_MIX]=0.44f, [P_TAPE_AGE]=0.60f, [P_TAPE_WOW]=0.54f, [P_REVERB_MIX]=0.52f),
+
+P("B03 1969 Organ", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_VOICE_DRIFT]=0.60f, [P_OSC_B_MODE]=BOC_BMODE_COMBO_ORGAN, [P_OSC_B_RATIO]=0.42f,
+    [P_OSC_B_INDEX]=0.55f, [P_OSC_B_FEEDBACK]=0.50f, [P_LAYER_MIX]=0.82f, [P_FILT_CUTOFF]=0.52f, [P_FILT_DRIVE]=0.46f,
+    [P_AMP_ATTACK]=0.05f, [P_LFO1_RATE]=0.48f, [P_LFO1_DEPTH]=0.16f, [P_LFO1_DEST]=BOC_DEST_PITCH,
+    [P_TAPE_AGE]=0.58f, [P_MEDIA_EQ]=BOC_MEDIA_CASSETTE, [P_REVERB_MIX]=0.44f),
+
+P("B04 Julie Candy", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_VOICE_DRIFT]=0.72f, [P_PITCH_SAG]=0.28f, [P_OSC_B_MODE]=BOC_BMODE_RECORDER,
+    [P_OSC_B_BREATH]=0.75f, [P_LAYER_MIX]=0.68f, [P_FILT_CUTOFF]=0.48f, [P_GLIDE]=0.18f,
+    [P_TAPE_AGE]=0.66f, [P_TAPE_WOW]=0.62f, [P_TAPE_DROPOUTS]=0.56f, [P_DELAY_MIX]=0.38f, [P_REVERB_MIX]=0.50f),
+
+P("B05 Gyroscope", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_RING_MOD, [P_OSC_A_PWM]=0.36f, [P_VOICE_DRIFT]=0.68f, [P_OSC_B_MODE]=BOC_BMODE_GLASS_BELL,
+    [P_LAYER_MIX]=0.46f, [P_FILT_TYPE]=BOC_FILT_BP12, [P_FILT_CUTOFF]=0.48f, [P_FILT_RESO]=0.42f,
+    [P_TEX_MODE]=BOC_TEX_SHORTWAVE, [P_TEX_VINYL_HISS]=0.50f, [P_DRONE_LEVEL]=0.26f, [P_MEDIA_EQ]=BOC_MEDIA_AM_RADIO, [P_TAPE_AGE]=0.58f),
+
+P("B06 Sunshine Rc", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_DUAL_SAW, [P_OSC_A_DETUNE]=0.48f, [P_VOICE_DRIFT]=0.64f, [P_OSC_B_MODE]=BOC_BMODE_RECORDER,
+    [P_LAYER_MIX]=0.58f, [P_FILT_CUTOFF]=0.46f, [P_AMP_ATTACK]=0.44f, [P_AMP_RELEASE]=0.68f,
+    [P_MODFX_MODE]=BOC_MODFX_PHASER, [P_CHORUS_MIX]=0.56f, [P_TAPE_AGE]=0.56f, [P_REVERB_MIX]=0.54f),
+
+P("B07 Dawn Half", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_VOICE_DRIFT]=0.64f, [P_OSC_B_MODE]=BOC_BMODE_COMBO_ORGAN, [P_LAYER_MIX]=0.55f,
+    [P_FILT_CUTOFF]=0.45f, [P_AMP_ATTACK]=0.24f, [P_AMP_RELEASE]=0.64f, [P_DELAY_MODE]=BOC_DLY_HALFSPEED,
+    [P_DELAY_TIME]=0.65f, [P_DELAY_FEEDBACK]=0.56f, [P_DELAY_MIX]=0.60f, [P_REVERB_SIZE]=0.80f, [P_REVERB_MIX]=0.48f, [P_TAPE_AGE]=0.56f),
+
+P("B08 Backmask", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.58f, [P_OSC_B_MODE]=BOC_BMODE_MELLO_FLUTE, [P_OSC_B_BREATH]=0.56f,
+    [P_LAYER_MIX]=0.74f, [P_FILT_CUTOFF]=0.55f, [P_REV_SWELL]=0.45f, [P_DELAY_MODE]=BOC_DLY_REVERSE, [P_DELAY_TIME]=0.62f,
+    [P_DELAY_FEEDBACK]=0.58f, [P_DELAY_MIX]=0.64f, [P_REVERB_SIZE]=0.78f, [P_REVERB_MIX]=0.52f, [P_TAPE_AGE]=0.56f),
+
+P("B09 Horizon Rdr", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_DETUNE]=0.44f, [P_VOICE_DRIFT]=0.80f, [P_PITCH_SAG]=0.30f,
+    [P_OSC_B_MODE]=BOC_BMODE_FM_WARM, [P_OSC_B_RATIO]=0.10f, [P_LAYER_MIX]=0.32f, [P_FILT_CUTOFF]=0.34f, [P_AMP_ATTACK]=0.34f,
+    [P_AMP_RELEASE]=0.70f, [P_TAPE_AGE]=0.72f, [P_TAPE_WOW]=0.74f, [P_TAPE_DROPOUTS]=0.44f, [P_MEDIA_EQ]=BOC_MEDIA_VHS,
+    [P_STEREO_WIDTH]=0.35f, [P_VARISPEED_CENTS]=-24.0f, [P_REVERB_MIX]=0.54f),
+
+P("B10 A Is To B", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_RING_MOD, [P_OSC_A_PWM]=0.22f, [P_VOICE_DRIFT]=0.72f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR,
+    [P_OSC_B_RATIO]=0.82f, [P_LAYER_MIX]=0.66f, [P_FILT_TYPE]=BOC_FILT_BP12, [P_FILT_CUTOFF]=0.44f,
+    [P_DELAY_MODE]=BOC_DLY_REVERSE, [P_DELAY_FEEDBACK]=0.62f, [P_DELAY_MIX]=0.58f, [P_TEX_MODE]=BOC_TEX_SHORTWAVE, [P_TAPE_AGE]=0.66f),
+
+P("B11 Alpha Omega", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_SYNC, [P_OSC_A_PWM]=0.55f, [P_OSC_A_SUB]=0.48f, [P_OSC_B_MODE]=BOC_BMODE_COMBO_ORGAN,
+    [P_LAYER_MIX]=0.42f, [P_FILT_CUTOFF]=0.42f, [P_FILT_RESO]=0.36f, [P_FILT_DRIVE]=0.54f,
+    [P_MODFX_MODE]=BOC_MODFX_PHASER, [P_CHORUS_MIX]=0.48f, [P_DELAY_MODE]=BOC_DLY_BBD, [P_DELAY_MIX]=0.36f, [P_TAPE_AGE]=0.52f),
+
+P("B12 Corsair Drn", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_OSC_A_DETUNE]=0.68f, [P_OSC_A_SUB]=0.45f, [P_VOICE_DRIFT]=0.80f,
+    [P_OSC_B_MODE]=BOC_BMODE_GLASS_BELL, [P_LAYER_MIX]=0.44f, [P_FILT_CUTOFF]=0.32f, [P_AMP_ATTACK]=0.82f, [P_AMP_RELEASE]=0.92f,
+    [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.66f, [P_DELAY_MODE]=BOC_DLY_FREEZE, [P_DELAY_MIX]=0.45f,
+    [P_REVERB_SIZE]=0.95f, [P_REVERB_MIX]=0.74f, [P_DRONE_LEVEL]=0.52f, [P_TAPE_AGE]=0.58f),
+
+P("B13 Friendly St", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_WORN_EP, [P_VOICE_DRIFT]=0.74f, [P_PITCH_SAG]=0.35f, [P_OSC_B_MODE]=BOC_BMODE_FELT_PIANO,
+    [P_OSC_B_FEEDBACK]=0.68f, [P_LAYER_MIX]=0.72f, [P_FILT_CUTOFF]=0.48f, [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.48f,
+    [P_AMP_SUSTAIN]=0.22f, [P_TEX_MODE]=BOC_TEX_PROJECTOR, [P_TEX_VINYL_HISS]=0.46f, [P_MEDIA_EQ]=BOC_MEDIA_NFB_16MM,
+    [P_STEREO_WIDTH]=0.25f, [P_TAPE_AGE]=0.68f),
+
+P("B14 Redpoint", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_DETUNE]=0.52f, [P_VOICE_DRIFT]=0.66f, [P_OSC_B_MODE]=BOC_BMODE_STRING_MACH,
+    [P_LAYER_MIX]=0.48f, [P_FILT_CUTOFF]=0.40f, [P_MODFX_MODE]=BOC_MODFX_FLANGER, [P_CHORUS_MIX]=0.48f,
+    [P_TEX_MODE]=BOC_TEX_WIND_SEA, [P_TEX_VINYL_HISS]=0.40f, [P_REVERB_SIZE]=0.84f, [P_REVERB_MIX]=0.58f, [P_TAPE_AGE]=0.54f),
+
+P("B15 Dandelion", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.68f, [P_OSC_B_MODE]=BOC_BMODE_COMBO_ORGAN, [P_OSC_B_RATIO]=0.22f,
+    [P_LAYER_MIX]=0.78f, [P_REV_SWELL]=0.70f, [P_DELAY_MODE]=BOC_DLY_REVERSE, [P_DELAY_MIX]=0.56f,
+    [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_STEREO_WIDTH]=0.30f, [P_TAPE_AGE]=0.64f, [P_REVERB_MIX]=0.54f),
+
+P("B16 Feel Sky", "Geogaddi",
+    [P_OSC_A_WAVE]=BOC_WAVE_RING_MOD, [P_OSC_A_PWM]=0.48f, [P_VOICE_DRIFT]=0.76f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR,
+    [P_OSC_B_RATIO]=0.08f, [P_LAYER_MIX]=0.58f, [P_FILT_CUTOFF]=0.34f, [P_DELAY_MODE]=BOC_DLY_HALFSPEED, [P_DELAY_MIX]=0.52f,
+    [P_TEX_MODE]=BOC_TEX_WIND_SEA, [P_TEX_VINYL_HISS]=0.44f, [P_REVERB_SIZE]=0.90f, [P_REVERB_MIX]=0.64f, [P_TAPE_AGE]=0.64f),
+
+
+/* =================== BANK C (033–048): THE CAMPFIRE HEADPHASE =================== */
+P("C01 Dayvan Str", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_OSC_A_DETUNE]=0.48f, [P_VOICE_DRIFT]=0.50f, [P_OSC_B_MODE]=BOC_BMODE_STRING_MACH,
+    [P_OSC_B_RATIO]=0.55f, [P_LAYER_MIX]=0.62f, [P_FILT_TYPE]=BOC_FILT_LP12, [P_FILT_CUTOFF]=0.54f, [P_AMP_ATTACK]=0.58f,
+    [P_AMP_RELEASE]=0.70f, [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.72f, [P_REVERB_SIZE]=0.84f, [P_REVERB_MIX]=0.56f, [P_TAPE_AGE]=0.38f),
+
+P("C02 Peacock Flt", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.55f, [P_PITCH_SAG]=0.24f, [P_OSC_B_MODE]=BOC_BMODE_MELLO_FLUTE,
+    [P_OSC_B_RATIO]=0.35f, [P_OSC_B_BREATH]=0.66f, [P_LAYER_MIX]=0.76f, [P_FILT_CUTOFF]=0.58f, [P_AMP_ATTACK]=0.32f,
+    [P_DELAY_TIME]=0.58f, [P_DELAY_FEEDBACK]=0.46f, [P_DELAY_MIX]=0.38f, [P_REVERB_SIZE]=0.72f, [P_REVERB_MIX]=0.46f, [P_TAPE_AGE]=0.46f),
+
+P("C03 Chromakey", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_WORN_EP, [P_OSC_A_SUB]=0.18f, [P_VOICE_DRIFT]=0.44f, [P_OSC_B_MODE]=BOC_BMODE_FM_WARM,
+    [P_OSC_B_RATIO]=0.28f, [P_OSC_B_INDEX]=0.48f, [P_LAYER_MIX]=0.62f, [P_FILT_CUTOFF]=0.62f, [P_AMP_ATTACK]=0.03f,
+    [P_AMP_DECAY]=0.62f, [P_AMP_SUSTAIN]=0.38f, [P_DELAY_MODE]=BOC_DLY_BBD, [P_DELAY_MIX]=0.38f, [P_TAPE_AGE]=0.36f),
+
+P("C04 Satellite G", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.48f, [P_PITCH_SAG]=0.20f, [P_OSC_B_MODE]=BOC_BMODE_NYLON_PLUCK,
+    [P_OSC_B_RATIO]=0.44f, [P_OSC_B_INDEX]=0.58f, [P_OSC_B_BREATH]=0.52f, [P_LAYER_MIX]=0.86f, [P_FILT_TYPE]=BOC_FILT_LP12,
+    [P_FILT_CUTOFF]=0.64f, [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.58f, [P_AMP_SUSTAIN]=0.22f, [P_CHORUS_MIX]=0.46f,
+    [P_DELAY_MIX]=0.36f, [P_REVERB_SIZE]=0.76f, [P_REVERB_MIX]=0.50f, [P_TAPE_AGE]=0.40f),
+
+P("C05 Saturday Sn", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_VOICE_DRIFT]=0.46f, [P_OSC_B_MODE]=BOC_BMODE_NYLON_PLUCK, [P_LAYER_MIX]=0.56f,
+    [P_FILT_CUTOFF]=0.56f, [P_AMP_ATTACK]=0.02f, [P_AMP_DECAY]=0.52f, [P_AMP_SUSTAIN]=0.44f, [P_VOICE_MODE]=BOC_VMODE_CHORD_ADD9,
+    [P_MODFX_MODE]=BOC_MODFX_PHASER, [P_CHORUS_MIX]=0.38f, [P_DELAY_MIX]=0.34f, [P_REVERB_MIX]=0.46f, [P_TAPE_AGE]=0.36f),
+
+P("C06 84 Pontiac", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_DETUNE]=0.42f, [P_OSC_B_MODE]=BOC_BMODE_STRING_MACH, [P_LAYER_MIX]=0.36f,
+    [P_FILT_CUTOFF]=0.52f, [P_AMP_ATTACK]=0.20f, [P_CHORUS_MIX]=0.54f, [P_DELAY_MIX]=0.30f, [P_REVERB_MIX]=0.44f, [P_TAPE_AGE]=0.36f),
+
+P("C07 Oscar RedEy", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_OSC_A_PWM]=0.26f, [P_OSC_A_SUB]=0.48f, [P_OSC_B_MODE]=BOC_BMODE_S1000_BRASS,
+    [P_LAYER_MIX]=0.38f, [P_FILT_CUTOFF]=0.44f, [P_FILT_RESO]=0.38f, [P_FILT_DRIVE]=0.48f,
+    [P_MODFX_MODE]=BOC_MODFX_FLANGER, [P_CHORUS_MIX]=0.52f, [P_DELAY_MODE]=BOC_DLY_BBD, [P_DELAY_MIX]=0.32f, [P_TAPE_AGE]=0.42f),
+
+P("C08 Slow Bird", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_OSC_A_DETUNE]=0.45f, [P_VOICE_DRIFT]=0.58f, [P_OSC_B_MODE]=BOC_BMODE_MELLO_FLUTE,
+    [P_LAYER_MIX]=0.58f, [P_FILT_CUTOFF]=0.44f, [P_AMP_ATTACK]=0.52f, [P_AMP_RELEASE]=0.78f,
+    [P_DELAY_MODE]=BOC_DLY_HALFSPEED, [P_DELAY_MIX]=0.46f, [P_REVERB_SIZE]=0.86f, [P_REVERB_MIX]=0.58f, [P_TAPE_AGE]=0.48f),
+
+P("C09 Compound Ey", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_OSC_A_DETUNE]=0.58f, [P_VOICE_DRIFT]=0.65f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR,
+    [P_OSC_B_RATIO]=0.12f, [P_LAYER_MIX]=0.48f, [P_FILT_TYPE]=BOC_FILT_LP12, [P_FILT_CUTOFF]=0.40f, [P_AMP_ATTACK]=0.68f,
+    [P_AMP_RELEASE]=0.86f, [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.62f, [P_REVERB_SIZE]=0.90f, [P_REVERB_MIX]=0.66f, [P_TAPE_AGE]=0.52f),
+
+P("C10 Farewell Fr", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE]=0.46f, [P_VOICE_DRIFT]=0.64f, [P_OSC_B_MODE]=BOC_BMODE_FELT_PIANO,
+    [P_LAYER_MIX]=0.48f, [P_FILT_CUTOFF]=0.36f, [P_AMP_ATTACK]=0.56f, [P_AMP_RELEASE]=0.88f, [P_DELAY_MODE]=BOC_DLY_SHIMMER,
+    [P_DELAY_MIX]=0.38f, [P_REVERB_SIZE]=0.92f, [P_REVERB_MIX]=0.68f, [P_TAPE_AGE]=0.58f, [P_TEX_VINYL_HISS]=0.40f),
+
+P("C11 Macquarie", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_VOICE_DRIFT]=0.52f, [P_OSC_B_MODE]=BOC_BMODE_NYLON_PLUCK, [P_LAYER_MIX]=0.50f,
+    [P_FILT_CUTOFF]=0.54f, [P_VOICE_MODE]=BOC_VMODE_CHORD_SUS2, [P_AMP_ATTACK]=0.16f, [P_AMP_RELEASE]=0.62f,
+    [P_CHORUS_MIX]=0.52f, [P_DELAY_MIX]=0.36f, [P_REVERB_SIZE]=0.80f, [P_REVERB_MIX]=0.52f),
+
+P("C12 Sherbet Hd", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_VOICE_DRIFT]=0.56f, [P_OSC_B_MODE]=BOC_BMODE_COMBO_ORGAN, [P_OSC_B_RATIO]=0.62f,
+    [P_LAYER_MIX]=0.50f, [P_LFO1_RATE]=0.35f, [P_LFO1_DEPTH]=0.24f, [P_LFO1_DEST]=BOC_DEST_PWM,
+    [P_MODFX_MODE]=BOC_MODFX_PHASER, [P_CHORUS_MIX]=0.46f, [P_TAPE_AGE]=0.44f),
+
+P("C13 Moment Clr", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.46f, [P_OSC_B_MODE]=BOC_BMODE_GLASS_BELL, [P_OSC_B_RATIO]=0.12f,
+    [P_LAYER_MIX]=0.66f, [P_FILT_TYPE]=BOC_FILT_LP12, [P_FILT_CUTOFF]=0.66f, [P_AMP_ATTACK]=0.08f, [P_AMP_DECAY]=0.65f,
+    [P_AMP_SUSTAIN]=0.40f, [P_DELAY_MODE]=BOC_DLY_SHIMMER, [P_DELAY_MIX]=0.46f, [P_REVERB_SIZE]=0.86f, [P_REVERB_MIX]=0.56f),
+
+P("C14 Const Chrom", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_WORN_EP, [P_VOICE_DRIFT]=0.60f, [P_OSC_B_MODE]=BOC_BMODE_NYLON_PLUCK, [P_LAYER_MIX]=0.56f,
+    [P_ARP_MODE]=BOC_ARP_BOC_BROKEN, [P_ARP_BPM]=84.0f, [P_ARP_SWING]=0.48f, [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.44f,
+    [P_AMP_SUSTAIN]=0.18f, [P_DELAY_FEEDBACK]=0.52f, [P_DELAY_MIX]=0.44f, [P_TAPE_AGE]=0.46f),
+
+P("C15 Rainbow Vn", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_VOICE_DRIFT]=0.68f, [P_OSC_B_MODE]=BOC_BMODE_FELT_PIANO, [P_LAYER_MIX]=0.52f,
+    [P_MODFX_MODE]=BOC_MODFX_VIBRATO, [P_CHORUS_MIX]=0.45f, [P_REV_SWELL]=0.40f, [P_REVERB_SIZE]=0.86f, [P_REVERB_MIX]=0.62f, [P_TAPE_AGE]=0.56f),
+
+P("C16 Ataronchrn", "Campfire",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_VOICE_DRIFT]=0.62f, [P_OSC_B_MODE]=BOC_BMODE_NYLON_PLUCK, [P_LAYER_MIX]=0.62f,
+    [P_MODFX_MODE]=BOC_MODFX_FLANGER, [P_CHORUS_MIX]=0.54f, [P_DELAY_MODE]=BOC_DLY_REVERSE, [P_DELAY_MIX]=0.44f, [P_TAPE_AGE]=0.52f),
+
+
+/* =================== BANK D (049–064): TOMORROW'S HARVEST =================== */
+P("D01 Reach Dead", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_DETUNE]=0.46f, [P_OSC_A_SUB]=0.42f, [P_VOICE_DRIFT]=0.44f,
+    [P_OSC_B_MODE]=BOC_BMODE_S1000_BRASS, [P_LAYER_MIX]=0.30f, [P_FILT_CUTOFF]=0.36f, [P_FILT_RESO]=0.34f,
+    [P_FILT_ENV_AMT]=0.46f, [P_FILT_DRIVE]=0.56f, [P_AMP_ATTACK]=0.18f, [P_FILT_ATTACK]=0.32f,
+    [P_TAPE_AGE]=0.42f, [P_REVERB_SIZE]=0.84f, [P_REVERB_MIX]=0.54f, [P_DRONE_LEVEL]=0.22f),
+
+P("D02 Cold Earth", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_OSC_A_PWM]=0.25f, [P_VOICE_DRIFT]=0.50f, [P_OSC_B_MODE]=BOC_BMODE_GLASS_BELL,
+    [P_LAYER_MIX]=0.22f, [P_FILT_TYPE]=BOC_FILT_DUAL, [P_FILT_CUTOFF]=0.44f, [P_FILT_HPF]=0.16f,
+    [P_LFO1_RATE]=0.26f, [P_LFO1_DEPTH]=0.32f, [P_LFO1_DEST]=BOC_DEST_PWM, [P_DELAY_MODE]=BOC_DLY_BBD, [P_DELAY_MIX]=0.42f, [P_TAPE_AGE]=0.44f),
+
+P("D03 Jacquard", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_SYNC, [P_OSC_A_PWM]=0.38f, [P_VOICE_DRIFT]=0.60f, [P_OSC_B_MODE]=BOC_BMODE_FM_WARM,
+    [P_OSC_B_RATIO]=0.65f, [P_OSC_B_INDEX]=0.60f, [P_LAYER_MIX]=0.46f, [P_FILT_CUTOFF]=0.46f, [P_FILT_DRIVE]=0.50f,
+    [P_ARP_MODE]=BOC_ARP_UP, [P_ARP_BPM]=112.0f, [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.30f, [P_AMP_SUSTAIN]=0.24f, [P_TAPE_AGE]=0.48f),
+
+P("D04 White Cycl", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_DUAL_SAW, [P_OSC_A_NOISE]=0.18f, [P_VOICE_DRIFT]=0.56f, [P_OSC_B_MODE]=BOC_BMODE_STRING_MACH,
+    [P_LAYER_MIX]=0.52f, [P_FILT_TYPE]=BOC_FILT_BP12, [P_FILT_CUTOFF]=0.42f, [P_AMP_ATTACK]=0.48f, [P_AMP_RELEASE]=0.74f,
+    [P_TEX_MODE]=BOC_TEX_SHORTWAVE, [P_TEX_VINYL_HISS]=0.38f, [P_REVERB_SIZE]=0.88f, [P_REVERB_MIX]=0.60f),
+
+P("D05 Sick Times", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW, [P_OSC_A_SUB]=0.56f, [P_OSC_A_OCTAVE]=-1.0f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR,
+    [P_OSC_B_RATIO]=0.08f, [P_LAYER_MIX]=0.44f, [P_FILT_CUTOFF]=0.34f, [P_FILT_RESO]=0.38f, [P_FILT_DRIVE]=0.52f,
+    [P_TAPE_AGE]=0.54f, [P_TAPE_WOW]=0.58f, [P_REVERB_SIZE]=0.80f, [P_REVERB_MIX]=0.50f),
+
+P("D06 Palace Posy", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_OSC_A_PWM]=0.22f, [P_OSC_A_SUB]=0.46f, [P_OSC_B_MODE]=BOC_BMODE_S1000_BRASS,
+    [P_LAYER_MIX]=0.38f, [P_FILT_CUTOFF]=0.48f, [P_FILT_ENV_AMT]=0.48f, [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.32f,
+    [P_AMP_SUSTAIN]=0.30f, [P_ARP_MODE]=BOC_ARP_BOC_BROKEN, [P_ARP_BPM]=110.0f, [P_TAPE_AGE]=0.38f),
+
+P("D07 New Seeds", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_OSC_A_DETUNE]=0.50f, [P_OSC_B_MODE]=BOC_BMODE_FM_WARM, [P_LAYER_MIX]=0.42f,
+    [P_FILT_CUTOFF]=0.48f, [P_AMP_ATTACK]=0.30f, [P_AMP_RELEASE]=0.68f, [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE,
+    [P_CHORUS_MIX]=0.54f, [P_DELAY_MIX]=0.34f, [P_REVERB_MIX]=0.54f),
+
+P("D08 Come 2 Dust", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_DETUNE]=0.54f, [P_VOICE_DRIFT]=0.62f, [P_OSC_B_MODE]=BOC_BMODE_STRING_MACH,
+    [P_LAYER_MIX]=0.48f, [P_FILT_CUTOFF]=0.38f, [P_VOICE_MODE]=BOC_VMODE_DUO_5TH, [P_AMP_ATTACK]=0.40f, [P_AMP_RELEASE]=0.74f,
+    [P_TAPE_AGE]=0.56f, [P_REVERB_SIZE]=0.86f, [P_REVERB_MIX]=0.58f, [P_DRONE_LEVEL]=0.28f),
+
+P("D09 Sundown Pad", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.68f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO]=0.92f,
+    [P_LAYER_MIX]=0.56f, [P_FILT_TYPE]=BOC_FILT_LP12, [P_FILT_CUTOFF]=0.36f, [P_AMP_ATTACK]=0.76f, [P_AMP_RELEASE]=0.90f,
+    [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.58f, [P_DELAY_MODE]=BOC_DLY_FREEZE, [P_DELAY_MIX]=0.42f,
+    [P_REVERB_SIZE]=0.94f, [P_REVERB_MIX]=0.70f, [P_TAPE_AGE]=0.54f),
+
+P("D10 Semena Mrtv", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_DUAL_SAW, [P_OSC_A_DETUNE]=0.70f, [P_OSC_A_SUB]=0.52f, [P_VOICE_DRIFT]=0.84f,
+    [P_OSC_B_MODE]=BOC_BMODE_COMBO_ORGAN, [P_OSC_B_OCTAVE]=-1.0f, [P_LAYER_MIX]=0.46f, [P_FILT_CUTOFF]=0.26f,
+    [P_AMP_ATTACK]=0.70f, [P_AMP_RELEASE]=0.90f, [P_DELAY_MODE]=BOC_DLY_HALFSPEED, [P_DELAY_MIX]=0.56f,
+    [P_REVERB_SIZE]=0.92f, [P_REVERB_MIX]=0.66f, [P_TAPE_AGE]=0.72f, [P_DRONE_LEVEL]=0.42f),
+
+P("D11 Gemini Brs", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_DETUNE]=0.58f, [P_VOICE_DRIFT]=0.56f, [P_OSC_B_MODE]=BOC_BMODE_S1000_BRASS,
+    [P_LAYER_MIX]=0.42f, [P_FILT_CUTOFF]=0.40f, [P_FILT_ENV_AMT]=0.50f, [P_FILT_ATTACK]=0.38f, [P_AMP_ATTACK]=0.26f,
+    [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_REVERB_SIZE]=0.86f, [P_REVERB_MIX]=0.58f, [P_TAPE_AGE]=0.48f),
+
+P("D12 Nothing Rl", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_WORN_EP, [P_VOICE_DRIFT]=0.56f, [P_OSC_B_MODE]=BOC_BMODE_FELT_PIANO, [P_LAYER_MIX]=0.64f,
+    [P_FILT_CUTOFF]=0.48f, [P_AMP_ATTACK]=0.02f, [P_AMP_DECAY]=0.58f, [P_AMP_SUSTAIN]=0.36f, [P_AMP_RELEASE]=0.62f,
+    [P_DELAY_MODE]=BOC_DLY_TAPE, [P_DELAY_MIX]=0.38f, [P_REVERB_SIZE]=0.82f, [P_REVERB_MIX]=0.54f, [P_TAPE_AGE]=0.50f),
+
+P("D13 Split Inf", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_SYNC, [P_OSC_A_SUB]=0.46f, [P_VOICE_DRIFT]=0.52f, [P_LAYER_MIX]=0.18f,
+    [P_FILT_CUTOFF]=0.38f, [P_FILT_RESO]=0.42f, [P_FILT_DRIVE]=0.52f, [P_DELAY_MODE]=BOC_DLY_BBD, [P_DELAY_MIX]=0.40f,
+    [P_TEX_MODE]=BOC_TEX_WIND_SEA, [P_TEX_VINYL_HISS]=0.36f, [P_TAPE_AGE]=0.48f),
+
+P("D14 Uritual", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_RING_MOD, [P_VOICE_DRIFT]=0.74f, [P_OSC_B_MODE]=BOC_BMODE_GLASS_BELL, [P_LAYER_MIX]=0.64f,
+    [P_FILT_TYPE]=BOC_FILT_BP12, [P_FILT_CUTOFF]=0.44f, [P_DELAY_MODE]=BOC_DLY_FREEZE, [P_DELAY_MIX]=0.52f,
+    [P_REVERB_SIZE]=0.90f, [P_REVERB_MIX]=0.62f, [P_TAPE_AGE]=0.60f),
+
+P("D15 Collapse", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_OCTAVE]=-1.0f, [P_VOICE_DRIFT]=0.72f, [P_PITCH_SAG]=0.42f,
+    [P_LAYER_MIX]=0.22f, [P_FILT_CUTOFF]=0.32f, [P_AMP_ATTACK]=0.48f, [P_TAPE_AGE]=0.66f, [P_TAPE_WOW]=0.70f,
+    [P_VARISPEED_CENTS]=-30.0f, [P_REVERB_MIX]=0.58f),
+
+P("D16 Telepath", "Harvest",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.66f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO]=0.55f,
+    [P_LAYER_MIX]=0.72f, [P_FILT_TYPE]=BOC_FILT_BP12, [P_FILT_CUTOFF]=0.50f, [P_TEX_MODE]=BOC_TEX_SHORTWAVE,
+    [P_TEX_VINYL_HISS]=0.48f, [P_MEDIA_EQ]=BOC_MEDIA_AM_RADIO, [P_DELAY_MODE]=BOC_DLY_REVERSE, [P_DELAY_MIX]=0.48f, [P_TAPE_AGE]=0.62f),
+
+
+/* =================== BANK E (065–080): EARLY, TWOISM, HI SCORES, COUNTRY, TRANSCAN =================== */
+P("E01 Balloon Key", "HiScores",
+    [P_OSC_A_WAVE]=BOC_WAVE_WORN_EP, [P_OSC_A_DETUNE]=0.32f, [P_VOICE_DRIFT]=0.54f, [P_PITCH_SAG]=0.22f,
+    [P_OSC_B_MODE]=BOC_BMODE_FELT_PIANO, [P_LAYER_MIX]=0.48f, [P_FILT_CUTOFF]=0.56f, [P_AMP_ATTACK]=0.03f,
+    [P_AMP_DECAY]=0.58f, [P_AMP_SUSTAIN]=0.46f, [P_LFO1_RATE]=0.18f, [P_LFO1_DEPTH]=0.10f, [P_LFO1_DEST]=BOC_DEST_PITCH,
+    [P_TAPE_AGE]=0.48f, [P_LOFI_DEGRADE]=0.24f, [P_MEDIA_EQ]=BOC_MEDIA_CASSETTE, [P_DELAY_MIX]=0.32f),
+
+P("E02 Nlogax 96", "HiScores",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_OSC_A_PWM]=0.34f, [P_OSC_A_SUB]=0.50f, [P_LAYER_MIX]=0.15f,
+    [P_FILT_CUTOFF]=0.42f, [P_FILT_RESO]=0.42f, [P_FILT_ENV_AMT]=0.48f, [P_AMP_ATTACK]=0.02f, [P_AMP_DECAY]=0.36f,
+    [P_AMP_SUSTAIN]=0.42f, [P_MODFX_MODE]=BOC_MODFX_PHASER, [P_CHORUS_MIX]=0.44f, [P_TAPE_AGE]=0.34f, [P_LOFI_DEGRADE]=0.22f),
+
+P("E03 June 9th", "HiScores",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_OSC_A_SUB]=0.42f, [P_VOICE_DRIFT]=0.58f, [P_OSC_B_MODE]=BOC_BMODE_FM_WARM,
+    [P_LAYER_MIX]=0.38f, [P_FILT_CUTOFF]=0.44f, [P_AMP_ATTACK]=0.24f, [P_MODFX_MODE]=BOC_MODFX_CHORUS, [P_CHORUS_MIX]=0.46f,
+    [P_DELAY_MODE]=BOC_DLY_BBD, [P_DELAY_MIX]=0.36f, [P_TAPE_AGE]=0.48f),
+
+P("E04 Seeya Later", "HiScores",
+    [P_OSC_A_WAVE]=BOC_WAVE_DUAL_SAW, [P_VOICE_DRIFT]=0.62f, [P_OSC_B_MODE]=BOC_BMODE_S1000_BRASS, [P_LAYER_MIX]=0.48f,
+    [P_FILT_CUTOFF]=0.40f, [P_LOFI_DEGRADE]=0.32f, [P_MODFX_MODE]=BOC_MODFX_FLANGER, [P_CHORUS_MIX]=0.42f, [P_TAPE_AGE]=0.52f),
+
+P("E05 Twoism Pad", "Twoism",
+    [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_OSC_A_DETUNE]=0.62f, [P_OSC_A_NOISE]=0.14f, [P_VOICE_DRIFT]=0.74f,
+    [P_OSC_B_MODE]=BOC_BMODE_STRING_MACH, [P_LAYER_MIX]=0.45f, [P_FILT_CUTOFF]=0.36f, [P_AMP_ATTACK]=0.56f, [P_AMP_RELEASE]=0.78f,
+    [P_VOICE_MODE]=BOC_VMODE_CHORD_MIN11, [P_TAPE_AGE]=0.68f, [P_TAPE_WOW]=0.65f, [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_REVERB_MIX]=0.58f),
+
+P("E06 Melissa Jc", "Twoism",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_VOICE_DRIFT]=0.64f, [P_PITCH_SAG]=0.24f, [P_OSC_B_MODE]=BOC_BMODE_RECORDER,
+    [P_LAYER_MIX]=0.56f, [P_FILT_CUTOFF]=0.46f, [P_AMP_ATTACK]=0.34f, [P_MEDIA_EQ]=BOC_MEDIA_CASSETTE,
+    [P_VARISPEED_CENTS]=-16.0f, [P_REVERB_MIX]=0.52f, [P_TAPE_AGE]=0.58f),
+
+P("E07 Sixtyniner", "Twoism",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_SUB]=0.45f, [P_VOICE_DRIFT]=0.52f, [P_LAYER_MIX]=0.25f,
+    [P_FILT_CUTOFF]=0.44f, [P_FILT_RESO]=0.34f, [P_FILT_ENV_AMT]=0.40f, [P_MODFX_MODE]=BOC_MODFX_PHASER,
+    [P_CHORUS_MIX]=0.44f, [P_TAPE_AGE]=0.46f),
+
+P("E08 Iced Cooly", "Twoism",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW, [P_OSC_A_SUB]=0.62f, [P_OSC_A_OCTAVE]=-1.0f, [P_LAYER_MIX]=0.14f,
+    [P_FILT_CUTOFF]=0.34f, [P_FILT_RESO]=0.44f, [P_FILT_ENV_AMT]=0.52f, [P_GLIDE]=0.22f, [P_TAPE_AGE]=0.42f, [P_LOFI_DEGRADE]=0.28f),
+
+P("E09 Kid 4 Today", "Country",
+    [P_OSC_A_WAVE]=BOC_WAVE_WORN_EP, [P_VOICE_DRIFT]=0.48f, [P_OSC_B_MODE]=BOC_BMODE_STRING_MACH, [P_LAYER_MIX]=0.40f,
+    [P_FILT_CUTOFF]=0.54f, [P_AMP_ATTACK]=0.14f, [P_AMP_DECAY]=0.60f, [P_AMP_SUSTAIN]=0.62f, [P_CHORUS_MIX]=0.46f,
+    [P_DELAY_MIX]=0.34f, [P_REVERB_MIX]=0.48f, [P_TEX_MODE]=BOC_TEX_RAIN_TAPE, [P_TEX_VINYL_HISS]=0.36f, [P_TAPE_AGE]=0.44f),
+
+P("E10 Amo Bishop", "Country",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_VOICE_DRIFT]=0.58f, [P_OSC_B_MODE]=BOC_BMODE_FM_WARM, [P_LAYER_MIX]=0.44f,
+    [P_FILT_TYPE]=BOC_FILT_DUAL, [P_FILT_CUTOFF]=0.46f, [P_FILT_HPF]=0.20f, [P_ARP_MODE]=BOC_ARP_UPDOWN, [P_ARP_BPM]=94.0f,
+    [P_AMP_ATTACK]=0.02f, [P_AMP_DECAY]=0.36f, [P_AMP_SUSTAIN]=0.22f, [P_DELAY_MIX]=0.42f, [P_REVERB_MIX]=0.46f, [P_TAPE_AGE]=0.46f),
+
+P("E11 Beaut Place", "Country",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.66f, [P_PITCH_SAG]=0.22f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR,
+    [P_OSC_B_RATIO]=0.22f, [P_OSC_B_BREATH]=0.60f, [P_LAYER_MIX]=0.58f, [P_FILT_CUTOFF]=0.46f, [P_AMP_ATTACK]=0.46f,
+    [P_AMP_RELEASE]=0.74f, [P_VOICE_MODE]=BOC_VMODE_CHORD_MAJ7, [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.52f,
+    [P_TEX_MODE]=BOC_TEX_WIND_SEA, [P_TEX_VINYL_HISS]=0.32f, [P_REVERB_SIZE]=0.84f, [P_REVERB_MIX]=0.58f, [P_TAPE_AGE]=0.54f),
+
+P("E12 Zoetrope", "Country",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.62f, [P_OSC_B_MODE]=BOC_BMODE_FELT_PIANO, [P_LAYER_MIX]=0.74f,
+    [P_FILT_TYPE]=BOC_FILT_LP12, [P_FILT_CUTOFF]=0.48f, [P_AMP_ATTACK]=0.04f, [P_AMP_DECAY]=0.64f, [P_AMP_SUSTAIN]=0.30f,
+    [P_AMP_RELEASE]=0.78f, [P_DELAY_MODE]=BOC_DLY_SHIMMER, [P_DELAY_MIX]=0.36f, [P_REVERB_SIZE]=0.90f, [P_REVERB_MIX]=0.64f, [P_TAPE_AGE]=0.52f),
+
+P("E13 Left Side", "TransCan",
+    [P_OSC_A_WAVE]=BOC_WAVE_DUAL_SAW, [P_OSC_A_SUB]=0.38f, [P_OSC_B_MODE]=BOC_BMODE_S1000_BRASS, [P_LAYER_MIX]=0.40f,
+    [P_FILT_CUTOFF]=0.50f, [P_FILT_ENV_AMT]=0.30f, [P_CHORUS_MIX]=0.46f, [P_DELAY_MIX]=0.34f, [P_REVERB_MIX]=0.44f, [P_TAPE_AGE]=0.38f),
+
+P("E14 Skyliner", "TransCan",
+    [P_OSC_A_WAVE]=BOC_WAVE_WORN_EP, [P_VOICE_DRIFT]=0.44f, [P_OSC_B_MODE]=BOC_BMODE_FM_WARM, [P_OSC_B_RATIO]=0.42f,
+    [P_LAYER_MIX]=0.58f, [P_FILT_CUTOFF]=0.58f, [P_AMP_ATTACK]=0.02f, [P_AMP_DECAY]=0.48f, [P_AMP_SUSTAIN]=0.36f,
+    [P_DELAY_MODE]=BOC_DLY_SHIMMER, [P_DELAY_MIX]=0.42f, [P_REVERB_MIX]=0.50f, [P_TAPE_AGE]=0.34f),
+
+P("E15 Telegraph", "TransCan",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_VOICE_DRIFT]=0.66f, [P_OSC_B_MODE]=BOC_BMODE_RECORDER, [P_LAYER_MIX]=0.48f,
+    [P_FILT_TYPE]=BOC_FILT_BP12, [P_FILT_CUTOFF]=0.48f, [P_MEDIA_EQ]=BOC_MEDIA_AM_RADIO, [P_STEREO_WIDTH]=0.20f,
+    [P_TEX_MODE]=BOC_TEX_SHORTWAVE, [P_TEX_VINYL_HISS]=0.44f, [P_TAPE_AGE]=0.62f),
+
+P("E16 Coke Sign", "TransCan",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.64f, [P_OSC_B_MODE]=BOC_BMODE_GLASS_BELL, [P_LAYER_MIX]=0.66f,
+    [P_FILT_CUTOFF]=0.42f, [P_AMP_ATTACK]=0.62f, [P_AMP_RELEASE]=0.86f, [P_DELAY_MODE]=BOC_DLY_FREEZE, [P_DELAY_MIX]=0.46f,
+    [P_TEX_MODE]=BOC_TEX_VHS_STATIC, [P_TEX_VINYL_HISS]=0.42f, [P_REVERB_SIZE]=0.92f, [P_REVERB_MIX]=0.68f, [P_TAPE_AGE]=0.58f),
+
+
+/* =================== BANK F (081–096): SH-101 / CS-70M / PROPHET ANALOG LAB =================== */
+P("F01 SH101 SubBs", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_OSC_A_SUB]=0.82f, [P_OSC_A_OCTAVE]=-1.0f, [P_LAYER_MIX]=0.0f, [P_VOICE_DRIFT]=0.30f,
+    [P_FILT_CUTOFF]=0.28f, [P_FILT_RESO]=0.32f, [P_FILT_ENV_AMT]=0.42f, [P_FILT_DRIVE]=0.46f, [P_AMP_ATTACK]=0.01f,
+    [P_AMP_DECAY]=0.44f, [P_AMP_SUSTAIN]=0.64f, [P_AMP_RELEASE]=0.20f, [P_VOICE_MODE]=BOC_VMODE_UNISON_MONO, [P_GLIDE]=0.18f, [P_REVERB_MIX]=0.12f),
+
+P("F02 SH101 Lead", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_OSC_A_PWM]=0.36f, [P_OSC_A_SUB]=0.40f, [P_LAYER_MIX]=0.0f, [P_VOICE_DRIFT]=0.42f,
+    [P_FILT_CUTOFF]=0.50f, [P_FILT_RESO]=0.42f, [P_FILT_ENV_AMT]=0.36f, [P_AMP_ATTACK]=0.02f, [P_GLIDE]=0.26f,
+    [P_DELAY_MIX]=0.32f, [P_REVERB_MIX]=0.30f, [P_TAPE_AGE]=0.34f),
+
+P("F03 CS70M Swell", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_DETUNE]=0.56f, [P_VOICE_DRIFT]=0.58f, [P_LAYER_MIX]=0.0f,
+    [P_FILT_TYPE]=BOC_FILT_DUAL, [P_FILT_CUTOFF]=0.38f, [P_FILT_HPF]=0.14f, [P_FILT_ENV_AMT]=0.44f,
+    [P_AMP_ATTACK]=0.46f, [P_FILT_ATTACK]=0.52f, [P_AMP_RELEASE]=0.70f, [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.52f, [P_REVERB_MIX]=0.54f),
+
+P("F04 Prophet Pad", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_DUAL_SAW, [P_OSC_A_DETUNE]=0.52f, [P_VOICE_DRIFT]=0.62f, [P_LAYER_MIX]=0.0f,
+    [P_FILT_CUTOFF]=0.44f, [P_FILT_RESO]=0.24f, [P_AMP_ATTACK]=0.42f, [P_AMP_RELEASE]=0.68f, [P_CHORUS_MIX]=0.48f, [P_REVERB_MIX]=0.48f),
+
+P("F05 ProOne Plk", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW, [P_OSC_A_DETUNE]=0.28f, [P_OSC_A_SUB]=0.32f, [P_LAYER_MIX]=0.0f, [P_VOICE_DRIFT]=0.38f,
+    [P_FILT_CUTOFF]=0.32f, [P_FILT_RESO]=0.46f, [P_FILT_ENV_AMT]=0.62f, [P_FILT_DRIVE]=0.48f, [P_AMP_ATTACK]=0.01f,
+    [P_AMP_DECAY]=0.36f, [P_AMP_SUSTAIN]=0.16f, [P_FILT_ATTACK]=0.01f, [P_FILT_DECAY]=0.24f, [P_DELAY_MIX]=0.36f),
+
+P("F06 Hollow Tri", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_OSC_A_DETUNE]=0.30f, [P_VOICE_DRIFT]=0.58f, [P_PITCH_SAG]=0.24f, [P_LAYER_MIX]=0.0f,
+    [P_FILT_CUTOFF]=0.58f, [P_AMP_ATTACK]=0.16f, [P_AMP_RELEASE]=0.58f, [P_MODFX_MODE]=BOC_MODFX_VIBRATO, [P_CHORUS_MIX]=0.36f,
+    [P_TAPE_AGE]=0.52f, [P_REVERB_MIX]=0.48f),
+
+P("F07 Juno 60 Pad", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_PULSE, [P_OSC_A_PWM]=0.40f, [P_OSC_A_SUB]=0.34f, [P_LAYER_MIX]=0.0f, [P_VOICE_DRIFT]=0.36f,
+    [P_FILT_CUTOFF]=0.48f, [P_FILT_HPF]=0.16f, [P_LFO1_RATE]=0.22f, [P_LFO1_DEPTH]=0.38f, [P_LFO1_DEST]=BOC_DEST_PWM,
+    [P_MODFX_MODE]=BOC_MODFX_CHORUS, [P_CHORUS_MIX]=0.68f, [P_AMP_ATTACK]=0.36f, [P_AMP_RELEASE]=0.64f, [P_REVERB_MIX]=0.46f),
+
+P("F08 Super3 Wash", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_OSC_A_DETUNE]=0.66f, [P_VOICE_DRIFT]=0.68f, [P_LAYER_MIX]=0.0f,
+    [P_FILT_TYPE]=BOC_FILT_LP12, [P_FILT_CUTOFF]=0.42f, [P_AMP_ATTACK]=0.60f, [P_AMP_RELEASE]=0.82f,
+    [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.62f, [P_REVERB_SIZE]=0.88f, [P_REVERB_MIX]=0.62f, [P_TAPE_AGE]=0.52f),
+
+P("F09 Sync Slicer", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_SYNC, [P_OSC_A_PWM]=0.48f, [P_VOICE_DRIFT]=0.44f, [P_LAYER_MIX]=0.0f,
+    [P_FILT_CUTOFF]=0.46f, [P_FILT_RESO]=0.38f, [P_FILT_ENV_AMT]=0.42f, [P_FILT_DRIVE]=0.52f, [P_GLIDE]=0.20f,
+    [P_DELAY_MODE]=BOC_DLY_BBD, [P_DELAY_MIX]=0.36f, [P_TAPE_AGE]=0.40f),
+
+P("F10 RingMod Bel", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_RING_MOD, [P_OSC_A_DETUNE]=0.58f, [P_OSC_A_PWM]=0.32f, [P_VOICE_DRIFT]=0.62f, [P_LAYER_MIX]=0.0f,
+    [P_FILT_CUTOFF]=0.52f, [P_AMP_ATTACK]=0.04f, [P_AMP_DECAY]=0.54f, [P_AMP_SUSTAIN]=0.26f, [P_AMP_RELEASE]=0.68f,
+    [P_DELAY_MODE]=BOC_DLY_TAPE, [P_DELAY_MIX]=0.42f, [P_REVERB_MIX]=0.54f, [P_TAPE_AGE]=0.50f),
+
+P("F11 Worn Rhodes", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_WORN_EP, [P_OSC_A_DETUNE]=0.26f, [P_OSC_A_PWM]=0.44f, [P_VOICE_DRIFT]=0.46f, [P_LAYER_MIX]=0.0f,
+    [P_FILT_CUTOFF]=0.58f, [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.60f, [P_AMP_SUSTAIN]=0.34f, [P_AMP_RELEASE]=0.46f,
+    [P_MODFX_MODE]=BOC_MODFX_PHASER, [P_CHORUS_MIX]=0.36f, [P_MEDIA_EQ]=BOC_MEDIA_CASSETTE, [P_TAPE_AGE]=0.42f),
+
+P("F12 Acid 101", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW, [P_OSC_A_SUB]=0.48f, [P_LAYER_MIX]=0.0f, [P_VOICE_MODE]=BOC_VMODE_UNISON_MONO,
+    [P_FILT_CUTOFF]=0.24f, [P_FILT_RESO]=0.72f, [P_FILT_ENV_AMT]=0.70f, [P_FILT_DRIVE]=0.62f, [P_AMP_ATTACK]=0.01f,
+    [P_AMP_DECAY]=0.34f, [P_AMP_SUSTAIN]=0.25f, [P_FILT_DECAY]=0.22f, [P_GLIDE]=0.24f, [P_DELAY_MIX]=0.30f),
+
+P("F13 Dusty Arp", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_OSC_A_DETUNE]=0.30f, [P_VOICE_DRIFT]=0.48f, [P_LAYER_MIX]=0.0f,
+    [P_FILT_CUTOFF]=0.44f, [P_FILT_RESO]=0.32f, [P_FILT_ENV_AMT]=0.44f, [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.32f,
+    [P_AMP_SUSTAIN]=0.14f, [P_ARP_MODE]=BOC_ARP_UPDOWN, [P_ARP_BPM]=96.0f, [P_DELAY_MIX]=0.42f, [P_TAPE_AGE]=0.44f),
+
+P("F14 Tape Poly6", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_DUAL_SAW, [P_OSC_A_SUB]=0.36f, [P_VOICE_DRIFT]=0.56f, [P_LAYER_MIX]=0.0f,
+    [P_FILT_CUTOFF]=0.42f, [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.64f, [P_MEDIA_EQ]=BOC_MEDIA_CASSETTE,
+    [P_TAPE_AGE]=0.50f, [P_REVERB_MIX]=0.46f),
+
+P("F15 Flanger Pad", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_DETUNE]=0.48f, [P_VOICE_DRIFT]=0.52f, [P_LAYER_MIX]=0.0f,
+    [P_FILT_CUTOFF]=0.52f, [P_AMP_ATTACK]=0.38f, [P_AMP_RELEASE]=0.70f, [P_MODFX_MODE]=BOC_MODFX_FLANGER,
+    [P_CHORUS_MIX]=0.66f, [P_REVERB_SIZE]=0.82f, [P_REVERB_MIX]=0.54f, [P_TAPE_AGE]=0.46f),
+
+P("F16 Seasick Saw", "Analog",
+    [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_OSC_A_DETUNE]=0.64f, [P_VOICE_DRIFT]=0.86f, [P_PITCH_SAG]=0.36f, [P_LAYER_MIX]=0.0f,
+    [P_FILT_CUTOFF]=0.38f, [P_MODFX_MODE]=BOC_MODFX_VIBRATO, [P_CHORUS_MIX]=0.56f, [P_TAPE_AGE]=0.72f,
+    [P_TAPE_WOW]=0.76f, [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_REVERB_MIX]=0.52f),
+
+
+/* =================== BANK G (097–112): MELLOTRON / FLUTES / CHOIRS / PIANOS / GUITARS =================== */
+P("G01 NFB Flute", "Acoustic",
+    [P_LAYER_MIX]=0.95f, [P_OSC_B_MODE]=BOC_BMODE_MELLO_FLUTE, [P_OSC_B_RATIO]=0.32f, [P_OSC_B_BREATH]=0.72f,
+    [P_VOICE_DRIFT]=0.58f, [P_PITCH_SAG]=0.26f, [P_FILT_CUTOFF]=0.60f, [P_AMP_ATTACK]=0.28f, [P_AMP_RELEASE]=0.54f,
+    [P_MEDIA_EQ]=BOC_MEDIA_NFB_16MM, [P_TEX_MODE]=BOC_TEX_PROJECTOR, [P_TEX_VINYL_HISS]=0.38f, [P_REVERB_MIX]=0.48f, [P_TAPE_AGE]=0.54f),
+
+P("G02 School Rec", "Acoustic",
+    [P_LAYER_MIX]=0.96f, [P_OSC_B_MODE]=BOC_BMODE_RECORDER, [P_OSC_B_RATIO]=0.42f, [P_OSC_B_BREATH]=0.76f,
+    [P_VOICE_DRIFT]=0.64f, [P_PITCH_SAG]=0.30f, [P_FILT_CUTOFF]=0.56f, [P_AMP_ATTACK]=0.20f, [P_AMP_RELEASE]=0.48f,
+    [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_STEREO_WIDTH]=0.35f, [P_DELAY_MIX]=0.34f, [P_REVERB_MIX]=0.46f, [P_TAPE_AGE]=0.56f),
+
+P("G03 Felt Piano", "Acoustic",
+    [P_LAYER_MIX]=0.94f, [P_OSC_B_MODE]=BOC_BMODE_FELT_PIANO, [P_OSC_B_RATIO]=0.38f, [P_OSC_B_INDEX]=0.36f,
+    [P_OSC_B_FEEDBACK]=0.30f, [P_OSC_B_BREATH]=0.58f, [P_VOICE_DRIFT]=0.52f, [P_FILT_CUTOFF]=0.52f,
+    [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.62f, [P_AMP_SUSTAIN]=0.22f, [P_AMP_RELEASE]=0.58f,
+    [P_MEDIA_EQ]=BOC_MEDIA_CASSETTE, [P_REVERB_SIZE]=0.78f, [P_REVERB_MIX]=0.50f, [P_TAPE_AGE]=0.48f),
+
+P("G04 Honky VHS", "Acoustic",
+    [P_LAYER_MIX]=0.92f, [P_OSC_B_MODE]=BOC_BMODE_FELT_PIANO, [P_OSC_B_FEEDBACK]=0.86f, [P_OSC_B_INDEX]=0.56f,
+    [P_VOICE_DRIFT]=0.78f, [P_PITCH_SAG]=0.32f, [P_FILT_CUTOFF]=0.48f, [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.54f,
+    [P_AMP_SUSTAIN]=0.18f, [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_VARISPEED_CENTS]=-22.0f, [P_TAPE_AGE]=0.68f, [P_TAPE_WOW]=0.66f),
+
+P("G05 Choir OOH", "Acoustic",
+    [P_LAYER_MIX]=0.92f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO]=0.02f, [P_OSC_B_BREATH]=0.54f,
+    [P_VOICE_DRIFT]=0.62f, [P_FILT_CUTOFF]=0.52f, [P_AMP_ATTACK]=0.46f, [P_AMP_RELEASE]=0.74f,
+    [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.56f, [P_REVERB_SIZE]=0.86f, [P_REVERB_MIX]=0.60f, [P_TAPE_AGE]=0.52f),
+
+P("G06 Choir AAH", "Acoustic",
+    [P_LAYER_MIX]=0.92f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO]=0.35f, [P_OSC_B_INDEX]=0.56f,
+    [P_OSC_B_BREATH]=0.58f, [P_VOICE_DRIFT]=0.58f, [P_FILT_CUTOFF]=0.58f, [P_AMP_ATTACK]=0.38f, [P_AMP_RELEASE]=0.70f,
+    [P_MODFX_MODE]=BOC_MODFX_PHASER, [P_CHORUS_MIX]=0.42f, [P_REVERB_SIZE]=0.82f, [P_REVERB_MIX]=0.56f, [P_TAPE_AGE]=0.48f),
+
+P("G07 Choir EEH", "Acoustic",
+    [P_LAYER_MIX]=0.92f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO]=0.68f, [P_OSC_B_INDEX]=0.64f,
+    [P_VOICE_DRIFT]=0.60f, [P_FILT_CUTOFF]=0.60f, [P_AMP_ATTACK]=0.42f, [P_AMP_RELEASE]=0.72f,
+    [P_DELAY_MODE]=BOC_DLY_SHIMMER, [P_DELAY_MIX]=0.36f, [P_REVERB_MIX]=0.58f, [P_TAPE_AGE]=0.48f),
+
+P("G08 Nylon Folk", "Acoustic",
+    [P_LAYER_MIX]=0.96f, [P_OSC_B_MODE]=BOC_BMODE_NYLON_PLUCK, [P_OSC_B_RATIO]=0.48f, [P_OSC_B_INDEX]=0.62f,
+    [P_OSC_B_BREATH]=0.56f, [P_VOICE_DRIFT]=0.46f, [P_FILT_TYPE]=BOC_FILT_LP12, [P_FILT_CUTOFF]=0.66f,
+    [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.58f, [P_AMP_SUSTAIN]=0.18f, [P_AMP_RELEASE]=0.52f, [P_REVERB_MIX]=0.46f, [P_TAPE_AGE]=0.38f),
+
+P("G09 Warped Gtr", "Acoustic",
+    [P_LAYER_MIX]=0.92f, [P_OSC_B_MODE]=BOC_BMODE_NYLON_PLUCK, [P_OSC_B_RATIO]=0.36f, [P_OSC_B_INDEX]=0.48f,
+    [P_VOICE_DRIFT]=0.66f, [P_PITCH_SAG]=0.28f, [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.54f, [P_AMP_SUSTAIN]=0.20f,
+    [P_MODFX_MODE]=BOC_MODFX_VIBRATO, [P_CHORUS_MIX]=0.42f, [P_DELAY_MODE]=BOC_DLY_REVERSE, [P_DELAY_MIX]=0.44f, [P_TAPE_AGE]=0.56f),
+
+P("G10 Farfisa 72", "Acoustic",
+    [P_LAYER_MIX]=0.94f, [P_OSC_B_MODE]=BOC_BMODE_COMBO_ORGAN, [P_OSC_B_RATIO]=0.48f, [P_OSC_B_INDEX]=0.60f,
+    [P_OSC_B_FEEDBACK]=0.54f, [P_VOICE_DRIFT]=0.56f, [P_FILT_CUTOFF]=0.54f, [P_AMP_ATTACK]=0.03f, [P_AMP_RELEASE]=0.32f,
+    [P_MODFX_MODE]=BOC_MODFX_PHASER, [P_CHORUS_MIX]=0.40f, [P_MEDIA_EQ]=BOC_MEDIA_CASSETTE, [P_TAPE_AGE]=0.52f),
+
+P("G11 Harmonium", "Acoustic",
+    [P_LAYER_MIX]=0.90f, [P_OSC_B_MODE]=BOC_BMODE_COMBO_ORGAN, [P_OSC_B_RATIO]=0.15f, [P_OSC_B_INDEX]=0.28f,
+    [P_OSC_B_FEEDBACK]=0.32f, [P_VOICE_DRIFT]=0.66f, [P_FILT_CUTOFF]=0.40f, [P_AMP_ATTACK]=0.38f, [P_AMP_RELEASE]=0.64f,
+    [P_TAPE_AGE]=0.60f, [P_REVERB_SIZE]=0.80f, [P_REVERB_MIX]=0.56f),
+
+P("G12 Solina Str", "Acoustic",
+    [P_LAYER_MIX]=0.95f, [P_OSC_B_MODE]=BOC_BMODE_STRING_MACH, [P_OSC_B_RATIO]=0.56f, [P_OSC_B_BREATH]=0.54f,
+    [P_VOICE_DRIFT]=0.48f, [P_FILT_TYPE]=BOC_FILT_LP12, [P_FILT_CUTOFF]=0.58f, [P_AMP_ATTACK]=0.52f, [P_AMP_RELEASE]=0.70f,
+    [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE, [P_CHORUS_MIX]=0.78f, [P_REVERB_SIZE]=0.84f, [P_REVERB_MIX]=0.56f, [P_TAPE_AGE]=0.38f),
+
+P("G13 DX7 Ghost", "Acoustic",
+    [P_LAYER_MIX]=0.94f, [P_OSC_B_MODE]=BOC_BMODE_FM_WARM, [P_OSC_B_RATIO]=0.26f, [P_OSC_B_INDEX]=0.54f,
+    [P_OSC_B_FEEDBACK]=0.28f, [P_VOICE_DRIFT]=0.54f, [P_FILT_CUTOFF]=0.62f, [P_AMP_ATTACK]=0.02f, [P_AMP_DECAY]=0.58f,
+    [P_AMP_SUSTAIN]=0.32f, [P_DELAY_MODE]=BOC_DLY_TAPE, [P_DELAY_MIX]=0.38f, [P_REVERB_MIX]=0.50f, [P_TAPE_AGE]=0.44f),
+
+P("G14 Glass Harm", "Acoustic",
+    [P_LAYER_MIX]=0.94f, [P_OSC_B_MODE]=BOC_BMODE_GLASS_BELL, [P_OSC_B_RATIO]=0.18f, [P_OSC_B_INDEX]=0.44f,
+    [P_VOICE_DRIFT]=0.56f, [P_FILT_TYPE]=BOC_FILT_LP12, [P_FILT_CUTOFF]=0.66f, [P_AMP_ATTACK]=0.34f, [P_AMP_RELEASE]=0.80f,
+    [P_DELAY_MODE]=BOC_DLY_SHIMMER, [P_DELAY_MIX]=0.44f, [P_REVERB_SIZE]=0.88f, [P_REVERB_MIX]=0.60f, [P_TAPE_AGE]=0.42f),
+
+P("G15 S1000 Horn", "Acoustic",
+    [P_LAYER_MIX]=0.92f, [P_OSC_B_MODE]=BOC_BMODE_S1000_BRASS, [P_OSC_B_RATIO]=0.44f, [P_OSC_B_FEEDBACK]=0.62f,
+    [P_VOICE_DRIFT]=0.58f, [P_PITCH_SAG]=0.22f, [P_FILT_CUTOFF]=0.46f, [P_AMP_ATTACK]=0.26f, [P_AMP_RELEASE]=0.58f,
+    [P_LOFI_DEGRADE]=0.34f, [P_MEDIA_EQ]=BOC_MEDIA_CASSETTE, [P_REVERB_MIX]=0.48f, [P_TAPE_AGE]=0.52f),
+
+P("G16 Tape Harp", "Acoustic",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_OSC_B_MODE]=BOC_BMODE_NYLON_PLUCK, [P_OSC_B_OCTAVE]=1.0f, [P_LAYER_MIX]=0.74f,
+    [P_VOICE_DRIFT]=0.56f, [P_AMP_ATTACK]=0.01f, [P_AMP_DECAY]=0.64f, [P_AMP_SUSTAIN]=0.12f, [P_AMP_RELEASE]=0.70f,
+    [P_DELAY_MODE]=BOC_DLY_SHIMMER, [P_DELAY_MIX]=0.46f, [P_REVERB_SIZE]=0.86f, [P_REVERB_MIX]=0.58f, [P_TAPE_AGE]=0.46f),
+
+
+/* =================== BANK H (113–128): VHS / REVERSE / SHIMMER / DRONES / CHORDS =================== */
+P("H01 1978 Attic", "Archive",
+    [P_OSC_A_WAVE]=BOC_WAVE_DUAL_SAW, [P_OSC_A_DETUNE]=0.58f, [P_VOICE_DRIFT]=0.88f, [P_PITCH_SAG]=0.38f,
+    [P_OSC_B_MODE]=BOC_BMODE_COMBO_ORGAN, [P_LAYER_MIX]=0.40f, [P_FILT_CUTOFF]=0.38f, [P_AMP_ATTACK]=0.46f, [P_AMP_RELEASE]=0.74f,
+    [P_VOICE_MODE]=BOC_VMODE_CHORD_MIN9, [P_TAPE_AGE]=0.86f, [P_TAPE_WOW]=0.78f, [P_TAPE_FLUTTER]=0.68f, [P_TAPE_DROPOUTS]=0.66f,
+    [P_LOFI_DEGRADE]=0.42f, [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_VARISPEED_CENTS]=-28.0f, [P_REVERB_MIX]=0.58f, [P_TEX_VINYL_HISS]=0.60f),
+
+P("H02 NFB 16mm", "Archive",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_VOICE_DRIFT]=0.68f, [P_PITCH_SAG]=0.30f, [P_OSC_B_MODE]=BOC_BMODE_MELLO_FLUTE,
+    [P_LAYER_MIX]=0.60f, [P_FILT_TYPE]=BOC_FILT_BP12, [P_FILT_CUTOFF]=0.52f, [P_VOICE_MODE]=BOC_VMODE_CHORD_MAJ7,
+    [P_TEX_MODE]=BOC_TEX_PROJECTOR, [P_TEX_VINYL_HISS]=0.60f, [P_MEDIA_EQ]=BOC_MEDIA_NFB_16MM, [P_STEREO_WIDTH]=0.22f,
+    [P_TAPE_AGE]=0.72f, [P_TAPE_WOW]=0.66f, [P_TAPE_DROPOUTS]=0.48f, [P_REVERB_MIX]=0.48f),
+
+P("H03 Numbers SW", "Archive",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.76f, [P_OSC_B_MODE]=BOC_BMODE_GLASS_BELL, [P_LAYER_MIX]=0.70f,
+    [P_FILT_TYPE]=BOC_FILT_BP12, [P_FILT_CUTOFF]=0.48f, [P_FILT_RESO]=0.45f, [P_DELAY_MODE]=BOC_DLY_REVERSE, [P_DELAY_MIX]=0.56f,
+    [P_TEX_MODE]=BOC_TEX_SHORTWAVE, [P_TEX_VINYL_HISS]=0.68f, [P_MEDIA_EQ]=BOC_MEDIA_AM_RADIO, [P_STEREO_WIDTH]=0.15f,
+    [P_DRONE_LEVEL]=0.38f, [P_TAPE_AGE]=0.68f),
+
+P("H04 Highlands", "Archive",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_VOICE_DRIFT]=0.62f, [P_OSC_B_MODE]=BOC_BMODE_RECORDER, [P_LAYER_MIX]=0.52f,
+    [P_VOICE_MODE]=BOC_VMODE_CHORD_SUS2, [P_AMP_ATTACK]=0.54f, [P_AMP_RELEASE]=0.82f, [P_TEX_MODE]=BOC_TEX_WIND_SEA,
+    [P_TEX_VINYL_HISS]=0.58f, [P_DRONE_LEVEL]=0.32f, [P_REVERB_SIZE]=0.90f, [P_REVERB_MIX]=0.64f, [P_TAPE_AGE]=0.54f),
+
+P("H05 Rain Study", "Archive",
+    [P_OSC_A_WAVE]=BOC_WAVE_WORN_EP, [P_VOICE_DRIFT]=0.56f, [P_OSC_B_MODE]=BOC_BMODE_FELT_PIANO, [P_LAYER_MIX]=0.62f,
+    [P_FILT_TYPE]=BOC_FILT_LP12, [P_FILT_CUTOFF]=0.52f, [P_AMP_ATTACK]=0.06f, [P_AMP_DECAY]=0.62f, [P_AMP_SUSTAIN]=0.36f,
+    [P_AMP_RELEASE]=0.74f, [P_VOICE_MODE]=BOC_VMODE_CHORD_MIN11, [P_TEX_MODE]=BOC_TEX_RAIN_TAPE, [P_TEX_VINYL_HISS]=0.64f,
+    [P_REVERB_SIZE]=0.84f, [P_REVERB_MIX]=0.58f, [P_TAPE_AGE]=0.52f),
+
+P("H06 VHS Track", "Archive",
+    [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_VOICE_DRIFT]=0.74f, [P_OSC_B_MODE]=BOC_BMODE_S1000_BRASS, [P_LAYER_MIX]=0.44f,
+    [P_VOICE_MODE]=BOC_VMODE_CHORD_MAJ7, [P_TEX_MODE]=BOC_TEX_VHS_STATIC, [P_TEX_VINYL_HISS]=0.62f,
+    [P_MEDIA_EQ]=BOC_MEDIA_VHS, [P_LOFI_DEGRADE]=0.36f, [P_TAPE_AGE]=0.74f, [P_TAPE_DROPOUTS]=0.58f, [P_REVERB_MIX]=0.52f),
+
+P("H07 Freeze Cld", "Ambient",
+    [P_OSC_A_WAVE]=BOC_WAVE_TRI, [P_VOICE_DRIFT]=0.62f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR, [P_OSC_B_RATIO]=0.26f,
+    [P_LAYER_MIX]=0.64f, [P_AMP_ATTACK]=0.54f, [P_AMP_RELEASE]=0.86f, [P_DELAY_MODE]=BOC_DLY_FREEZE, [P_DELAY_MIX]=0.68f,
+    [P_REVERB_SIZE]=0.94f, [P_REVERB_MIX]=0.68f, [P_TAPE_AGE]=0.50f),
+
+P("H08 Backmask 2", "Ambient",
+    [P_OSC_A_WAVE]=BOC_WAVE_WORN_EP, [P_OSC_B_MODE]=BOC_BMODE_NYLON_PLUCK, [P_LAYER_MIX]=0.62f, [P_REV_SWELL]=0.82f,
+    [P_DELAY_MODE]=BOC_DLY_REVERSE, [P_DELAY_TIME]=0.68f, [P_DELAY_FEEDBACK]=0.66f, [P_DELAY_MIX]=0.72f,
+    [P_REVERB_SIZE]=0.86f, [P_REVERB_MIX]=0.58f, [P_TAPE_AGE]=0.58f),
+
+P("H09 Half Melt", "Ambient",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_B_MODE]=BOC_BMODE_FELT_PIANO, [P_LAYER_MIX]=0.52f, [P_VOICE_DRIFT]=0.72f,
+    [P_DELAY_MODE]=BOC_DLY_HALFSPEED, [P_DELAY_TIME]=0.72f, [P_DELAY_FEEDBACK]=0.64f, [P_DELAY_MIX]=0.70f,
+    [P_REVERB_SIZE]=0.88f, [P_REVERB_MIX]=0.60f, [P_TAPE_AGE]=0.66f, [P_VARISPEED_CENTS]=-20.0f),
+
+P("H10 Jet Flang", "FX",
+    [P_OSC_A_WAVE]=BOC_WAVE_DUAL_SAW, [P_OSC_B_MODE]=BOC_BMODE_STRING_MACH, [P_LAYER_MIX]=0.48f, [P_AMP_ATTACK]=0.38f,
+    [P_MODFX_MODE]=BOC_MODFX_FLANGER, [P_CHORUS_MIX]=0.78f, [P_DELAY_MIX]=0.38f, [P_REVERB_SIZE]=0.82f, [P_REVERB_MIX]=0.56f, [P_TAPE_AGE]=0.46f),
+
+P("H11 VB2 Warble", "FX",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_OSC_B_MODE]=BOC_BMODE_MELLO_FLUTE, [P_LAYER_MIX]=0.46f, [P_VOICE_DRIFT]=0.74f,
+    [P_MODFX_MODE]=BOC_MODFX_VIBRATO, [P_CHORUS_MIX]=0.74f, [P_TAPE_AGE]=0.62f, [P_TAPE_WOW]=0.64f, [P_REVERB_MIX]=0.50f),
+
+P("H12 432Hz Tape", "Archive",
+    [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_OSC_B_MODE]=BOC_BMODE_STRING_MACH, [P_LAYER_MIX]=0.42f, [P_VOICE_DRIFT]=0.58f,
+    [P_VOICE_MODE]=BOC_VMODE_CHORD_ADD9, [P_VARISPEED_CENTS]=-32.0f, [P_MEDIA_EQ]=BOC_MEDIA_CASSETTE,
+    [P_AMP_ATTACK]=0.46f, [P_AMP_RELEASE]=0.78f, [P_REVERB_SIZE]=0.86f, [P_REVERB_MIX]=0.60f, [P_TAPE_AGE]=0.54f),
+
+P("H13 AM Memory", "Archive",
+    [P_OSC_A_WAVE]=BOC_WAVE_WORN_EP, [P_OSC_B_MODE]=BOC_BMODE_FELT_PIANO, [P_LAYER_MIX]=0.66f, [P_VOICE_DRIFT]=0.68f,
+    [P_MEDIA_EQ]=BOC_MEDIA_AM_RADIO, [P_STEREO_WIDTH]=0.0f, [P_TEX_MODE]=BOC_TEX_SHORTWAVE, [P_TEX_VINYL_HISS]=0.48f,
+    [P_TAPE_AGE]=0.68f, [P_TAPE_DROPOUTS]=0.46f, [P_REVERB_MIX]=0.42f),
+
+P("H14 Mono 1974", "Archive",
+    [P_OSC_A_WAVE]=BOC_WAVE_SAW_TRI, [P_OSC_B_MODE]=BOC_BMODE_COMBO_ORGAN, [P_LAYER_MIX]=0.58f, [P_VOICE_DRIFT]=0.66f,
+    [P_MEDIA_EQ]=BOC_MEDIA_NFB_16MM, [P_STEREO_WIDTH]=0.0f, [P_TEX_MODE]=BOC_TEX_PROJECTOR, [P_TEX_VINYL_HISS]=0.50f,
+    [P_TAPE_AGE]=0.66f, [P_REVERB_MIX]=0.44f),
+
+P("H15 Sub Horizn", "Ambient",
+    [P_OSC_A_WAVE]=BOC_WAVE_CS70_BRASS, [P_OSC_A_SUB]=0.70f, [P_OSC_A_OCTAVE]=-1.0f, [P_OSC_B_MODE]=BOC_BMODE_VOCAL_CHOIR,
+    [P_OSC_B_RATIO]=0.05f, [P_LAYER_MIX]=0.44f, [P_VOICE_MODE]=BOC_VMODE_DUO_5TH, [P_FILT_CUTOFF]=0.28f, [P_AMP_ATTACK]=0.76f,
+    [P_AMP_RELEASE]=0.92f, [P_DRONE_LEVEL]=0.55f, [P_REVERB_SIZE]=0.94f, [P_REVERB_MIX]=0.72f, [P_TAPE_AGE]=0.60f),
+
+P("H16 Endless Shm", "Ambient",
+    [P_OSC_A_WAVE]=BOC_WAVE_SUPER3, [P_OSC_B_MODE]=BOC_BMODE_GLASS_BELL, [P_LAYER_MIX]=0.54f, [P_VOICE_DRIFT]=0.68f,
+    [P_VOICE_MODE]=BOC_VMODE_CHORD_MAJ7, [P_AMP_ATTACK]=0.74f, [P_AMP_RELEASE]=0.94f, [P_MODFX_MODE]=BOC_MODFX_ENSEMBLE,
+    [P_CHORUS_MIX]=0.66f, [P_DELAY_MODE]=BOC_DLY_SHIMMER, [P_DELAY_FEEDBACK]=0.72f, [P_DELAY_MIX]=0.56f,
+    [P_REVERB_SIZE]=0.96f, [P_REVERB_MIX]=0.74f, [P_DRONE_LEVEL]=0.34f, [P_TAPE_AGE]=0.58f)
 };

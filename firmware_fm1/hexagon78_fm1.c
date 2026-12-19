@@ -1,14 +1,16 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Hexagon-78 ULTIMATE — Boards of Canada Polysynth Firmware for M-VAVE FM-1
- * Built directly on felucca-bsp (JieLi AC791N / pi32v2, 360 MHz, 432 KiB SRAM).
+ * Hexagon-78 ENCYCLOPEDIA — Boards of Canada Polysynth Firmware for M-VAVE FM-1
+ * Built directly on felucca-bsp (JieLi AC791N / pi32v2 r3, 360 MHz w/ FPU, 432 KiB SRAM).
  *
  * Features on real FM-1 hardware:
- *   - Full 8-voice Dual-Layer BoC Synth (8x8 engines, 4 filters, 4 field beds, Dusty Beats, Tape/VHS FX)
- *   - 64 authentic Boards of Canada presets across 4 Banks (stored in XIP Flash = 0 bytes RAM)
+ *   - Pure 100% Synth + Tape/VHS/FX (no beat engine): 6-voice Dual-Layer 10x10 BoC Synth
+ *   - 4 filters, 6 field beds, 5 Mod FX, 6 Delays (incl. Reverse & Freeze), 5 Media EQs
+ *   - Live Reel-to-Reel Tape Motor Brake (hold PLAY button!)
+ *   - 128 authentic Boards of Canada presets across 8 Banks (stored in XIP Flash = 0 bytes RAM)
  *   - Full 240x240 ST7789V retro NFB color LCD (old & new FM-1 panel init included)
- *   - 24-bit stereo ALNK0 I2S audio (44,117.6 Hz, 64-frame blocks, real-time CPU meter)
- *   - 10 kHz TIMER5 scan: 27 touch keys + 14 buttons + 7 encoders + 41 LEDs + MASTER pot
- *   - USB MIDI IN + TRS MIDI IN (UART1/PH8)
+ *   - 24-bit stereo ALNK0 I2S audio (44,117.6 Hz, 128-frame blocks, real-time CPU meter)
+ *   - 5 kHz scan: 27 touch keys + 14 buttons + 7 encoders + 41 LEDs + MASTER pot
+ *   - USB MIDI IN (128 Program Changes!) + TRS MIDI IN (UART1/PH8)
  *   - Safe USB-MIDI OTA Updater (identity FM-1_780) + 5s OCT-/OCT+ UBOOT + Boot-loop guard
  */
 
@@ -41,7 +43,6 @@
 /* ---- Hexagon-78 Freestanding DSP & 240x240 RGB565 UI (single unity build) ---- */
 #include "../src/dsp/boc_math.c"
 #include "../src/dsp/boc_voice.c"
-#include "../src/dsp/boc_drums.c"
 #include "../src/dsp/boc_texture.c"
 #include "../src/dsp/boc_fx.c"
 #include "../src/dsp/boc_presets.c"
@@ -70,7 +71,7 @@ static float   g_tmp_r[HALF_FRAMES];
 
 /* ---- Lock-free event ring from main loop -> audio ISR (keys, knobs, presets) ---- */
 #define EV_Q_LEN 64u
-enum { EV_NOTE_ON = 1, EV_NOTE_OFF, EV_ENC, EV_PAGE, EV_PRESET, EV_BANK, EV_PARAM_SET, EV_TOGGLE_BEAT, EV_TOGGLE_POST, EV_PANIC };
+enum { EV_NOTE_ON = 1, EV_NOTE_OFF, EV_ENC, EV_PAGE, EV_PRESET, EV_BANK, EV_PARAM_SET, EV_TAPE_BRAKE, EV_TOGGLE_POST, EV_PANIC };
 typedef struct {
     uint8_t type;
     int8_t  a;
@@ -275,9 +276,8 @@ static void drain_events_and_midi(void) {
             case EV_PRESET:   boc_synth_load_preset(&g_synth, g_synth.current_preset + e->a); break;
             case EV_BANK:     boc_synth_select_bank(&g_synth, e->a); break;
             case EV_PARAM_SET:boc_synth_set_param(&g_synth, (boc_param_id_t)e->a, e->fval); break;
-            case EV_TOGGLE_BEAT: {
-                int cur = (int)(g_synth.params[P_BEAT_PAT] + 0.5f);
-                boc_synth_set_param(&g_synth, P_BEAT_PAT, (float)((cur + 1) % BOC_BEAT_COUNT));
+            case EV_TAPE_BRAKE: {
+                g_synth.tape_brake_held = (e->a != 0) ? 1 : 0;
                 break;
             }
             case EV_TOGGLE_POST: {
@@ -481,7 +481,7 @@ static void app_main(void) {
             int32_t delta = fm1_enc_take(e);
             if (!delta) continue;
             if (e == 6u && g_synth.current_page == 0) {
-                /* PRESETS knob on PERF page browses all 64 Boards of Canada presets! */
+                /* PRESETS knob on PERF page browses all 128 Boards of Canada presets! */
                 ev_push(EV_PRESET, (int8_t)(delta > 0 ? 1 : -1), 0, 0.0f);
             } else if (e == 0u && (fm1_in.buttons & (1u << 8u))) {
                 /* Hold HOME + turn SELECT -> switch 10 pages */
@@ -511,6 +511,7 @@ static void app_main(void) {
         }
 
         uint32_t b_rise = btn & ~prev_btn;
+        uint32_t b_fall = ~btn & prev_btn;
         prev_btn = btn;
         if (b_rise) {
             if (b_rise & (1u << 0u)) { if (g_synth.octave_shift > -2) g_synth.octave_shift--; }
@@ -522,16 +523,19 @@ static void app_main(void) {
             if (b_rise & (1u << 5u)) { ev_push(EV_PAGE, 5, 0, 0.0f); } /* LFO -> MOD */
             if (b_rise & (1u << 2u)) { ev_push(EV_PAGE, (int8_t)(g_synth.current_page == 6 ? 7 : 6), 0, 0.0f); } /* FX -> TAPE/FX */
             if (b_rise & (1u << 7u)) { ev_push(EV_PAGE, 8, 0, 0.0f); } /* GLO -> ATMO */
-            if (b_rise & (1u << 10u)){ ev_push(EV_PAGE, 9, 0, 0.0f); } /* ARP -> GROV */
-            if (b_rise & (1u << 11u)){ /* SEQ -> Next Preset Bank A/B/C/D! */
+            if (b_rise & (1u << 10u)){ ev_push(EV_PAGE, 9, 0, 0.0f); } /* ARP -> BOC (Media & Arp) */
+            if (b_rise & (1u << 11u)){ /* SEQ -> Next Preset Bank A..H (128 Presets)! */
                 int nb = ((g_synth.current_preset / BOC_PRESETS_BANK) + 1) % BOC_NUM_BANKS;
                 ev_push(EV_BANK, (int8_t)nb, 0, 0.0f);
             }
             if (b_rise & (1u << 9u)) { /* SAVE -> Cycle Musical Scale Quantizer */
                 g_synth.scale_mode = (boc_scale_t)((g_synth.scale_mode + 1) % BOC_SCALE_COUNT);
             }
-            if (b_rise & (1u << 12u)){ ev_push(EV_TOGGLE_BEAT, 0, 0, 0.0f); } /* PLAY -> Cycle Dusty BoC Beat */
+            if (b_rise & (1u << 12u)){ ev_push(EV_TAPE_BRAKE, 1, 0, 0.0f); } /* PLAY (Hold) -> Tape Motor Brake! */
             if (b_rise & (1u << 13u)){ ev_push(EV_TOGGLE_POST, 0, 0, 0.0f); } /* REC  -> Tape Post/Pre Reverb */
+        }
+        if (b_fall & (1u << 12u)) {
+            ev_push(EV_TAPE_BRAKE, 0, 0, 0.0f); /* Release PLAY -> Tape spool back up! */
         }
 
         /* Poll 27 Touch Keys */
@@ -564,7 +568,7 @@ static void app_main(void) {
             if (i == 2u && (g_synth.current_page == 6 || g_synth.current_page == 7)) lit = 1;
             if (i == 7u && g_synth.current_page == 8) lit = 1;
             if (i == 10u && g_synth.current_page == 9) lit = 1;
-            if (i == 12u && g_synth.params[P_BEAT_PAT] >= 0.5f) lit = ((now >> 8) & 1u);
+            if (i == 12u && g_synth.tape_brake_held) lit = 1;
             fm1_led_key(i, lit);
         }
         for (uint32_t k = 0; k < 27u; ++k) {

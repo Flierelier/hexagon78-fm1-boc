@@ -220,12 +220,35 @@ static inline float render_layer_a(boc_voice_t *v, float dt, float inv_dt,
             osc = (2.0f * v->phase_a3 - 1.0f) * env_win * 0.85f;
             break;
         }
-        case BOC_WAVE_WORN_EP:
-        default: {
+        case BOC_WAVE_WORN_EP: {
             float fund = boc_fast_sin_turn(p1);
             float h2   = boc_fast_sin_turn(p1 * 2.0f) * (0.28f + pwm * 0.35f);
             float tine = boc_fast_sin_turn(p1 * 6.01f) * (0.35f * f_env * (0.3f + pwm));
             osc = boc_fast_tanh((fund * 0.80f + h2 + tine) * (1.1f + detune * 0.6f));
+            break;
+        }
+        case BOC_WAVE_CS70_BRASS: {
+            /* Yamaha CS-70M / CS-80 brassy detuned saw + warm mid-pulse */
+            float s1 = 2.0f * p1 - 1.0f - boc_polyblep_fast(p1, dt, inv_dt);
+            float s2 = 2.0f * p2 - 1.0f - boc_polyblep_fast(p2, dt2, inv_dt2);
+            float p1_pw = p1 + 1.0f - pw; if (p1_pw >= 1.0f) p1_pw -= 1.0f;
+            float sq = (p1 < pw ? 1.0f : -1.0f) + boc_polyblep_fast(p1, dt, inv_dt) - boc_polyblep_fast(p1_pw, dt, inv_dt);
+            float h2 = boc_fast_sin_turn(p1 * 2.0f) * (0.28f * (0.35f + 0.65f * f_env));
+            osc = (s1 * 0.44f + s2 * 0.36f + sq * 0.28f + h2);
+            break;
+        }
+        case BOC_WAVE_RING_MOD:
+        default: {
+            /* Eerie Geogaddi analog ring-modulator (carrier x detuned ratio) */
+            float rm_ratio = 1.0f + pwm * 2.50f;
+            float dt_rm = dt * rm_ratio;
+            if (dt_rm > 0.45f) dt_rm = 0.45f;
+            v->phase_a3 += dt_rm;
+            if (v->phase_a3 >= 1.0f) v->phase_a3 -= 1.0f;
+            float car = boc_fast_sin_turn(p1);
+            float mod = boc_fast_sin_turn(v->phase_a3);
+            float tri = 1.0f - 4.0f * boc_fabsf(p2 - 0.5f);
+            osc = boc_lerpf(tri, car * mod * 1.35f, 0.35f + detune * 0.65f);
             break;
         }
     }
@@ -259,17 +282,19 @@ static void compute_layer_b_coeffs(layer_b_coeffs_t *c, int mode, float freq,
     c->q_steps = 18.0f + (1.0f - fb_norm) * 180.0f;
     c->inv_q_steps = 1.0f / c->q_steps;
 
-    if (mode == BOC_BMODE_MELLO_FLUTE) {
-        float bp_hz = boc_clampf(freq * (1.8f + ratio_norm * 2.4f), 250.0f, 6000.0f);
+    if (mode == BOC_BMODE_MELLO_FLUTE || mode == BOC_BMODE_RECORDER) {
+        float bp_hz = boc_clampf(freq * (mode == BOC_BMODE_RECORDER ? (2.4f + ratio_norm * 1.8f)
+                                                                    : (1.8f + ratio_norm * 2.4f)),
+                                 250.0f, 6000.0f);
         float g = boc_fast_tan_hz(bp_hz, BOC_SAMPLE_RATE);
-        float k = 0.25f;
+        float k = (mode == BOC_BMODE_RECORDER) ? 0.32f : 0.25f;
         c->bp1_a1 = 1.0f / (1.0f + g * (g + k));
         c->bp1_a2 = g * c->bp1_a1;
         c->bp1_a3 = g * c->bp1_a2;
-    } else if (mode == BOC_BMODE_STRING_MACH || mode == BOC_BMODE_NYLON_PLUCK) {
-        float f_hz = (mode == BOC_BMODE_STRING_MACH)
-                     ? (750.0f + ratio_norm * 1650.0f)
-                     : (280.0f + ratio_norm * 650.0f);
+    } else if (mode == BOC_BMODE_STRING_MACH || mode == BOC_BMODE_NYLON_PLUCK || mode == BOC_BMODE_FELT_PIANO) {
+        float f_hz = (mode == BOC_BMODE_STRING_MACH) ? (750.0f + ratio_norm * 1650.0f)
+                   : (mode == BOC_BMODE_FELT_PIANO)  ? (340.0f + ratio_norm * 520.0f)
+                                                     : (280.0f + ratio_norm * 650.0f);
         float g = boc_fast_tan_hz(f_hz, BOC_SAMPLE_RATE);
         float k = 0.60f - fb_norm * 0.35f;
         c->bp1_a1 = 1.0f / (1.0f + g * (g + k));
@@ -398,8 +423,7 @@ static inline float render_layer_b(boc_voice_t *v, const layer_b_coeffs_t *c, fl
             return boc_fast_tanh((str * 0.68f + body * (0.45f + breath * 0.45f)) * 1.1f) * 0.70f;
         }
 
-        case BOC_BMODE_S1000_BRASS:
-        default: {
+        case BOC_BMODE_S1000_BRASS: {
             float det = 0.006f + ratio_norm * 0.012f;
             v->phase_b_mod += dt * (1.0f + det); if (v->phase_b_mod >= 1.0f) v->phase_b_mod -= 1.0f;
             float s1 = 2.0f * v->phase_b_car - 1.0f - boc_polyblep_fast(v->phase_b_car, dt, inv_dt);
@@ -407,6 +431,38 @@ static inline float render_layer_b(boc_voice_t *v, const layer_b_coeffs_t *c, fl
             float horn = s1 * 0.55f + s2 * 0.45f + boc_fast_sin_turn(v->phase_b_car * 2.0f) * 0.25f * index_norm;
             horn = boc_floorf(horn * c->q_steps + 0.5f) * c->inv_q_steps;
             return boc_fast_tanh(horn * (1.15f + breath * 0.5f)) * 0.68f;
+        }
+
+        case BOC_BMODE_FELT_PIANO: {
+            /* Warped upright / honky-tonk muted felt tape piano (3 detuned unison strings!) */
+            v->b_pluck_env *= (0.99945f - index_norm * 0.00035f);
+            float det = 0.0018f + feedback * 0.0065f; /* Higher feedback -> honky-tonk detune */
+            v->phase_b_mod  += dt * (1.0f + det); if (v->phase_b_mod  >= 1.0f) v->phase_b_mod  -= 1.0f;
+            v->phase_b_mod2 += dt * (1.0f - det); if (v->phase_b_mod2 >= 1.0f) v->phase_b_mod2 -= 1.0f;
+
+            float pe = v->b_pluck_env;
+            float s1 = boc_fast_sin_turn(v->phase_b_car);
+            float s2 = boc_fast_sin_turn(v->phase_b_mod);
+            float s3 = boc_fast_sin_turn(v->phase_b_mod2);
+            float h2 = boc_fast_sin_turn(v->phase_b_car * 2.0f) * (0.42f * (0.20f + 0.80f * pe));
+            float h3 = boc_fast_sin_turn(v->phase_b_mod * 3.0f) * (0.24f * pe * (0.3f + index_norm));
+            float felt_thump = boc_pink_next(&v->pink, &v->rng) * (pe * pe * pe * pe) * (0.30f + breath * 0.70f);
+            float pno = (s1 + s2 * 0.85f + s3 * 0.85f) * 0.34f + h2 + h3 + felt_thump;
+            float wood = svf_bp_tick(pno, c->bp1_a1, c->bp1_a2, c->bp1_a3, &v->bp1_ic1, &v->bp1_ic2);
+            return boc_fast_tanh((pno * 0.72f + wood * 0.42f) * 1.08f) * 0.72f;
+        }
+
+        case BOC_BMODE_RECORDER:
+        default: {
+            /* 1970s school plastic recorder / hollow harmonium reed (Dawn Chorus / Wildlife) */
+            float p = v->phase_b_car;
+            float h1 = boc_fast_sin_turn(p) * 0.74f;
+            float h3 = boc_fast_sin_turn(p * 3.0f) * (0.28f + 0.24f * index_norm);
+            float h5 = boc_fast_sin_turn(p * 5.0f) * (0.10f + 0.16f * feedback);
+            float n = boc_pink_next(&v->pink, &v->rng);
+            float edge = svf_bp_tick(n, c->bp1_a1, c->bp1_a2, c->bp1_a3, &v->bp1_ic1, &v->bp1_ic2);
+            float rec = h1 + h3 + h5 + edge * (0.40f + breath * 1.35f) * (0.45f + 0.55f * env_val);
+            return boc_fast_tanh(rec * 1.12f) * 0.68f;
         }
     }
 }
@@ -488,7 +544,8 @@ void boc_voice_process_block(boc_voice_t *v,
     float fm_idx = boc_clampf(index_b + lfo_fm_mod, 0.0f, 1.0f);
     float col_b  = boc_clampf(ratio_b + lfo2_val * 0.08f * effective_drift, 0.0f, 1.0f);
 
-    float drift_cents = (v->cal_pitch_cents + v->drift_val * 26.0f) * effective_drift;
+    float drift_cents = (v->cal_pitch_cents + v->drift_val * 26.0f) * effective_drift
+                      + params[P_VARISPEED_CENTS];
     float base_note   = v->current_note + pitch_bend_semis + lfo_pitch_semi + sag_semis + drift_cents * 0.01f;
 
     float freq_a = boc_midi_to_hz(base_note + oct_a);
@@ -538,6 +595,7 @@ void boc_voice_process_block(boc_voice_t *v,
     float svf_a1 = 0.5f, svf_a2 = 0.1f, svf_a3 = 0.02f;
     int is_ladder = (filt_type == BOC_FILT_LP24 || filt_type == BOC_FILT_DUAL);
 
+    float rev_swell = params[P_REV_SWELL];
     for (int i = 0; i < num_samples; ++i) {
         float a_env = adsr_tick(&v->amp_env);
         float f_env = adsr_tick(&v->filt_env);
@@ -546,6 +604,11 @@ void boc_voice_process_block(boc_voice_t *v,
             v->active = 0;
             break;
         }
+
+        /* Backwards-tape swell curve (slow concave bloom!) */
+        float amp_shaped = (rev_swell > 0.02f)
+                           ? boc_lerpf(a_env, a_env * a_env * a_env, rev_swell)
+                           : a_env;
 
         if ((i & 15) == 0) {
             float mc = boc_clampf(base_cut_mod + f_env * env_amt * 0.68f, 0.0f, 1.0f);
@@ -598,7 +661,7 @@ void boc_voice_process_block(boc_voice_t *v,
             filt_out = (filt_type == BOC_FILT_BP12) ? (v1 * 1.45f) : v2;
         }
 
-        float out = filt_out * a_env * vel_amp;
+        float out = filt_out * amp_shaped * vel_amp;
         out_l[i] += out * pan_l;
         out_r[i] += out * pan_r;
     }

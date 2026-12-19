@@ -74,15 +74,18 @@ static void process_mod_fx(boc_fx_t *fx, int mode, float mix, float *bl, float *
     }
 
     const int mask = BOC_CHORUS_BUF_SIZE - 1;
-    const float lfo1_dt = (mode == BOC_MODFX_ENSEMBLE ? 0.58f : 0.42f) / BOC_SAMPLE_RATE;
+    const float lfo1_dt = (mode == BOC_MODFX_ENSEMBLE ? 0.58f
+                         : mode == BOC_MODFX_FLANGER  ? 0.22f
+                         : mode == BOC_MODFX_VIBRATO  ? 3.85f : 0.42f) / BOC_SAMPLE_RATE;
     const float lfo2_dt = (mode == BOC_MODFX_ENSEMBLE ? 5.65f : 0.67f) / BOC_SAMPLE_RATE;
     float d_l = 320.0f, d_r = 390.0f;
 
     for (int i = 0; i < n; ++i) {
         float in_l = bl[i];
         float in_r = br[i];
-        fx->chorus_l[fx->chorus_w] = boc_f2s16(in_l);
-        fx->chorus_r[fx->chorus_w] = boc_f2s16(in_r);
+        float flg_fb = (mode == BOC_MODFX_FLANGER) ? (0.48f * mix) : 0.0f;
+        fx->chorus_l[fx->chorus_w] = boc_f2s16(boc_fast_tanh(in_l + fx->chorus_lp_l * flg_fb));
+        fx->chorus_r[fx->chorus_w] = boc_f2s16(boc_fast_tanh(in_r + fx->chorus_lp_r * flg_fb));
 
         if ((i & 3) == 0) {
             fx->chorus_lfo1 += lfo1_dt * 4.0f; if (fx->chorus_lfo1 >= 1.0f) fx->chorus_lfo1 -= 1.0f;
@@ -92,6 +95,17 @@ static void process_mod_fx(boc_fx_t *fx, int mode, float mix, float *bl, float *
                 float m2 = boc_fast_sin_turn(fx->chorus_lfo1 + 0.333f) * 145.0f - boc_fast_sin_turn(fx->chorus_lfo2 + 0.333f) * 26.0f;
                 d_l = 350.0f + m1;
                 d_r = 370.0f + m2;
+            } else if (mode == BOC_MODFX_FLANGER) {
+                /* Vintage Electric Mistress / Tape Flanger: tight 1..7 ms jet comb sweep */
+                float sl = 0.5f + 0.5f * boc_fast_sin_turn(fx->chorus_lfo1);
+                float sr = 0.5f + 0.5f * boc_fast_cos_turn(fx->chorus_lfo1);
+                d_l = 38.0f + sl * sl * 240.0f;
+                d_r = 44.0f + sr * sr * 240.0f;
+            } else if (mode == BOC_MODFX_VIBRATO) {
+                /* Boss VB-2 / Warped Vinyl pure pitch vibrato (wet-only warble!) */
+                float v1 = boc_fast_sin_turn(fx->chorus_lfo1) * (55.0f + mix * 140.0f);
+                d_l = 260.0f + v1;
+                d_r = 260.0f + v1 * 0.92f;
             } else {
                 float mod_l = boc_fast_sin_turn(fx->chorus_lfo1) * 0.65f + boc_fast_sin_turn(fx->chorus_lfo2) * 0.35f;
                 float mod_r = boc_fast_cos_turn(fx->chorus_lfo1) * 0.65f - boc_fast_sin_turn(fx->chorus_lfo2) * 0.35f;
@@ -106,8 +120,13 @@ static void process_mod_fx(boc_fx_t *fx, int mode, float mix, float *bl, float *
         fx->chorus_lp_l += (w_l - fx->chorus_lp_l) * 0.48f;
         fx->chorus_lp_r += (w_r - fx->chorus_lp_r) * 0.48f;
 
-        bl[i] = boc_lerpf(in_l, (in_l + fx->chorus_lp_l) * 0.72f, mix);
-        br[i] = boc_lerpf(in_r, (in_r + fx->chorus_lp_r) * 0.72f, mix);
+        if (mode == BOC_MODFX_VIBRATO) {
+            bl[i] = boc_lerpf(in_l, fx->chorus_lp_l, boc_clampf(mix * 1.4f, 0.0f, 1.0f));
+            br[i] = boc_lerpf(in_r, fx->chorus_lp_r, boc_clampf(mix * 1.4f, 0.0f, 1.0f));
+        } else {
+            bl[i] = boc_lerpf(in_l, (in_l + fx->chorus_lp_l) * 0.72f, mix);
+            br[i] = boc_lerpf(in_r, (in_r + fx->chorus_lp_r) * 0.72f, mix);
+        }
 
         fx->chorus_w = (fx->chorus_w + 1) & mask;
     }
@@ -153,8 +172,9 @@ static void process_delay(boc_fx_t *fx, float time_norm, float fb_norm, float mi
     float dly_samples_l = boc_clampf(dly_sec * BOC_SAMPLE_RATE, 256.0f, (float)(BOC_DELAY_BUF_SIZE - 1024));
     float dly_samples_r = dly_samples_l * (mode == BOC_DLY_BBD ? 0.75f : 0.965f);
 
-    float fb = boc_clampf(fb_norm * 0.88f, 0.0f, 0.88f);
-    float lp_c = (mode == BOC_DLY_BBD) ? 0.16f : (0.32f - age_macro * 0.14f);
+    float fb = (mode == BOC_DLY_FREEZE) ? 0.965f : boc_clampf(fb_norm * 0.88f, 0.0f, 0.88f);
+    float in_feed = (mode == BOC_DLY_FREEZE) ? 0.22f : 1.0f;
+    float lp_c = (mode == BOC_DLY_BBD) ? 0.16f : (mode == BOC_DLY_FREEZE ? 0.22f : (0.32f - age_macro * 0.14f));
     const float hp_c = 0.015f;
     const float wow_dt = 0.58f / BOC_SAMPLE_RATE;
 
@@ -181,9 +201,14 @@ static void process_delay(boc_fx_t *fx, float time_norm, float fb_norm, float mi
 
         float wet_l = 0.0f, wet_r = 0.0f;
 
-        if (mode == BOC_DLY_TAPE || mode == BOC_DLY_BBD) {
+        if (mode == BOC_DLY_TAPE || mode == BOC_DLY_BBD || mode == BOC_DLY_FREEZE) {
             wet_l = ring_read_lerp_i16(fx->dly_l, mask, fx->dly_w, dly_samples_l + dly_wow);
             wet_r = ring_read_lerp_i16(fx->dly_r, mask, fx->dly_w, dly_samples_r - dly_wow * 0.7f);
+            if (mode == BOC_DLY_FREEZE) {
+                /* Lush diffused dual-tap cloud freeze */
+                wet_l = wet_l * 0.65f + ring_read_lerp_i16(fx->dly_r, mask, fx->dly_w, dly_samples_l * 0.618f) * 0.42f;
+                wet_r = wet_r * 0.65f + ring_read_lerp_i16(fx->dly_l, mask, fx->dly_w, dly_samples_r * 0.618f) * 0.42f;
+            }
         } else {
             float speed = (mode == BOC_DLY_REVERSE) ? -1.0f
                         : (mode == BOC_DLY_HALFSPEED ? 0.5f : 2.0f);
@@ -223,8 +248,8 @@ static void process_delay(boc_fx_t *fx, float time_norm, float fb_norm, float mi
         float fb_l = boc_tape_sat_fast(fx->dly_fb_lp_l - fx->dly_fb_hp_l, sat_g, sat_b, sat_bs, sat_in);
         float fb_r = boc_tape_sat_fast(fx->dly_fb_lp_r - fx->dly_fb_hp_r, sat_g, sat_b, sat_bs, sat_in);
 
-        float write_l = in_l + (fb_l * 0.85f + fb_r * 0.15f) * fb;
-        float write_r = in_r + (fb_r * 0.85f + fb_l * 0.15f) * fb;
+        float write_l = in_l * in_feed + (fb_l * 0.85f + fb_r * 0.15f) * fb;
+        float write_r = in_r * in_feed + (fb_r * 0.85f + fb_l * 0.15f) * fb;
 
         fx->dly_l[fx->dly_w] = boc_f2s16(boc_fast_tanh(write_l));
         fx->dly_r[fx->dly_w] = boc_f2s16(boc_fast_tanh(write_r));
@@ -307,7 +332,8 @@ static void process_reverb(boc_fx_t *fx, float size_norm, float damp_norm, float
 }
 
 /* 5. Master Cassette / VHS Tape Machine — ZERO per-sample fdiv! */
-static void process_tape_machine(boc_fx_t *fx, const float *params, float *bl, float *br, int n) {
+static void process_tape_machine(boc_fx_t *fx, const float *params, int tape_brake_held,
+                                 float *bl, float *br, int n) {
     float age = boc_clampf(params[P_TAPE_AGE], 0.0f, 1.0f);
 
     float wow_amt     = boc_clampf(params[P_TAPE_WOW]      + age * 0.52f, 0.0f, 1.0f);
@@ -365,9 +391,20 @@ static void process_tape_machine(boc_fx_t *fx, const float *params, float *bl, f
 
             float mod_s = wow_sig * wow_scale + flut_sig * flut_scale;
             float azim  = boc_fast_sin_turn(fx->azimuth_phase) * azim_scale;
-            d_l = boc_clampf(620.0f + mod_s + azim, 16.0f, (float)(BOC_TAPE_BUF_SIZE - 32));
-            d_r = boc_clampf(620.0f + mod_s - azim, 16.0f, (float)(BOC_TAPE_BUF_SIZE - 32));
-            last_speed = 1.0f + wow_sig * wow_amt * 0.14f + flut_sig * flutter_amt * 0.05f;
+
+            /* Real-Time Tape Motor Brake (hold PLAY on FM-1 -> authentic reel-to-reel slowdown!) */
+            if (tape_brake_held) {
+                fx->brake_vel += (0.85f - fx->brake_vel) * 0.008f;
+                fx->brake_delay += fx->brake_vel * 3.8f;
+                if (fx->brake_delay > 1350.0f) fx->brake_delay = 1350.0f;
+            } else {
+                fx->brake_vel *= 0.985f;
+                fx->brake_delay *= 0.992f;
+            }
+
+            d_l = boc_clampf(620.0f + mod_s + azim + fx->brake_delay, 16.0f, (float)(BOC_TAPE_BUF_SIZE - 32));
+            d_r = boc_clampf(620.0f + mod_s - azim + fx->brake_delay, 16.0f, (float)(BOC_TAPE_BUF_SIZE - 32));
+            last_speed = boc_clampf(1.0f + wow_sig * wow_amt * 0.14f + flut_sig * flutter_amt * 0.05f - fx->brake_vel * 0.92f, 0.05f, 1.35f);
 
             if (drop_amt > 0.01f) {
                 if (fx->dropout_timer > 0) {
@@ -420,8 +457,43 @@ static void process_tape_machine(boc_fx_t *fx, const float *params, float *bl, f
     fx->current_dropout    = 1.0f - fx->dropout_gain;
 }
 
+/* 6. Vintage Playback Media EQ (FLAT / VHS / 16mm NFB / AM Radio / Ferric Cassette) + Stereo Width */
+static void process_media_and_width(boc_fx_t *fx, int media_eq, float width, float *bl, float *br, int n) {
+    /* Filter cutoffs per vintage medium (2 ultra-cheap 1-pole filters!) */
+    static const float k_hp_hz[5] = { 18.0f,   55.0f,  230.0f,  360.0f,   32.0f };
+    static const float k_lp_hz[5] = { 19000.0f, 6200.0f, 4100.0f, 2700.0f, 8800.0f };
+    static const float k_mid_b[5] = { 0.0f,    0.18f,   0.26f,   0.32f,   0.10f };
+
+    if (media_eq < 0 || media_eq >= BOC_MEDIA_COUNT) media_eq = 0;
+    float hp_c = boc_onepole_coeff(k_hp_hz[media_eq], BOC_SAMPLE_RATE);
+    float lp_c = boc_onepole_coeff(k_lp_hz[media_eq], BOC_SAMPLE_RATE);
+    float mid_g = 1.0f + k_mid_b[media_eq];
+    float w = boc_clampf(width, 0.0f, 1.0f);
+
+    for (int i = 0; i < n; ++i) {
+        float l = bl[i], r = br[i];
+        if (media_eq != BOC_MEDIA_FLAT) {
+            fx->media_hp_l += (l - fx->media_hp_l) * hp_c;
+            fx->media_hp_r += (r - fx->media_hp_r) * hp_c;
+            l -= fx->media_hp_l;
+            r -= fx->media_hp_r;
+
+            fx->media_lp_l += (l - fx->media_lp_l) * lp_c;
+            fx->media_lp_r += (r - fx->media_lp_r) * lp_c;
+            l = fx->media_lp_l * mid_g;
+            r = fx->media_lp_r * mid_g;
+        }
+        /* Mid-Side stereo width: 0.0 = authentic 1970s Mono Educational Film, 1.0 = full stereo */
+        float mid  = (l + r) * 0.5f;
+        float side = (l - r) * 0.5f * w;
+        bl[i] = mid + side;
+        br[i] = mid - side;
+    }
+}
+
 void boc_fx_process_block(boc_fx_t *fx,
                           const float *params,
+                          int tape_brake_held,
                           float *buf_l,
                           float *buf_r,
                           int num_samples) {
@@ -445,12 +517,15 @@ void boc_fx_process_block(boc_fx_t *fx,
     if (tape_post_rev) {
         process_reverb(fx, params[P_REVERB_SIZE], params[P_REVERB_DAMP], params[P_REVERB_MIX],
                        buf_l, buf_r, num_samples);
-        process_tape_machine(fx, params, buf_l, buf_r, num_samples);
+        process_tape_machine(fx, params, tape_brake_held, buf_l, buf_r, num_samples);
     } else {
-        process_tape_machine(fx, params, buf_l, buf_r, num_samples);
+        process_tape_machine(fx, params, tape_brake_held, buf_l, buf_r, num_samples);
         process_reverb(fx, params[P_REVERB_SIZE], params[P_REVERB_DAMP], params[P_REVERB_MIX],
                        buf_l, buf_r, num_samples);
     }
+
+    process_media_and_width(fx, (int)(params[P_MEDIA_EQ] + 0.5f), params[P_STEREO_WIDTH],
+                            buf_l, buf_r, num_samples);
 
     float vol = params[P_MASTER_VOL] * 1.15f;
     for (int i = 0; i < num_samples; ++i) {

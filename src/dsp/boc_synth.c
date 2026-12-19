@@ -65,7 +65,6 @@ void boc_synth_init(boc_synth_t *s) {
     boc_rng_seed(&s->arp.rng, 0x19693333u);
     s->arp.current_playing_note = -1;
     s->arp.direction = 1;
-    boc_drums_init(&s->drums);
     boc_texture_init(&s->texture);
     boc_fx_init(&s->fx);
     s->last_played_note = 60.0f;
@@ -79,7 +78,6 @@ void boc_synth_load_preset(boc_synth_t *s, int preset_idx) {
     if (preset_idx >= BOC_NUM_PRESETS) preset_idx = 0;
     s->current_preset = preset_idx;
     memcpy(s->params, g_boc_presets[preset_idx].values, sizeof(s->params));
-    boc_drums_reset(&s->drums);
 }
 
 void boc_synth_select_bank(boc_synth_t *s, int bank_idx) {
@@ -370,8 +368,7 @@ static void arp_process(boc_synth_t *s, int num_samples) {
             if (a->current_playing_note >= 0) release_voice_raw(s, a->current_playing_note);
             trigger_voice_raw(s, note, boc_clampf(vel, 0.35f, 1.0f));
             a->current_playing_note = note;
-            float gate_ratio = 0.15f + boc_clampf(s->params[P_ARP_GATE], 0.0f, 1.0f) * 0.80f;
-            a->gate_samples_left = (int)(base_16th * gate_ratio);
+            a->gate_samples_left = (int)(base_16th * 0.62f);
         }
 
         float swing = s->params[P_ARP_SWING] * 0.32f;
@@ -415,17 +412,7 @@ void boc_synth_process(boc_synth_t *s, float *out_l, float *out_r, int num_sampl
         }
         s->active_voice_count = active_cnt;
 
-        /* 4. Optional Synthesized Dusty BoC Beat Companion (routed right into Tape/FX!) */
-        boc_drums_process(&s->drums,
-                          (int)(s->params[P_BEAT_PAT] + 0.5f),
-                          s->params[P_ARP_BPM],
-                          s->params[P_ARP_SWING],
-                          s->params[P_BEAT_LEVEL],
-                          s->params[P_BEAT_TONE],
-                          s->params[P_TAPE_AGE],
-                          bl, br, n);
-
-        /* 5. Continuous Field-Recording Atmosphere & VHS Shortwave Drone */
+        /* 4. Continuous Field-Recording Atmosphere & VHS Shortwave Drone */
         boc_texture_process(&s->texture,
                             (int)(s->params[P_TEX_MODE] + 0.5f),
                             s->params[P_TEX_VINYL_HISS],
@@ -434,8 +421,8 @@ void boc_synth_process(boc_synth_t *s, float *out_l, float *out_r, int num_sampl
                             s->params[P_TAPE_AGE],
                             bl, br, n);
 
-        /* 6. Master Vintage FX + Cassette/VHS Tape Machine */
-        boc_fx_process_block(&s->fx, s->params, bl, br, n);
+        /* 5. Master Vintage FX, Cassette/VHS Tape Machine, Tape Brake & Media EQ */
+        boc_fx_process_block(&s->fx, s->params, s->tape_brake_held, bl, br, n);
 
         /* 7. Update FM-1 LCD Oscilloscope & Peak Meters */
         float pl = 0.0f, pr = 0.0f;

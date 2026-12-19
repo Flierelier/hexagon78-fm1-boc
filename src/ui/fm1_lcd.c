@@ -173,12 +173,21 @@ void fm1_lcd_render(fm1_lcd_t *lcd, const boc_synth_t *s, float dt_sec) {
     draw_text(lcd, 6, 31, buf, COL_ORANGE);
     draw_text(lcd, 6 + (2 + n) * 6, 31, pg->title, COL_OCHRE);
 
-    /* Right side: Beat / Arp / CPU badge */
-    int beat_on = (int)(s->params[P_BEAT_PAT] + 0.5f);
-    int arp_on  = (int)(s->params[P_ARP_MODE] + 0.5f);
-    if (beat_on || arp_on) {
-        draw_text(lcd, 162, 31, beat_on ? "BT" : "AP", COL_ORANGE);
+    /* Right side: Tape Brake / Arp / Media EQ + Octave / CPU badge */
+    int arp_on   = (int)(s->params[P_ARP_MODE] + 0.5f);
+    int media_eq = (int)(s->params[P_MEDIA_EQ] + 0.5f);
+    if (s->tape_brake_held) {
+        fill_rect(lcd, 156, 29, 48, 11, COL_RUST);
+        draw_text(lcd, 160, 31, "BRAKE!", COL_CREAM);
+    } else if (arp_on) {
+        draw_text(lcd, 160, 31, "AP", COL_ORANGE);
         boc_fmt_int(buf, sizeof(buf), (int)(s->params[P_ARP_BPM] + 0.5f), 0);
+        draw_text(lcd, 176, 31, buf, COL_CREAM);
+    } else if (media_eq > 0 && media_eq < BOC_MEDIA_COUNT) {
+        static const char *k_med[] = {"FLT", "VHS", "NFB", "AM ", "CAS"};
+        draw_text(lcd, 156, 31, k_med[media_eq], COL_TURQ);
+        buf[0] = 'O';
+        boc_fmt_int(buf + 1, sizeof(buf) - 1, s->octave_shift, 1);
         draw_text(lcd, 178, 31, buf, COL_CREAM);
     } else {
         draw_text(lcd, 158, 31, "OCT", COL_DIM);
@@ -219,7 +228,9 @@ void fm1_lcd_render(fm1_lcd_t *lcd, const boc_synth_t *s, float dt_sec) {
     fill_rect(lcd, 155, 102, 54, 8, COL_BG);
     fill_rect(lcd, 155, 102, (int)(age * 54.0f), 8, age > 0.7f ? COL_RUST : COL_ORANGE);
 
-    if (s->fx.current_dropout > 0.08f) {
+    if (s->tape_brake_held) {
+        draw_text(lcd, 213, 102, "BRK", COL_RUST);
+    } else if (s->fx.current_dropout > 0.08f) {
         draw_text(lcd, 213, 102, "DRP", COL_RUST);
     } else {
         boc_fmt_int(buf, sizeof(buf), (int)(age * 99.0f + 0.5f), 0);

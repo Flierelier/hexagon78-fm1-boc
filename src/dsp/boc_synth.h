@@ -4,7 +4,6 @@
 #include "boc_params.h"
 #include "boc_voice.h"
 #include "boc_texture.h"
-#include "boc_drums.h"
 #include "boc_fx.h"
 
 #define BOC_ARP_MAX_HELD 16
@@ -49,9 +48,9 @@ typedef struct {
     boc_lfo_t lfo1;
     boc_lfo_t lfo2;
 
-    /* Arpeggiator & Dusty BoC Beat Companion */
+    /* Arpeggiator & Tape Motor Brake */
     boc_arp_t   arp;
-    boc_drums_t drums;
+    int         tape_brake_held;
 
     /* Field-Recording Atmosphere / Drone & Master FX Chain */
     boc_texture_t texture;
