@@ -90,7 +90,7 @@ void boc_synth_select_bank(boc_synth_t *s, int bank_idx) {
 }
 
 void boc_synth_set_param(boc_synth_t *s, boc_param_id_t id, float value) {
-    if (id < 0 || id >= P_COUNT) return;
+    if ((int)id < 0 || id >= P_COUNT) return;
     const boc_param_meta_t *m = &g_boc_param_meta[id];
     float clamped = boc_clampf(value, m->min_val, m->max_val);
     if (m->is_discrete) {
@@ -100,7 +100,7 @@ void boc_synth_set_param(boc_synth_t *s, boc_param_id_t id, float value) {
 }
 
 void boc_synth_nudge_param(boc_synth_t *s, boc_param_id_t id, float delta) {
-    if (id < 0 || id >= P_COUNT) return;
+    if ((int)id < 0 || id >= P_COUNT) return;
     const boc_param_meta_t *m = &g_boc_param_meta[id];
     if (m->is_discrete) {
         float step = (delta > 0.0f) ? 1.0f : (delta < 0.0f ? -1.0f : 0.0f);
@@ -390,8 +390,8 @@ void boc_synth_process(boc_synth_t *s, float *out_l, float *out_r, int num_sampl
 
         float *bl = out_l + offset;
         float *br = out_r + offset;
-        memset(bl, 0, (size_t)n * sizeof(float));
-        memset(br, 0, (size_t)n * sizeof(float));
+        memset(bl, 0, (unsigned)n * sizeof(float));
+        memset(br, 0, (unsigned)n * sizeof(float));
 
         /* 1. Arpeggiator */
         arp_process(s, n);
