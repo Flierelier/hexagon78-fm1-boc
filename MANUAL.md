@@ -20,8 +20,8 @@ Het scherm is opgebouwd in vier zones:
    - **Links**: Live turquoise oscilloscoop van de master-uitgang.
    - **Rechts**: Geanimeerd **cassette/VHS-deck** — de spoelen draaien en wobbelen fysiek mee met de Wow & Flutter én remmen zichtbaar af tot stilstand wanneer je de **Tape Motor Brake** indrukt! Onder de spoelen staat de **`AGE`**-balk (0–99), met **`DRP`** bij tape-dropouts en **`BRK`** tijdens het remmen.
 4. **Gids- & Meldingenbalk**
-   - Toont altijd de vaste functie van de 3 bovenste draaiknoppen: `SEL:PAGE  ALG:BANK  PRS:PATCH`.
-   - Zodra je aan `KNOB 1`–`4` draait of een knop indrukt, toont deze balk direct de volledige naam + waarde (bijv. `K1 FILTER CUTOFF: 52%`, `BANK G: TAPE ACOUSTIC`, `PRESET RELOADED`, `TAPE MOTOR BRAKE!`).
+   - Toont altijd de vaste sneltoetsen: `SEL:PG ALG:BNK PRS:PAT SEQ:RND`.
+   - Zodra je aan `KNOB 1`–`4` draait of een knop indrukt, toont deze balk direct de volledige naam + waarde (bijv. `K1 FILTER CUTOFF: 52%`, `BANK G: TAPE ACOUSTIC`, `MUSICAL RANDOM PATCH!`, `PRESET RELOADED`, `TAPE MOTOR BRAKE!`).
 5. **Onderste rij — 4 Grote `K1`–`K4` Parameterkaarten**
    - 1-op-1 uitgelijnd van links naar rechts met de fysieke knoppen **`KNOB 1`**, **`KNOB 2`**, **`KNOB 3`**, **`KNOB 4`** op de FM-1, met duidelijke `K1`–`K4` badges, maatbalk en grote leesbare waarden.
 
@@ -53,7 +53,7 @@ Het scherm is opgebouwd in vier zones:
 | **`SCL`** | Opent **`SCALE & CHORD`**: `K1 SCAL` (Toonladder), `K2 VMOD` (Poly/Mono/1-Finger Chords), `K3 GLID`, `K4 VARI` |
 | **`ARP`** | Opent **`ARPEGGIO`**: `K1 ARP`, `K2 BPM`, `K3 SWNG`, `K4 VMOD` |
 | **`GLO`** | Wisselt tussen **`ATMO`** (`FMOD`, `FLVL` field-ruis, `DRON`, `VOL`) en **`GLOB`** (`DPIT`, `NOIS`, `POST`, `MDIA`) |
-| **`SEQ`** | **Volgende Presetbank** (`A → B → C → D → E → F → G → H`) |
+| **`SEQ`** | **Musical BoC Randomizer!** Genereert met 1 druk een nieuwe, gegarandeerd muzikale en ruisvrije Boards of Canada patch (`VHS PAD`, `101 LEAD`, `16MM FLUTE`, `1969 CHOIR`, `70S ORGAN`, `TAPE KEYS`, `DREAM CLD`, `BOC BASS` of `BOC MORPH` hybride tussen 2 presets) *(de `SEQ`-LED licht op zolang een random patch actief is)* |
 | **`SAVE`** | **Reset / Herlaad huidige preset** (maakt draaiknop-wijzigingen direct ongedaan) |
 | **`PLAY` (ingedrukt houden)** | **Live Tape Motor Brake!** Remt de master-bandrecorder in realtime af tot stilstand; loslaten spoelt het bandje weer op snelheid |
 | **`REC`** | Schakelt **Tape Machine Post-Reverb (`PST`) ↔ Pre-Reverb (`PRE`)** |
@@ -99,7 +99,7 @@ Het scherm is opgebouwd in vier zones:
 
 ## 4. Alle 128 Presets (8 Banken × 16)
 
-Druk op **`SEQ`** om snel door Bank **A → B → C → D → E → F → G → H** te springen, of draai op **`HOME`/`PERF`** aan **`PRESETS`** om door alle 128 patches te bladeren.
+Draai aan **`ALGORITHM`** om direct tussen Bank **A → B → C → D → E → F → G → H** te springen, draai aan **`PRESETS`** om door alle 128 patches te bladeren, of druk op **`SEQ`** voor een nieuwe **muzikale random patch**!
 
 ### Bank A (`A01`–`A16`) — *Music Has the Right to Children*
 - `A01 Olson VHS` — Warme opzwellende Super-3 + Solina VHS-akkoorden

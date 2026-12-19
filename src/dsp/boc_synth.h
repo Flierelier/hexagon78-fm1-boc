@@ -48,9 +48,12 @@ typedef struct {
     boc_lfo_t lfo1;
     boc_lfo_t lfo2;
 
-    /* Arpeggiator & Tape Motor Brake */
+    /* Arpeggiator, Tape Motor Brake & Musical Patch Randomizer */
     boc_arp_t   arp;
     int         tape_brake_held;
+    boc_rng_t   patch_rng;
+    int         is_random_patch;
+    char        random_label[16];
 
     /* Field-Recording Atmosphere / Drone & Master FX Chain */
     boc_texture_t texture;
@@ -67,6 +70,7 @@ typedef struct {
 void boc_synth_init(boc_synth_t *s);
 void boc_synth_load_preset(boc_synth_t *s, int preset_idx);
 void boc_synth_select_bank(boc_synth_t *s, int bank_idx);
+const char *boc_synth_randomize_musical(boc_synth_t *s, uint32_t entropy);
 void boc_synth_set_param(boc_synth_t *s, boc_param_id_t id, float value);
 void boc_synth_nudge_param(boc_synth_t *s, boc_param_id_t id, float delta);
 

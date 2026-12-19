@@ -10,6 +10,7 @@
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #include "../dsp/boc_synth.h"
 #include "../ui/fm1_lcd.h"
@@ -385,7 +386,7 @@ static void start_coremidi(void) {
         NSFontAttributeName: [NSFont fontWithName:@"Menlo" size:10] ?: [NSFont systemFontOfSize:10],
         NSForegroundColorAttributeName: [NSColor colorWithCalibratedRed:0.62 green:0.58 blue:0.50 alpha:1.0]
     };
-    [@"PLAY: Mac Keys (Z-M / Q-I) | MIDI | Drag K1-K4 | [ / ] 128 Presets | Space: Tape Brake | 1-8 Sections (tap again = subpage)"
+    [@"PLAY: Mac Keys (Z-M / Q-I) | Drag K1-K4 | [ / ] 128 Presets | P: Random Patch | Space: Brake | 1-8 Sections"
         drawAtPoint:NSMakePoint(48, 6) withAttributes:hintAttr];
 }
 
@@ -534,6 +535,13 @@ static void start_coremidi(void) {
         pthread_mutex_unlock(&g_lock);
         return;
     }
+    if (ch == 'p') {
+        pthread_mutex_lock(&g_lock);
+        const char *lbl = boc_synth_randomize_musical(&g_synth, (uint32_t)clock());
+        fm1_lcd_toast(&g_lcd, lbl);
+        pthread_mutex_unlock(&g_lock);
+        return;
+    }
 
     int kidx = [self qwertyCharToKeyIndex:ch];
     if (kidx >= 0 && kidx < 27 && ch < 256 && !_qwertyHeld[ch]) {
@@ -677,6 +685,12 @@ static void start_coremidi(void) {
         [_panel addSubview:bb];
     }
 
+    NSButton *rndBtn = [[NSButton alloc] initWithFrame:NSMakeRect(742, 316, 148, 28)];
+    [rndBtn setTitle:@"✦ RANDOM PATCH (P)"];
+    [rndBtn setBezelStyle:NSBezelStyleRounded];
+    [rndBtn setTarget:self]; [rndBtn setAction:@selector(onRandomPatch:)];
+    [_panel addSubview:rndBtn];
+
     _brakeBtn = [[NSButton alloc] initWithFrame:NSMakeRect(742, 348, 148, 28)];
     [_brakeBtn setTitle:@"▼ TAPE MOTOR BRAKE"];
     [_brakeBtn setBezelStyle:NSBezelStyleRounded];
@@ -799,6 +813,15 @@ static void start_coremidi(void) {
 - (void)onBankJump:(NSButton *)sender {
     pthread_mutex_lock(&g_lock);
     boc_synth_select_bank(&g_synth, (int)[sender tag]);
+    pthread_mutex_unlock(&g_lock);
+    [_win makeFirstResponder:_panel];
+}
+
+- (void)onRandomPatch:(id)sender {
+    (void)sender;
+    pthread_mutex_lock(&g_lock);
+    const char *lbl = boc_synth_randomize_musical(&g_synth, (uint32_t)clock());
+    fm1_lcd_toast(&g_lcd, lbl);
     pthread_mutex_unlock(&g_lock);
     [_win makeFirstResponder:_panel];
 }

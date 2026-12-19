@@ -173,15 +173,22 @@ void fm1_lcd_render(fm1_lcd_t *lcd, const boc_synth_t *s, float dt_sec) {
     fill_rect(lcd, 0, 26, FM1_LCD_W, 2, COL_TURQ);
 
     const boc_preset_t *pr = &g_boc_presets[s->current_preset];
-    /* Preset Code badge (e.g. "A01") in high-contrast orange + preset name in cream */
-    char code[4] = { pr->name[0], pr->name[1], pr->name[2], '\0' };
-    fill_rect(lcd, 4, 4, 24, 16, COL_ORANGE);
-    draw_text(lcd, 7, 9, code, COL_BG);
-    draw_text(lcd, 32, 9, pr->name + 4, COL_CREAM);
-
-    /* Era badge */
-    fill_rect(lcd, 114, 6, 52, 12, COL_TURQ_DK);
-    draw_text(lcd, 117, 9, pr->era, COL_TURQ);
+    if (s->is_random_patch) {
+        fill_rect(lcd, 4, 4, 24, 16, COL_TURQ);
+        draw_text(lcd, 7, 9, "RND", COL_BG);
+        draw_text(lcd, 32, 9, s->random_label, COL_CREAM);
+        fill_rect(lcd, 114, 6, 52, 12, COL_PANEL_HI);
+        draw_text(lcd, 117, 9, "RANDOM", COL_ORANGE);
+    } else {
+        /* Preset Code badge (e.g. "A01") in high-contrast orange + preset name in cream */
+        char code[4] = { pr->name[0], pr->name[1], pr->name[2], '\0' };
+        fill_rect(lcd, 4, 4, 24, 16, COL_ORANGE);
+        draw_text(lcd, 7, 9, code, COL_BG);
+        draw_text(lcd, 32, 9, pr->name + 4, COL_CREAM);
+        /* Era badge */
+        fill_rect(lcd, 114, 6, 52, 12, COL_TURQ_DK);
+        draw_text(lcd, 117, 9, pr->era, COL_TURQ);
+    }
 
     /* Voice Activity LEDs */
     for (int v = 0; v < BOC_MAX_VOICES; ++v) {
@@ -289,7 +296,7 @@ void fm1_lcd_render(fm1_lcd_t *lcd, const boc_synth_t *s, float dt_sec) {
     } else {
         fill_rect(lcd, 6, 122, 228, 17, COL_PANEL);
         draw_rect(lcd, 6, 122, 228, 17, COL_BORDER);
-        draw_text_centered(lcd, 6, 228, 127, "SEL:PAGE  ALG:BANK  PRS:PATCH", COL_DIM, 1);
+        draw_text_centered(lcd, 6, 228, 127, "SEL:PG ALG:BNK PRS:PAT SEQ:RND", COL_DIM, 1);
     }
 
     /* ===== BOTTOM ROW: 4 BIG SPACIOUS K1..K4 KNOB CARDS (y=144..234) ===== */

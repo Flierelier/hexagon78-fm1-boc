@@ -71,7 +71,7 @@ static float   g_tmp_r[HALF_FRAMES];
 
 /* ---- Lock-free event ring from main loop -> audio ISR (keys, knobs, presets) ---- */
 #define EV_Q_LEN 64u
-enum { EV_NOTE_ON = 1, EV_NOTE_OFF, EV_ENC, EV_PAGE, EV_PRESET, EV_BANK, EV_PARAM_SET, EV_TAPE_BRAKE, EV_TOGGLE_POST, EV_PANIC };
+enum { EV_NOTE_ON = 1, EV_NOTE_OFF, EV_ENC, EV_PAGE, EV_PRESET, EV_BANK, EV_RANDOM, EV_PARAM_SET, EV_TAPE_BRAKE, EV_TOGGLE_POST, EV_PANIC };
 typedef struct {
     uint8_t type;
     int8_t  a;
@@ -275,6 +275,7 @@ static void drain_events_and_midi(void) {
             case EV_PAGE:     boc_synth_set_page(&g_synth, e->a); break;
             case EV_PRESET:   boc_synth_load_preset(&g_synth, g_synth.current_preset + e->a); break;
             case EV_BANK:     boc_synth_select_bank(&g_synth, e->a); break;
+            case EV_RANDOM:   (void)boc_synth_randomize_musical(&g_synth, fm1_ticks()); break;
             case EV_PARAM_SET:boc_synth_set_param(&g_synth, (boc_param_id_t)e->a, e->fval); break;
             case EV_TAPE_BRAKE: {
                 g_synth.tape_brake_held = (e->a != 0) ? 1 : 0;
@@ -575,10 +576,9 @@ static void app_main(void) {
             if (b_rise & (1u << 3u)) { ev_push(EV_PAGE, 16, 0, 0.0f); }                                   /* SCL:  SCALE & CHORD */
             if (b_rise & (1u << 10u)){ ev_push(EV_PAGE, 17, 0, 0.0f); }                                   /* ARP:  ARPEGGIO */
             if (b_rise & (1u << 7u)) { ev_push(EV_PAGE, (int8_t)cycle_page_range(cp, 18, 19), 0, 0.0f); } /* GLO:  ATMO <-> GLOBAL */
-            if (b_rise & (1u << 11u)){ /* SEQ -> Next Preset Bank A..H! */
-                int nb = ((g_synth.current_preset / BOC_PRESETS_BANK) + 1) % BOC_NUM_BANKS;
-                ev_push(EV_BANK, (int8_t)nb, 0, 0.0f);
-                show_bank_toast(nb);
+            if (b_rise & (1u << 11u)){ /* SEQ -> Musical BoC Patch Randomizer! */
+                ev_push(EV_RANDOM, 0, 0, 0.0f);
+                fm1_lcd_toast(&g_lcd, "MUSICAL RANDOM PATCH!");
             }
             if (b_rise & (1u << 9u)) { /* SAVE -> Reset / Reload current preset (undo knob tweaks!) */
                 ev_push(EV_PRESET, 0, 0, 0.0f);
@@ -628,6 +628,7 @@ static void app_main(void) {
             if (i == 3u  && cp == 16)             lit = 1; /* SCL  */
             if (i == 10u && cp == 17)             lit = 1; /* ARP  */
             if (i == 7u  && cp >= 18 && cp <= 19) lit = 1; /* GLO  */
+            if (i == 11u && g_synth.is_random_patch) lit = 1; /* SEQ = Random active */
             if (i == 12u && g_synth.tape_brake_held) lit = 1;
             fm1_led_key(i, lit);
         }

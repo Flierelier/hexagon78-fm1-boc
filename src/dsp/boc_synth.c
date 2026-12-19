@@ -63,6 +63,7 @@ void boc_synth_init(boc_synth_t *s) {
     lfo_init(&s->lfo1, 0x19701111u);
     lfo_init(&s->lfo2, 0x19782222u);
     boc_rng_seed(&s->arp.rng, 0x19693333u);
+    boc_rng_seed(&s->patch_rng, 0x19787777u);
     s->arp.current_playing_note = -1;
     s->arp.direction = 1;
     boc_texture_init(&s->texture);
@@ -77,9 +78,302 @@ void boc_synth_load_preset(boc_synth_t *s, int preset_idx) {
     if (preset_idx < 0) preset_idx = BOC_NUM_PRESETS - 1;
     if (preset_idx >= BOC_NUM_PRESETS) preset_idx = 0;
     s->current_preset = preset_idx;
+    s->is_random_patch = 0;
     memcpy(s->params, g_boc_presets[preset_idx].values, sizeof(s->params));
     /* Keep the player's chosen keyboard scale across preset changes */
     s->params[P_SCALE] = (float)s->scale_mode;
+}
+
+static inline float rnd_range(boc_rng_t *rng, float lo, float hi) {
+    return lo + boc_rng_unipolar(rng) * (hi - lo);
+}
+
+static inline int rnd_pick(boc_rng_t *rng, const int *choices, int count) {
+    return choices[(int)(boc_rng_u32(rng) % (uint32_t)count)];
+}
+
+/* Musical Boards of Canada Patch Randomizer:
+ * Generates a guaranteed playable, warm, noise-free BoC patch across 8 musical archetypes
+ * (VHS Pad, SH-101 Lead, 16mm Flute/Recorder, 1969 Choir/Organ, Tape Keys/Guitar,
+ *  Dream Reverse/Freeze Cloud, Analog Bass, and Preset Hybrid Morph). */
+const char *boc_synth_randomize_musical(boc_synth_t *s, uint32_t entropy) {
+    s->patch_rng.state ^= (entropy * 0x9E3779B9u) ^ 0xA5197831u;
+    if (s->patch_rng.state == 0u) s->patch_rng.state = 0x19784201u;
+    (void)boc_rng_u32(&s->patch_rng);
+    boc_rng_t *rng = &s->patch_rng;
+
+    /* Start from a clean, balanced base preset (A01) and preserve user's scale */
+    memcpy(s->params, g_boc_presets[0].values, sizeof(s->params));
+    float *p = s->params;
+    p[P_TEX_VINYL_HISS] = 0.0f;
+    p[P_DRONE_LEVEL]    = 0.0f;
+    p[P_OSC_A_NOISE]    = 0.0f;
+    p[P_LOFI_DEGRADE]   = 0.0f;
+    p[P_ARP_MODE]       = (float)BOC_ARP_OFF;
+    p[P_REV_SWELL]      = 0.0f;
+    p[P_VARISPEED_CENTS]= 0.0f;
+    p[P_VOICE_MODE]     = (float)BOC_VMODE_POLY8;
+    p[P_OSC_A_OCTAVE]   = 0.0f;
+    p[P_OSC_B_OCTAVE]   = 0.0f;
+    p[P_TAPE_POST_REV]  = 1.0f;
+    p[P_MASTER_VOL]     = 0.85f;
+    p[P_SCALE]          = (float)s->scale_mode;
+
+    int arch = (int)(boc_rng_u32(rng) & 7u);
+    const char *label = "VHS PAD";
+
+    switch (arch) {
+        case 0: { /* Warm VHS Analog Pad */
+            static const int wa[] = {BOC_WAVE_SAW, BOC_WAVE_DUAL_SAW, BOC_WAVE_SUPER3, BOC_WAVE_CS70_BRASS, BOC_WAVE_PULSE};
+            static const int wb[] = {BOC_BMODE_STRING_MACH, BOC_BMODE_VOCAL_CHOIR, BOC_BMODE_MELLO_FLUTE, BOC_BMODE_GLASS_BELL};
+            static const int ft[] = {BOC_FILT_LP24, BOC_FILT_LP12, BOC_FILT_DUAL};
+            static const int mf[] = {BOC_MODFX_CHORUS, BOC_MODFX_ENSEMBLE, BOC_MODFX_PHASER, BOC_MODFX_FLANGER};
+            static const int dm[] = {BOC_DLY_TAPE, BOC_DLY_BBD, BOC_DLY_SHIMMER};
+            static const int mq[] = {BOC_MEDIA_FLAT, BOC_MEDIA_VHS, BOC_MEDIA_CASSETTE};
+            p[P_OSC_A_WAVE]    = (float)rnd_pick(rng, wa, 5);
+            p[P_OSC_A_DETUNE]  = rnd_range(rng, 0.28f, 0.68f);
+            p[P_OSC_A_SUB]     = rnd_range(rng, 0.12f, 0.44f);
+            p[P_OSC_A_PWM]     = rnd_range(rng, 0.25f, 0.65f);
+            p[P_OSC_B_MODE]    = (float)rnd_pick(rng, wb, 4);
+            p[P_OSC_B_RATIO]   = rnd_range(rng, 0.15f, 0.75f);
+            p[P_OSC_B_INDEX]   = rnd_range(rng, 0.25f, 0.60f);
+            p[P_LAYER_MIX]     = rnd_range(rng, 0.18f, 0.54f);
+            p[P_FILT_TYPE]     = (float)rnd_pick(rng, ft, 3);
+            p[P_FILT_CUTOFF]   = rnd_range(rng, 0.36f, 0.60f);
+            p[P_FILT_RESO]     = rnd_range(rng, 0.10f, 0.34f);
+            p[P_FILT_ENV_AMT]  = rnd_range(rng, 0.10f, 0.36f);
+            p[P_FILT_DRIVE]    = rnd_range(rng, 0.16f, 0.42f);
+            p[P_FILT_HPF]      = rnd_range(rng, 0.04f, 0.16f);
+            p[P_AMP_ATTACK]    = rnd_range(rng, 0.30f, 0.60f);
+            p[P_AMP_DECAY]     = rnd_range(rng, 0.48f, 0.74f);
+            p[P_AMP_SUSTAIN]   = rnd_range(rng, 0.72f, 0.92f);
+            p[P_AMP_RELEASE]   = rnd_range(rng, 0.54f, 0.80f);
+            p[P_VOICE_DRIFT]   = rnd_range(rng, 0.42f, 0.72f);
+            p[P_PITCH_SAG]     = rnd_range(rng, 0.08f, 0.26f);
+            p[P_MODFX_MODE]    = (float)rnd_pick(rng, mf, 4);
+            p[P_CHORUS_MIX]    = rnd_range(rng, 0.32f, 0.62f);
+            p[P_DELAY_MODE]    = (float)rnd_pick(rng, dm, 3);
+            p[P_DELAY_TIME]    = rnd_range(rng, 0.38f, 0.66f);
+            p[P_DELAY_FEEDBACK]= rnd_range(rng, 0.30f, 0.52f);
+            p[P_DELAY_MIX]     = rnd_range(rng, 0.20f, 0.40f);
+            p[P_REVERB_SIZE]   = rnd_range(rng, 0.66f, 0.88f);
+            p[P_REVERB_MIX]    = rnd_range(rng, 0.42f, 0.64f);
+            p[P_TAPE_AGE]      = rnd_range(rng, 0.30f, 0.58f);
+            p[P_MEDIA_EQ]      = (float)rnd_pick(rng, mq, 3);
+            label = "VHS PAD";
+            break;
+        }
+        case 1: { /* SH-101 / CS-70M Nostalgic Lead */
+            static const int wa[] = {BOC_WAVE_SAW_TRI, BOC_WAVE_SAW, BOC_WAVE_PULSE, BOC_WAVE_CS70_BRASS, BOC_WAVE_SYNC};
+            static const int wb[] = {BOC_BMODE_FM_WARM, BOC_BMODE_S1000_BRASS, BOC_BMODE_MELLO_FLUTE};
+            static const int mf[] = {BOC_MODFX_CHORUS, BOC_MODFX_VIBRATO, BOC_MODFX_PHASER};
+            p[P_OSC_A_WAVE]    = (float)rnd_pick(rng, wa, 5);
+            p[P_OSC_A_DETUNE]  = rnd_range(rng, 0.16f, 0.42f);
+            p[P_OSC_A_SUB]     = rnd_range(rng, 0.28f, 0.62f);
+            p[P_OSC_A_PWM]     = rnd_range(rng, 0.26f, 0.58f);
+            p[P_OSC_B_MODE]    = (float)rnd_pick(rng, wb, 3);
+            p[P_LAYER_MIX]     = rnd_range(rng, 0.00f, 0.30f);
+            p[P_FILT_TYPE]     = (float)BOC_FILT_LP24;
+            p[P_FILT_CUTOFF]   = rnd_range(rng, 0.38f, 0.62f);
+            p[P_FILT_RESO]     = rnd_range(rng, 0.20f, 0.46f);
+            p[P_FILT_ENV_AMT]  = rnd_range(rng, 0.22f, 0.54f);
+            p[P_FILT_DRIVE]    = rnd_range(rng, 0.28f, 0.52f);
+            p[P_AMP_ATTACK]    = rnd_range(rng, 0.01f, 0.07f);
+            p[P_AMP_DECAY]     = rnd_range(rng, 0.34f, 0.56f);
+            p[P_AMP_SUSTAIN]   = rnd_range(rng, 0.54f, 0.82f);
+            p[P_AMP_RELEASE]   = rnd_range(rng, 0.22f, 0.46f);
+            p[P_FILT_ATTACK]   = rnd_range(rng, 0.01f, 0.08f);
+            p[P_FILT_DECAY]    = rnd_range(rng, 0.22f, 0.46f);
+            p[P_GLIDE]         = rnd_range(rng, 0.08f, 0.32f);
+            p[P_VOICE_DRIFT]   = rnd_range(rng, 0.34f, 0.58f);
+            p[P_PITCH_SAG]     = rnd_range(rng, 0.08f, 0.22f);
+            p[P_MODFX_MODE]    = (float)rnd_pick(rng, mf, 3);
+            p[P_CHORUS_MIX]    = rnd_range(rng, 0.14f, 0.36f);
+            p[P_DELAY_MODE]    = (float)((boc_rng_u32(rng) & 1u) ? BOC_DLY_TAPE : BOC_DLY_BBD);
+            p[P_DELAY_MIX]     = rnd_range(rng, 0.22f, 0.40f);
+            p[P_REVERB_MIX]    = rnd_range(rng, 0.24f, 0.44f);
+            p[P_TAPE_AGE]      = rnd_range(rng, 0.24f, 0.48f);
+            p[P_MEDIA_EQ]      = (float)((boc_rng_u32(rng) & 1u) ? BOC_MEDIA_CASSETTE : BOC_MEDIA_FLAT);
+            label = "101 LEAD";
+            break;
+        }
+        case 2: { /* 16mm Mellotron Flute & School Recorder */
+            static const int dm[] = {BOC_DLY_TAPE, BOC_DLY_REVERSE, BOC_DLY_HALFSPEED};
+            static const int mq[] = {BOC_MEDIA_NFB_16MM, BOC_MEDIA_VHS, BOC_MEDIA_CASSETTE};
+            p[P_OSC_A_WAVE]    = (float)((boc_rng_u32(rng) & 1u) ? BOC_WAVE_TRI : BOC_WAVE_SAW_TRI);
+            p[P_OSC_B_MODE]    = (float)((boc_rng_u32(rng) & 1u) ? BOC_BMODE_MELLO_FLUTE : BOC_BMODE_RECORDER);
+            p[P_OSC_B_RATIO]   = rnd_range(rng, 0.22f, 0.55f);
+            p[P_OSC_B_INDEX]   = rnd_range(rng, 0.25f, 0.58f);
+            p[P_OSC_B_BREATH]  = rnd_range(rng, 0.24f, 0.58f);
+            p[P_LAYER_MIX]     = rnd_range(rng, 0.62f, 0.94f);
+            p[P_FILT_TYPE]     = (float)((boc_rng_u32(rng) & 1u) ? BOC_FILT_LP24 : BOC_FILT_LP12);
+            p[P_FILT_CUTOFF]   = rnd_range(rng, 0.48f, 0.72f);
+            p[P_FILT_RESO]     = rnd_range(rng, 0.08f, 0.24f);
+            p[P_AMP_ATTACK]    = rnd_range(rng, 0.14f, 0.34f);
+            p[P_AMP_SUSTAIN]   = rnd_range(rng, 0.68f, 0.88f);
+            p[P_AMP_RELEASE]   = rnd_range(rng, 0.44f, 0.70f);
+            p[P_VOICE_DRIFT]   = rnd_range(rng, 0.46f, 0.70f);
+            p[P_PITCH_SAG]     = rnd_range(rng, 0.16f, 0.34f);
+            p[P_MODFX_MODE]    = (float)((boc_rng_u32(rng) & 1u) ? BOC_MODFX_VIBRATO : BOC_MODFX_CHORUS);
+            p[P_CHORUS_MIX]    = rnd_range(rng, 0.16f, 0.38f);
+            p[P_DELAY_MODE]    = (float)rnd_pick(rng, dm, 3);
+            p[P_DELAY_MIX]     = rnd_range(rng, 0.26f, 0.46f);
+            p[P_REVERB_MIX]    = rnd_range(rng, 0.38f, 0.58f);
+            p[P_TAPE_AGE]      = rnd_range(rng, 0.36f, 0.60f);
+            p[P_MEDIA_EQ]      = (float)rnd_pick(rng, mq, 3);
+            p[P_VARISPEED_CENTS]= (float)((int)rnd_range(rng, -22.0f, 6.0f));
+            label = "16MM FLUTE";
+            break;
+        }
+        case 3: { /* 1969 Haunted Choir & Farfisa Organ */
+            int is_choir = (int)(boc_rng_u32(rng) & 1u);
+            static const int mf[] = {BOC_MODFX_PHASER, BOC_MODFX_ENSEMBLE, BOC_MODFX_FLANGER};
+            p[P_OSC_A_WAVE]    = (float)((boc_rng_u32(rng) & 1u) ? BOC_WAVE_PULSE : BOC_WAVE_DUAL_SAW);
+            p[P_OSC_B_MODE]    = (float)(is_choir ? BOC_BMODE_VOCAL_CHOIR : BOC_BMODE_COMBO_ORGAN);
+            p[P_OSC_B_RATIO]   = rnd_range(rng, 0.05f, 0.85f);
+            p[P_OSC_B_INDEX]   = rnd_range(rng, 0.35f, 0.72f);
+            p[P_OSC_B_FEEDBACK]= rnd_range(rng, 0.25f, 0.58f);
+            p[P_OSC_B_BREATH]  = rnd_range(rng, 0.22f, 0.52f);
+            p[P_LAYER_MIX]     = rnd_range(rng, 0.64f, 0.92f);
+            p[P_FILT_CUTOFF]   = rnd_range(rng, 0.44f, 0.66f);
+            p[P_FILT_RESO]     = rnd_range(rng, 0.10f, 0.28f);
+            p[P_AMP_ATTACK]    = is_choir ? rnd_range(rng, 0.24f, 0.50f) : rnd_range(rng, 0.02f, 0.12f);
+            p[P_AMP_SUSTAIN]   = rnd_range(rng, 0.74f, 0.92f);
+            p[P_AMP_RELEASE]   = rnd_range(rng, 0.42f, 0.76f);
+            p[P_VOICE_DRIFT]   = rnd_range(rng, 0.46f, 0.68f);
+            p[P_MODFX_MODE]    = (float)rnd_pick(rng, mf, 3);
+            p[P_CHORUS_MIX]    = rnd_range(rng, 0.30f, 0.58f);
+            p[P_DELAY_MIX]     = rnd_range(rng, 0.22f, 0.42f);
+            p[P_REVERB_SIZE]   = rnd_range(rng, 0.68f, 0.88f);
+            p[P_REVERB_MIX]    = rnd_range(rng, 0.42f, 0.62f);
+            p[P_TAPE_AGE]      = rnd_range(rng, 0.34f, 0.60f);
+            label = is_choir ? "1969 CHOIR" : "70S ORGAN";
+            break;
+        }
+        case 4: { /* Campfire Tape Keys: Felt Piano / Nylon Guitar / Worn EP / Bell */
+            static const int wb[] = {BOC_BMODE_FELT_PIANO, BOC_BMODE_NYLON_PLUCK, BOC_BMODE_FM_WARM, BOC_BMODE_GLASS_BELL};
+            static const int mf[] = {BOC_MODFX_CHORUS, BOC_MODFX_PHASER, BOC_MODFX_VIBRATO};
+            static const int dm[] = {BOC_DLY_TAPE, BOC_DLY_BBD, BOC_DLY_SHIMMER};
+            p[P_OSC_A_WAVE]    = (float)((boc_rng_u32(rng) & 1u) ? BOC_WAVE_WORN_EP : BOC_WAVE_TRI);
+            p[P_OSC_B_MODE]    = (float)rnd_pick(rng, wb, 4);
+            p[P_OSC_B_RATIO]   = rnd_range(rng, 0.20f, 0.58f);
+            p[P_OSC_B_INDEX]   = rnd_range(rng, 0.28f, 0.62f);
+            p[P_OSC_B_FEEDBACK]= rnd_range(rng, 0.18f, 0.56f);
+            p[P_LAYER_MIX]     = rnd_range(rng, 0.52f, 0.92f);
+            p[P_FILT_TYPE]     = (float)((boc_rng_u32(rng) & 1u) ? BOC_FILT_LP12 : BOC_FILT_LP24);
+            p[P_FILT_CUTOFF]   = rnd_range(rng, 0.50f, 0.76f);
+            p[P_FILT_RESO]     = rnd_range(rng, 0.06f, 0.22f);
+            p[P_FILT_ENV_AMT]  = rnd_range(rng, 0.12f, 0.36f);
+            p[P_AMP_ATTACK]    = rnd_range(rng, 0.005f, 0.025f);
+            p[P_AMP_DECAY]     = rnd_range(rng, 0.48f, 0.72f);
+            p[P_AMP_SUSTAIN]   = rnd_range(rng, 0.16f, 0.40f);
+            p[P_AMP_RELEASE]   = rnd_range(rng, 0.44f, 0.72f);
+            p[P_VOICE_DRIFT]   = rnd_range(rng, 0.38f, 0.64f);
+            p[P_MODFX_MODE]    = (float)rnd_pick(rng, mf, 3);
+            p[P_CHORUS_MIX]    = rnd_range(rng, 0.18f, 0.44f);
+            p[P_DELAY_MODE]    = (float)rnd_pick(rng, dm, 3);
+            p[P_DELAY_MIX]     = rnd_range(rng, 0.24f, 0.44f);
+            p[P_REVERB_MIX]    = rnd_range(rng, 0.36f, 0.58f);
+            p[P_TAPE_AGE]      = rnd_range(rng, 0.30f, 0.54f);
+            p[P_MEDIA_EQ]      = (float)((boc_rng_u32(rng) & 1u) ? BOC_MEDIA_CASSETTE : BOC_MEDIA_FLAT);
+            label = "TAPE KEYS";
+            break;
+        }
+        case 5: { /* Psychedelic Dream / Reverse / Freeze Cloud */
+            static const int wa[] = {BOC_WAVE_TRI, BOC_WAVE_SUPER3, BOC_WAVE_WORN_EP, BOC_WAVE_CS70_BRASS};
+            static const int wb[] = {BOC_BMODE_GLASS_BELL, BOC_BMODE_VOCAL_CHOIR, BOC_BMODE_MELLO_FLUTE, BOC_BMODE_STRING_MACH};
+            static const int dm[] = {BOC_DLY_REVERSE, BOC_DLY_HALFSPEED, BOC_DLY_SHIMMER, BOC_DLY_FREEZE};
+            p[P_OSC_A_WAVE]    = (float)rnd_pick(rng, wa, 4);
+            p[P_OSC_B_MODE]    = (float)rnd_pick(rng, wb, 4);
+            p[P_OSC_B_RATIO]   = rnd_range(rng, 0.12f, 0.68f);
+            p[P_LAYER_MIX]     = rnd_range(rng, 0.38f, 0.76f);
+            p[P_FILT_TYPE]     = (float)((boc_rng_u32(rng) & 1u) ? BOC_FILT_LP12 : BOC_FILT_LP24);
+            p[P_FILT_CUTOFF]   = rnd_range(rng, 0.44f, 0.68f);
+            p[P_FILT_RESO]     = rnd_range(rng, 0.08f, 0.26f);
+            p[P_AMP_ATTACK]    = rnd_range(rng, 0.28f, 0.58f);
+            p[P_AMP_SUSTAIN]   = rnd_range(rng, 0.68f, 0.90f);
+            p[P_AMP_RELEASE]   = rnd_range(rng, 0.62f, 0.88f);
+            p[P_REV_SWELL]     = (boc_rng_u32(rng) & 1u) ? rnd_range(rng, 0.30f, 0.72f) : 0.0f;
+            p[P_VOICE_DRIFT]   = rnd_range(rng, 0.48f, 0.72f);
+            p[P_MODFX_MODE]    = (float)((boc_rng_u32(rng) & 1u) ? BOC_MODFX_ENSEMBLE : BOC_MODFX_PHASER);
+            p[P_CHORUS_MIX]    = rnd_range(rng, 0.30f, 0.58f);
+            p[P_DELAY_MODE]    = (float)rnd_pick(rng, dm, 4);
+            p[P_DELAY_TIME]    = rnd_range(rng, 0.48f, 0.76f);
+            p[P_DELAY_FEEDBACK]= rnd_range(rng, 0.45f, 0.68f);
+            p[P_DELAY_MIX]     = rnd_range(rng, 0.38f, 0.60f);
+            p[P_REVERB_SIZE]   = rnd_range(rng, 0.78f, 0.94f);
+            p[P_REVERB_MIX]    = rnd_range(rng, 0.48f, 0.68f);
+            p[P_TAPE_AGE]      = rnd_range(rng, 0.36f, 0.60f);
+            label = "DREAM CLD";
+            break;
+        }
+        case 6: { /* Warm Analog BoC Bass */
+            static const int wa[] = {BOC_WAVE_SAW, BOC_WAVE_SAW_TRI, BOC_WAVE_PULSE, BOC_WAVE_CS70_BRASS};
+            p[P_OSC_A_WAVE]    = (float)rnd_pick(rng, wa, 4);
+            p[P_OSC_A_DETUNE]  = rnd_range(rng, 0.14f, 0.38f);
+            p[P_OSC_A_SUB]     = rnd_range(rng, 0.48f, 0.82f);
+            p[P_OSC_A_OCTAVE]  = -1.0f;
+            p[P_LAYER_MIX]     = rnd_range(rng, 0.00f, 0.18f);
+            p[P_FILT_TYPE]     = (float)BOC_FILT_LP24;
+            p[P_FILT_CUTOFF]   = rnd_range(rng, 0.25f, 0.44f);
+            p[P_FILT_RESO]     = rnd_range(rng, 0.22f, 0.50f);
+            p[P_FILT_ENV_AMT]  = rnd_range(rng, 0.36f, 0.68f);
+            p[P_FILT_DRIVE]    = rnd_range(rng, 0.30f, 0.56f);
+            p[P_AMP_ATTACK]    = rnd_range(rng, 0.005f, 0.02f);
+            p[P_AMP_DECAY]     = rnd_range(rng, 0.30f, 0.52f);
+            p[P_AMP_SUSTAIN]   = rnd_range(rng, 0.45f, 0.72f);
+            p[P_AMP_RELEASE]   = rnd_range(rng, 0.14f, 0.30f);
+            p[P_FILT_ATTACK]   = 0.008f;
+            p[P_FILT_DECAY]    = rnd_range(rng, 0.18f, 0.36f);
+            p[P_GLIDE]         = rnd_range(rng, 0.08f, 0.26f);
+            p[P_VOICE_MODE]    = (float)((boc_rng_u32(rng) & 1u) ? BOC_VMODE_UNISON_MONO : BOC_VMODE_POLY8);
+            p[P_VOICE_DRIFT]   = rnd_range(rng, 0.22f, 0.42f);
+            p[P_CHORUS_MIX]    = rnd_range(rng, 0.0f, 0.24f);
+            p[P_DELAY_MIX]     = rnd_range(rng, 0.0f, 0.18f);
+            p[P_REVERB_MIX]    = rnd_range(rng, 0.08f, 0.22f);
+            p[P_TAPE_AGE]      = rnd_range(rng, 0.18f, 0.38f);
+            p[P_MEDIA_EQ]      = (float)((boc_rng_u32(rng) & 1u) ? BOC_MEDIA_CASSETTE : BOC_MEDIA_FLAT);
+            label = "BOC BASS";
+            break;
+        }
+        case 7:
+        default: { /* Preset Hybrid Morph: Synth of Preset A + FX/Tape of Preset B + subtle drift! */
+            int pa = (int)(boc_rng_u32(rng) % (uint32_t)BOC_NUM_PRESETS);
+            int pb = (int)(boc_rng_u32(rng) % (uint32_t)BOC_NUM_PRESETS);
+            if (pb == pa) pb = (pa + 17) % BOC_NUM_PRESETS;
+            const float *va = g_boc_presets[pa].values;
+            const float *vb = g_boc_presets[pb].values;
+
+            /* Take Osc A/B, Filter, Envelopes from Preset A */
+            for (int i = 0; i <= P_VOICE_MODE; ++i) p[i] = va[i];
+            /* Take Tape, Mod FX, Delay, Reverb, Media EQ from Preset B */
+            for (int i = P_TAPE_AGE; i <= P_REV_SWELL; ++i) p[i] = vb[i];
+
+            /* Subtle musical spice & strict noise/playability guardrails */
+            p[P_FILT_CUTOFF]    = boc_clampf(p[P_FILT_CUTOFF] + rnd_range(rng, -0.08f, 0.10f), 0.28f, 0.78f);
+            p[P_FILT_RESO]      = boc_clampf(p[P_FILT_RESO]   + rnd_range(rng, -0.08f, 0.08f), 0.06f, 0.50f);
+            p[P_TAPE_AGE]       = boc_clampf(p[P_TAPE_AGE]    + rnd_range(rng, -0.10f, 0.10f), 0.18f, 0.65f);
+            p[P_LAYER_MIX]      = boc_clampf(p[P_LAYER_MIX]   + rnd_range(rng, -0.12f, 0.12f), 0.0f,  0.95f);
+            p[P_TEX_VINYL_HISS] = 0.0f;
+            p[P_DRONE_LEVEL]    = 0.0f;
+            p[P_OSC_A_NOISE]    = 0.0f;
+            p[P_LOFI_DEGRADE]   = boc_clampf(p[P_LOFI_DEGRADE], 0.0f, 0.16f);
+            p[P_ARP_MODE]       = (float)BOC_ARP_OFF;
+            p[P_MASTER_VOL]     = 0.85f;
+            p[P_SCALE]          = (float)s->scale_mode;
+            label = "BOC MORPH";
+            break;
+        }
+    }
+
+    s->is_random_patch = 1;
+    int i = 0;
+    while (label[i] && i < (int)sizeof(s->random_label) - 1) {
+        s->random_label[i] = label[i];
+        i++;
+    }
+    s->random_label[i] = '\0';
+    return s->random_label;
 }
 
 void boc_synth_select_bank(boc_synth_t *s, int bank_idx) {
