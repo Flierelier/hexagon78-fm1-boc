@@ -1,0 +1,35 @@
+name: Build Hexagon-78 FM-1 Firmware (.fwsc)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-fm1:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Hexagon-78 source
+        uses: actions/checkout@v4
+
+      - name: Clone Felucca BSP & loader base
+        run: |
+          git clone --depth 1 https://github.com/hugelton/Felucca.git fm1_base
+          git -C fm1_base submodule update --init --depth 1 firmware/bsp
+
+      - name: Fetch JieLi pi32v2 Linux toolchain
+        run: fm1_base/tools/get_toolchain.sh
+
+      - name: Fetch JieLi AC79 SDK files
+        run: fm1_base/firmware/bsp/tools/get_sdk.sh
+
+      - name: Build Hexagon-78 ULTIMATE (.fwsc)
+        run: python3 firmware_fm1/build_fwsc.py
+
+      - name: Upload flashable .fwsc artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hexagon78-fm1-firmware
+          path: |
+            build_fm1/hexagon78.fwsc
+            build_fm1/hexagon78.bin
+            build_fm1/loader/ota.bin

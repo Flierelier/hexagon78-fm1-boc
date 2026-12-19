@@ -1,0 +1,8 @@
+boc_fm1_sim
+boc_demo_render
+demos/*.wav
+build_fm1/
+fm1_base/
+.DS_Store
+*.o
+*.elf
