@@ -101,7 +101,7 @@ static void draw_char_s(fm1_lcd_t *lcd, int x, int y, char c, uint16_t col, int 
     }
 }
 
-static int str_len(const char *s) {
+static int lcd_strlen(const char *s) {
     int n = 0;
     while (s[n]) n++;
     return n;
@@ -119,7 +119,7 @@ static void draw_text(fm1_lcd_t *lcd, int x, int y, const char *str, uint16_t co
 }
 
 static void draw_text_centered(fm1_lcd_t *lcd, int x, int w, int y, const char *str, uint16_t col, int scale) {
-    int tw = str_len(str) * 6 * scale - scale;
+    int tw = lcd_strlen(str) * 6 * scale - scale;
     int tx = x + (w - tw) / 2;
     draw_text_s(lcd, tx, y, str, col, scale);
 }
@@ -328,7 +328,7 @@ void fm1_lcd_render(fm1_lcd_t *lcd, const boc_synth_t *s, float dt_sec) {
         /* Big readable value readout (2x scale if <= 4 chars, else crisp 1x) */
         char vbuf[10];
         boc_format_param_value(pid, val, vbuf, sizeof(vbuf));
-        int vlen = str_len(vbuf);
+        int vlen = lcd_strlen(vbuf);
         if (vlen <= 4) {
             draw_text_centered(lcd, cx, cw, cy + 60, vbuf, COL_CREAM, 2);
         } else {
