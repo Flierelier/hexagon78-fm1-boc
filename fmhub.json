@@ -7,5 +7,6 @@
   "image": "docs/card.png",
   "color": "#EE742C",
   "sounds": "none – all synthesised",
-  "devices": ["m-vave-fm-1"]
+  "devices": ["m-vave-fm-1"],
+  "verify": "hub-54ba8ac2"
 }
