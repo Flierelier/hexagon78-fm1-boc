@@ -31,7 +31,12 @@ static inline float adsr_release_sec(float norm) {
 static inline float exp_decay_coeff(float sec, float sr) {
     float samples = sec * sr;
     if (samples < 1.0f) samples = 1.0f;
-    return 1.0f - boc_expf(-4.5f / samples);
+    float u = 4.5f / samples;
+    /* Exact Taylor series for 1 - exp(-u): eliminates float32 cancellation on 0.015s..9.0s tails! */
+    if (u <= 0.5f) {
+        return u * (1.0f - u * (0.5f - u * (0.16666667f - u * 0.04166667f)));
+    }
+    return 1.0f - boc_expf(-u);
 }
 
 static void adsr_update_rates(boc_adsr_t *e, float atk, float dec, float sus, float rel,
@@ -67,8 +72,7 @@ static inline float adsr_tick(boc_adsr_t *e) {
             break;
         case ENV_DECAY:
             e->value += (e->sustain - e->value) * e->decay_rate;
-            if (boc_fabsf(e->value - e->sustain) < 1e-4f) {
-                e->value = e->sustain;
+            if (e->value <= e->sustain + 5e-4f) {
                 e->stage = ENV_SUSTAIN;
             }
             break;

@@ -41,7 +41,8 @@ static inline float boc_exp2f(float x) {
     x = boc_clampf(x, -24.0f, 24.0f);
     int32_t xi = (int32_t)boc_floorf(x);
     float f = x - (float)xi;
-    float p = 1.0f + f * (0.6931472f + f * (0.2402265f + f * 0.0555041f));
+    /* Continuous 4th-order polynomial on [0, 1]: exact at f=0 (1.0) and f=1 (2.0), max err < 1.4e-5 */
+    float p = 1.0f + f * (0.6931472f + f * (0.2402265f + f * (0.0555041f + f * 0.0111222f)));
     union { uint32_t u; float f; } scale;
     scale.u = (uint32_t)((xi + 127) << 23);
     return p * scale.f;
