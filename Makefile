@@ -28,7 +28,8 @@ au: $(AU_BUNDLE)/Contents/MacOS/Hexagon78
 $(AU_BUNDLE)/Contents/MacOS/Hexagon78: $(DSP_SRCS) $(UI_SRCS) src/platform_au/Hexagon78AU.m src/platform_au/Info.plist
 	mkdir -p $(AU_BUNDLE)/Contents/MacOS
 	cp src/platform_au/Info.plist $(AU_BUNDLE)/Contents/Info.plist
-	$(CC) $(OBJCFL) -bundle -o $@ $(DSP_SRCS) $(UI_SRCS) src/platform_au/Hexagon78AU.m \
+	printf 'BNDL????' > $(AU_BUNDLE)/Contents/PkgInfo
+	$(CC) $(OBJCFL) -arch arm64 -arch x86_64 -bundle -o $@ $(DSP_SRCS) $(UI_SRCS) src/platform_au/Hexagon78AU.m \
 		-framework Cocoa -framework AudioToolbox -framework CoreAudio -framework CoreFoundation -lm
 	codesign --force --sign - $(AU_BUNDLE)
 
