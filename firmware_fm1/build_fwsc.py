@@ -33,7 +33,7 @@ APP_XIP     = 0x02000120
 APP_SLOT    = fm1pkg.APP_SLOT
 LOADER_LOAD = 0x01C0A800
 LOADER_NAME = b"usb_hid_ota.bin"
-PRODUCT     = "FM-1_780"
+PRODUCT     = "FM-1_778"
 DOCKER_IMG  = os.environ.get("JIELI_DOCKER_IMAGE", "debian:bookworm-slim")
 
 

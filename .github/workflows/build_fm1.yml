@@ -1,4 +1,4 @@
-name: Build Hexagon-78 FM-1 Firmware (.fwsc)
+name: Build Hexagon-78 FM-1 Firmware (.fwsc) & WebAssembly Synth
 
 on:
   push:
@@ -22,10 +22,21 @@ jobs:
       - name: Fetch JieLi AC79 SDK files
         run: fm1_base/firmware/bsp/tools/get_sdk.sh
 
-      - name: Build Hexagon-78 ULTIMATE (.fwsc)
+      - name: Build Hexagon-78 FM-1 Firmware (.fwsc)
         run: python3 firmware_fm1/build_fwsc.py
 
-      - name: Upload flashable .fwsc artifact
+      - name: Build Online Playable WebAssembly Synth (hexagon78.wasm)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq clang lld
+          clang --target=wasm32 -O3 -std=c99 -nostdlib \
+            -fno-math-errno -fno-trapping-math \
+            -Wno-unused-function -Wno-unused-parameter -Wno-initializer-overrides \
+            -Isrc \
+            -Wl,--no-entry -Wl,--export-dynamic -Wl,--initial-memory=2097152 \
+            -o docs/hexagon78.wasm src/platform_web/boc_wasm.c
+          ls -lh docs/hexagon78.wasm
+
+      - name: Upload flashable .fwsc & WebAssembly artifacts
         uses: actions/upload-artifact@v4
         with:
           name: hexagon78-fm1-firmware
@@ -33,3 +44,4 @@ jobs:
             build_fm1/hexagon78.fwsc
             build_fm1/hexagon78.bin
             build_fm1/loader/ota.bin
+            docs/hexagon78.wasm

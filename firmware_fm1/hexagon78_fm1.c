@@ -11,7 +11,7 @@
  *   - 24-bit stereo ALNK0 I2S audio (44,117.6 Hz, 128-frame blocks, real-time CPU meter)
  *   - 5 kHz scan: 27 touch keys + 14 buttons + 7 encoders + 41 LEDs + MASTER pot
  *   - USB MIDI IN (128 Program Changes!) + TRS MIDI IN (UART1/PH8)
- *   - Safe USB-MIDI OTA Updater (identity FM-1_780) + 5s OCT-/OCT+ UBOOT + Boot-loop guard
+ *   - Safe USB-MIDI OTA Updater (identity FM-1_778) + 5s OCT-/OCT+ UBOOT + Boot-loop guard
  */
 
 #include <stdint.h>
@@ -20,7 +20,7 @@
 #define FM1_INPUT_HZ     5000u   /* 5 kHz scan: halves GPIO ISR load, still 2.2 ms press latency! */
 #define FELUCCA_CDC      1
 #define FELUCCA_OTA      1
-#define FELUCCA_ID       "FM-1_780"
+#define FELUCCA_ID       "FM-1_778"
 #define RING_PUBLISH()   __asm__ volatile("" ::: "memory")
 
 /* ---- felucca-bsp chip & FM-1 board drivers ---- */

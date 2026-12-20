@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hexagon-78 — User Manual &amp; 128-Preset Guide (M-VAVE FM-1)</title>
+  <style>
+    :root {
+      --bg: #14120f;
+      --panel: #24201b;
+      --border: #4e463a;
+      --cream: #f2e8d0;
+      --dim: #9c927d;
+      --turq: #52b4ac;
+      --turq-dk: #1c4442;
+      --orange: #ee742c;
+      --ochre: #e4ae44;
+      --rust: #c43e2e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+    .stripe-o { height: 6px; background: var(--orange); }
+    .stripe-t { height: 4px; background: var(--turq); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 1.9rem; letter-spacing: 0.03em; color: var(--cream); }
+    .sub { color: var(--ochre); font-size: 0.95rem; margin-top: 4px; }
+    .nav { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 8px 14px; border-radius: 6px; text-decoration: none;
+      font-weight: 600; font-size: 0.9rem; border: 1px solid var(--border);
+      background: var(--panel); color: var(--cream);
+    }
+    .btn.primary { background: var(--orange); color: #14120f; border-color: var(--orange); }
+    .btn:hover { filter: brightness(1.12); }
+    h2 {
+      margin-top: 34px; padding-bottom: 6px; border-bottom: 2px solid var(--turq-dk);
+      color: var(--ochre); font-size: 1.3rem;
+    }
+    h3 { color: var(--turq); margin-top: 22px; font-size: 1.05rem; }
+    code {
+      background: #1b1814; border: 1px solid #353028; padding: 1px 6px; border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em;
+      color: var(--ochre);
+    }
+    pre {
+      background: #1b1814; border: 1px solid var(--border); padding: 12px 14px;
+      border-radius: 6px; overflow-x: auto;
+    }
+    pre code { border: none; padding: 0; color: var(--turq); }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.92rem; }
+    th, td {
+      text-align: left; padding: 8px 10px; border: 1px solid var(--border); vertical-align: top;
+    }
+    th { background: var(--panel); color: var(--ochre); }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    .callout {
+      background: var(--panel); border-left: 4px solid var(--orange);
+      padding: 12px 16px; border-radius: 4px; margin: 16px 0;
+    }
+    .banks { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .bank {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px;
+    }
+    .bank h3 { margin: 0 0 8px; color: var(--orange); font-size: 0.98rem; }
+    .bank p { margin: 0; font-size: 0.85rem; color: var(--cream); line-height: 1.65; }
+    .muted { color: var(--dim); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="stripe-o"></div>
+  <div class="stripe-t"></div>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>HEXAGON-78 — USER MANUAL</h1>
+        <div class="sub">Boards of Canada Polysynth Firmware for M-VAVE FM-1 · 128 Presets · ID: FM-1_778</div>
+      </div>
+      <div class="nav">
+        <a class="btn primary" href="index.html">▶ Play Online Synth</a>
+        <a class="btn" href="https://github.com/Flierelier/hexagon78-fm1-boc/releases">⬇ Download .fwsc</a>
+        <a class="btn" href="https://github.com/Flierelier/hexagon78-fm1-boc">GitHub Source</a>
+      </div>
+    </header>
+
+    <div class="callout">
+      <strong>Quick Start (5 Seconds):</strong> Turn <code>PRESETS</code> to browse all <strong>128 presets</strong>,
+      turn <code>ALGORITHM</code> to jump across the <strong>8 Banks (A–H)</strong>, turn <code>SELECT</code> to scroll pages,
+      turn <code>KNOB 1–4</code> to edit the 4 big <code>K1–K4</code> cards, press <code>SEQ</code> for a guaranteed musical
+      <strong>Random Patch</strong>, and hold <code>PLAY</code> for the live <strong>Tape Motor Brake</strong>!
+    </div>
+
+    <h2>1. The 7 Rotary Encoders (Always Consistent on Every Page)</h2>
+    <table>
+      <tr><th>FM-1 Knob</th><th>Function</th></tr>
+      <tr><td><code>PRESETS</code></td><td>Always browses all <strong>128 presets</strong> (<code>A01</code>–<code>H16</code>)</td></tr>
+      <tr><td><code>ALGORITHM</code></td><td>Always jumps across all <strong>8 Banks</strong> (<code>A</code>–<code>H</code>) with an on-screen banner</td></tr>
+      <tr><td><code>SELECT</code></td><td>Always scrolls smoothly through all <strong>20 parameter pages</strong></td></tr>
+      <tr><td><code>KNOB 1</code> – <code>KNOB 4</code></td><td>Always control the 4 large <code>K1</code>–<code>K4</code> cards aligned left-to-right on the LCD</td></tr>
+      <tr><td><code>MASTER</code> (pot)</td><td>Smooth analog-taper output volume for speaker &amp; headphones</td></tr>
+    </table>
+
+    <h2>2. The 14 Panel Buttons (1-to-1 with Printed Labels)</h2>
+    <p class="muted">Tap the same section button again to step through its sub-pages (e.g., <code>EDIT 1/5</code> → <code>2/5</code>).</p>
+    <table>
+      <tr><th>Button</th><th>Function</th></tr>
+      <tr><td><code>HOME</code></td><td>Toggles <code>HOME 1/2: PERF</code> (<code>CUT</code>, <code>RESO</code>, <code>AGE!</code>, <code>RMIX</code>) ↔ <code>HOME 2/2: MIX</code> (<code>LMIX</code>, <code>DRFT</code>, <code>DMIX</code>, <code>MMIX</code>)</td></tr>
+      <tr><td><code>EDIT</code></td><td>Cycles <code>OSC A</code> → <code>OSC B</code> → <code>OSC +</code> → <code>FILT</code> → <code>FILT+</code></td></tr>
+      <tr><td><code>ENV</code></td><td>Toggles <code>AMP ENV</code> (<code>A/D/S/R</code>) ↔ <code>FILT ENV</code> (<code>F.AT/DC/RL/SWEL</code>)</td></tr>
+      <tr><td><code>LFO</code></td><td>Toggles <code>LFO MOD</code> (<code>L1RT/L1DP/L1DS/L2RT</code>) ↔ <code>PITCH</code> (<code>GLID/DRFT/SAG/VARI</code>)</td></tr>
+      <tr><td><code>FX</code></td><td>Cycles <code>TAPE</code> → <code>TONE</code> → <code>MOD+DL</code> → <code>SPACE</code> → <code>MEDIA</code></td></tr>
+      <tr><td><code>SCL</code></td><td>Opens <code>SCALE &amp; CHORD</code> (<code>SCAL</code>, <code>VMOD</code> Poly/Mono/1-Finger Chords, <code>GLID</code>, <code>VARI</code>)</td></tr>
+      <tr><td><code>ARP</code></td><td>Opens <code>ARPEGGIO</code> (<code>ARP</code>, <code>BPM</code>, <code>SWNG</code>, <code>VMOD</code>)</td></tr>
+      <tr><td><code>GLO</code></td><td>Toggles <code>ATMO</code> (<code>FMOD</code>, <code>FLVL</code>, <code>DRON</code>, <code>VOL</code>) ↔ <code>GLOB</code> (<code>DPIT</code>, <code>NOIS</code>, <code>POST</code>, <code>MDIA</code>)</td></tr>
+      <tr><td><code>SEQ</code></td><td><strong>Musical BoC Patch Randomizer</strong> — 8 archetypes + preset hybrid morph, always warm &amp; noise-free</td></tr>
+      <tr><td><code>SAVE</code></td><td><strong>Reload / Reset Preset</strong> (undoes knob edits or exits a random patch)</td></tr>
+      <tr><td><code>PLAY</code> (hold)</td><td><strong>Live Tape Motor Brake</strong> — slows the master tape machine (including reverb/delay) to a halt</td></tr>
+      <tr><td><code>REC</code></td><td>Toggles <strong>Tape Post-Reverb</strong> (<code>PST</code>) ↔ <strong>Pre-Reverb</strong> (<code>PRE</code>)</td></tr>
+      <tr><td><code>OCT-</code> / <code>OCT+</code></td><td>Octave shift <code>-2</code> to <code>+2</code> (hold both <strong>5 seconds</strong> for safe UBOOT recovery)</td></tr>
+    </table>
+
+    <h2>3. All 20 Parameter Pages (K1–K4)</h2>
+    <table>
+      <tr><th>Button</th><th>Page</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th></tr>
+      <tr><td><code>HOME</code></td><td>1/2 PERF</td><td><code>CUT</code> Cutoff</td><td><code>RESO</code> Resonance</td><td><code>AGE!</code> Tape AGE</td><td><code>RMIX</code> Reverb Mix</td></tr>
+      <tr><td><code>HOME</code></td><td>2/2 MIX</td><td><code>LMIX</code> Layer A/B</td><td><code>DRFT</code> Voice Drift</td><td><code>DMIX</code> Delay Mix</td><td><code>MMIX</code> Mod FX Mix</td></tr>
+      <tr><td><code>EDIT</code></td><td>1/5 OSC A</td><td><code>WAVE</code> 10 Analog</td><td><code>DTUN</code> Detune</td><td><code>SUB</code> Sub Osc</td><td><code>PWM</code> PWM / Shape</td></tr>
+      <tr><td><code>EDIT</code></td><td>2/5 OSC B</td><td><code>MODE</code> 10 Haunted</td><td><code>COLR</code> Color/Vowel</td><td><code>INDX</code> Harm/Index</td><td><code>LMIX</code> Layer A/B</td></tr>
+      <tr><td><code>EDIT</code></td><td>3/5 OSC +</td><td><code>OCTA</code> Osc A Oct</td><td><code>OCTB</code> Osc B Oct</td><td><code>AIR</code> Air / Chiff</td><td><code>FDBK</code> Fdbk / Grit</td></tr>
+      <tr><td><code>EDIT</code></td><td>4/5 FILT</td><td><code>FTYP</code> L24/L12/B12/DUL</td><td><code>CUT</code> Cutoff</td><td><code>RESO</code> Resonance</td><td><code>FENV</code> Filt Env Amt</td></tr>
+      <tr><td><code>EDIT</code></td><td>5/5 FILT+</td><td><code>DRIV</code> Filter Drive</td><td><code>HPF</code> High-Pass</td><td><code>KTRK</code> Keytrack</td><td><code>VELF</code> Vel→Filter</td></tr>
+      <tr><td><code>ENV</code></td><td>1/2 AMP</td><td><code>A.AT</code> Attack</td><td><code>A.DC</code> Decay</td><td><code>A.SU</code> Sustain</td><td><code>A.RL</code> Release</td></tr>
+      <tr><td><code>ENV</code></td><td>2/2 FILT</td><td><code>F.AT</code> Filt Atk</td><td><code>F.DC</code> Filt Dec</td><td><code>F.RL</code> Filt Rel</td><td><code>SWEL</code> Rev Swell</td></tr>
+      <tr><td><code>LFO</code></td><td>1/2 MOD</td><td><code>L1RT</code> LFO1 Rate</td><td><code>L1DP</code> LFO1 Depth</td><td><code>L1DS</code> LFO1 Dest</td><td><code>L2RT</code> Drift Rate</td></tr>
+      <tr><td><code>LFO</code></td><td>2/2 PITCH</td><td><code>GLID</code> Glide</td><td><code>DRFT</code> Voice Drift</td><td><code>SAG</code> Pitch Sag</td><td><code>VARI</code> Varispeed</td></tr>
+      <tr><td><code>FX</code></td><td>1/5 TAPE</td><td><code>AGE!</code> Tape AGE</td><td><code>WOW</code> Tape Wow</td><td><code>FLUT</code> Flutter</td><td><code>TSAT</code> Tape Sat</td></tr>
+      <tr><td><code>FX</code></td><td>2/5 TONE</td><td><code>OXID</code> Oxide EQ</td><td><code>DROP</code> Dropouts</td><td><code>LOFI</code> S1000 Lo-Fi</td><td><code>POST</code> Post/Pre Rev</td></tr>
+      <tr><td><code>FX</code></td><td>3/5 MOD+DL</td><td><code>MTYP</code> CHR/PHS/ENS/FLG/VBR</td><td><code>MMIX</code> Mod Mix</td><td><code>DMOD</code> TAP/BBD/REV/HLF/SHM/FRZ</td><td><code>DMIX</code> Delay Mix</td></tr>
+      <tr><td><code>FX</code></td><td>4/5 SPACE</td><td><code>DTIM</code> Delay Time</td><td><code>DFBK</code> Delay Fdbk</td><td><code>RSIZ</code> Reverb Size</td><td><code>RDMP</code> Reverb Damp</td></tr>
+      <tr><td><code>FX</code></td><td>5/5 MEDIA</td><td><code>MDIA</code> FLT/VHS/NFB/AM/CAS</td><td><code>WIDE</code> Mono↔Stereo</td><td><code>RMIX</code> Reverb Mix</td><td><code>VARI</code> Varispeed</td></tr>
+      <tr><td><code>SCL</code></td><td>SCALE</td><td><code>SCAL</code> Key Scale</td><td><code>VMOD</code> Poly/Mono/Chords</td><td><code>GLID</code> Glide</td><td><code>VARI</code> Varispeed</td></tr>
+      <tr><td><code>ARP</code></td><td>ARPEGGIO</td><td><code>ARP</code> OFF/UP/DN/UD/RND/BOC</td><td><code>BPM</code> 50–160</td><td><code>SWNG</code> Swing</td><td><code>VMOD</code> Voice Mode</td></tr>
+      <tr><td><code>GLO</code></td><td>1/2 ATMO</td><td><code>FMOD</code> 6 Field Beds</td><td><code>FLVL</code> Field Level</td><td><code>DRON</code> VHS Drone</td><td><code>VOL</code> Master Vol</td></tr>
+      <tr><td><code>GLO</code></td><td>2/2 GLOB</td><td><code>DPIT</code> Drone Pitch</td><td><code>NOIS</code> Osc Pink Noise</td><td><code>POST</code> Post/Pre Rev</td><td><code>MDIA</code> Media EQ</td></tr>
+    </table>
+
+    <h3>Engines &amp; FX Quick Reference</h3>
+    <ul>
+      <li><strong>Layer A (10 Analog Waves):</strong> <code>SAW</code>, <code>PLS</code> (PWM), <code>TRI</code>, <code>S+T</code> (SH-101), <code>2SW</code> (Dual Saw), <code>SP3</code> (Super-3), <code>SNC</code> (Sync), <code>WEP</code> (Worn EP), <code>C70</code> (CS-70M Brass), <code>RMD</code> (Ring-Mod).</li>
+      <li><strong>Layer B (10 Haunted / Acoustic / Vocal):</strong> <code>FM</code> (DX7 Warm FM), <code>FLT</code> (Mellotron Flute), <code>ORG</code> (Farfisa Organ), <code>STR</code> (Solina Strings), <code>BEL</code> (Glass Bell), <code>VOX</code> (Formant Choir <code>OO→AA→EE→MM</code>), <code>GTR</code> (Nylon Guitar), <code>S1K</code> (12-bit S1000 Brass), <code>HPN</code> (Felt/Honky Tape Piano), <code>REC</code> (1970s School Recorder).</li>
+      <li><strong>Mod FX (5):</strong> <code>CHR</code> Juno Chorus · <code>PHS</code> Small Stone Phaser · <code>ENS</code> Solina Ensemble · <code>FLG</code> Tape Flanger · <code>VBR</code> Boss VB-2 Vibrato.</li>
+      <li><strong>Delays (6):</strong> <code>TAP</code> Space Echo · <code>BBD</code> Dark BBD · <code>REV</code> Backmask Reverse · <code>HLF</code> Half-Speed (-1 Oct) · <code>SHM</code> Shimmer (+1 Oct) · <code>FRZ</code> Infinite Freeze Cloud.</li>
+      <li><strong>Media EQs (5):</strong> <code>FLT</code> Flat · <code>VHS</code> VHS Hi-Fi · <code>NFB</code> 16mm Optical Film · <code>AM</code> Transistor Radio · <code>CAS</code> Ferric Cassette.</li>
+      <li><strong>Field Beds (6, post-FX, 0% silent default):</strong> <code>VNL</code> Vinyl+Hiss · <code>RAN</code> Rain · <code>SWR</code> Shortwave · <code>16M</code> 16mm Projector · <code>WND</code> Highlands Wind · <code>VHS</code> VHS Tracking + 60 Hz CRT.</li>
+    </ul>
+
+    <h2>4. All 128 Presets (8 Banks × 16)</h2>
+    <div class="banks">
+      <div class="bank">
+        <h3>Bank A — MHTRTC</h3>
+        <p>A01 Olson VHS · A02 Roygbiv SH · A03 Turquoise · A04 Aquarius Bs · A05 Eagle Mind · A06 Telephasic · A07 Sixtyten · A08 Kaini Rec · A09 Wildlife · A10 Open Light · A11 Pete Alone · A12 Happy Cycl · A13 Rue Whirl · A14 Smokes Qty · A15 Important · A16 Bocuma Flt</p>
+      </div>
+      <div class="bank">
+        <h3>Bank B — Geogaddi &amp; Occult</h3>
+        <p>B01 Music Math · B02 1969 Choir · B03 1969 Organ · B04 Julie Candy · B05 Gyroscope · B06 Sunshine Rc · B07 Dawn Half · B08 Backmask · B09 Horizon Rdr · B10 A Is To B · B11 Alpha Omega · B12 Corsair Drn · B13 Friendly St · B14 Redpoint · B15 Dandelion · B16 Feel Sky</p>
+      </div>
+      <div class="bank">
+        <h3>Bank C — The Campfire Headphase</h3>
+        <p>C01 Dayvan Str · C02 Peacock Flt · C03 Chromakey · C04 Satellite G · C05 Saturday Sn · C06 84 Pontiac · C07 Oscar RedEy · C08 Slow Bird · C09 Compound Ey · C10 Farewell Fr · C11 Macquarie · C12 Sherbet Hd · C13 Moment Clr · C14 Const Chrom · C15 Rainbow Vn · C16 Ataronchrn</p>
+      </div>
+      <div class="bank">
+        <h3>Bank D — Tomorrow's Harvest</h3>
+        <p>D01 Reach Dead · D02 Cold Earth · D03 Jacquard · D04 White Cycl · D05 Sick Times · D06 Palace Posy · D07 New Seeds · D08 Come 2 Dust · D09 Sundown Pad · D10 Semena Mrtv · D11 Gemini Brs · D12 Nothing Rl · D13 Split Inf · D14 Uritual · D15 Collapse · D16 Telepath</p>
+      </div>
+      <div class="bank">
+        <h3>Bank E — Early &amp; EPs</h3>
+        <p>E01 Balloon Key · E02 Nlogax 96 · E03 June 9th · E04 Seeya Later · E05 Twoism Pad · E06 Melissa Jc · E07 Sixtyniner · E08 Iced Cooly · E09 Kid 4 Today · E10 Amo Bishop · E11 Beaut Place · E12 Zoetrope · E13 Left Side · E14 Skyliner · E15 Telegraph · E16 Coke Sign</p>
+      </div>
+      <div class="bank">
+        <h3>Bank F — Analog Lab</h3>
+        <p>F01 SH101 SubBs · F02 SH101 Lead · F03 CS70M Swell · F04 Prophet Pad · F05 ProOne Plk · F06 Hollow Tri · F07 Juno 60 Pad · F08 Super3 Wash · F09 Sync Slicer · F10 RingMod Bel · F11 Worn Rhodes · F12 Acid 101 · F13 Dusty Arp · F14 Tape Poly6 · F15 Flanger Pad · F16 Seasick Saw</p>
+      </div>
+      <div class="bank">
+        <h3>Bank G — Tape Acoustic &amp; Voices</h3>
+        <p>G01 NFB Flute · G02 School Rec · G03 Felt Piano · G04 Honky VHS · G05 Choir OOH · G06 Choir AAH · G07 Choir EEH · G08 Nylon Folk · G09 Warped Gtr · G10 Farfisa 72 · G11 Harmonium · G12 Solina Str · G13 DX7 Ghost · G14 Glass Harm · G15 S1000 Horn · G16 Tape Harp</p>
+      </div>
+      <div class="bank">
+        <h3>Bank H — VHS, Reverse &amp; Ambient</h3>
+        <p>H01 1978 Attic · H02 NFB 16mm · H03 Numbers SW · H04 Highlands · H05 Rain Study · H06 VHS Track · H07 Freeze Cld · H08 Backmask 2 · H09 Half Melt · H10 Jet Flang · H11 VB2 Warble · H12 432Hz Tape · H13 AM Memory · H14 Mono 1974 · H15 Sub Horizn · H16 Endless Shm</p>
+      </div>
+    </div>
+
+    <h2>5. MIDI Implementation (USB-C &amp; TRS MIDI IN)</h2>
+    <table>
+      <tr><th>MIDI Message</th><th>Function</th></tr>
+      <tr><td>Note On / Off &amp; Pitch Bend</td><td>Velocity-sensitive playback (±2 semitones bend)</td></tr>
+      <tr><td>Program Change <code>0–127</code></td><td>Direct 1-to-1 selection of all 128 presets (<code>A01</code>–<code>H16</code>)</td></tr>
+      <tr><td><code>CC 1</code> (Mod Wheel)</td><td><code>Tape AGE!</code> master nostalgia macro</td></tr>
+      <tr><td><code>CC 7</code> / <code>CC 64</code></td><td>Master Volume / Sustain Pedal</td></tr>
+      <tr><td><code>CC 20–23</code></td><td>Controls <code>K1</code>–<code>K4</code> on the current page</td></tr>
+      <tr><td><code>CC 71</code> / <code>CC 74</code></td><td>Filter Resonance / Filter Cutoff</td></tr>
+      <tr><td><code>CC 91</code> / <code>CC 93</code></td><td>Reverb Mix / Mod FX Mix</td></tr>
+      <tr><td><code>CC 120</code> / <code>CC 123</code></td><td>All Sound Off / Panic</td></tr>
+    </table>
+
+    <h2>6. Installing &amp; Recovery</h2>
+    <pre><code>python3 fm1_base/firmware/bsp/tools/fm1_install.py hexagon78.fwsc</code></pre>
+    <p class="muted">
+      Includes the full USB-MIDI OTA update loader (<code>FM-1_778</code>, supporting both P25Q80 and UC25HQ80 flash chips) so you can return to stock V15 or switch to any other custom firmware anytime. Emergency recovery: hold <code>OCT-</code> + <code>OCT+</code> for 5 seconds.
+    </p>
+  </div>
+</body>
+</html>

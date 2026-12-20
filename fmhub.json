@@ -1,0 +1,11 @@
+{
+  "what": "A 6-voice dual-layer Boards of Canada polysynth with 128 presets across 8 banks, 10x10 analog and haunted acoustic engines, VHS and cassette tape degradation, reverse and freeze delays, live tape motor brake, vintage media EQs, and a musical patch randomizer.",
+  "author": "Flierelier",
+  "kinds": ["synth"],
+  "play": "https://flierelier.github.io/hexagon78-fm1-boc/",
+  "cheat": "https://flierelier.github.io/hexagon78-fm1-boc/manual.html",
+  "image": "docs/card.png",
+  "color": "#EE742C",
+  "sounds": "none – all synthesised",
+  "devices": ["m-vave-fm-1"]
+}

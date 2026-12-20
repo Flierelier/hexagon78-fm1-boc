@@ -388,7 +388,7 @@ void boc_synth_set_param(boc_synth_t *s, boc_param_id_t id, float value) {
     const boc_param_meta_t *m = &g_boc_param_meta[id];
     float clamped = boc_clampf(value, m->min_val, m->max_val);
     if (m->is_discrete) {
-        clamped = boc_floorf(clamped + (clamped >= 0.0f ? 0.5f : -0.5f));
+        clamped = (float)((int)(clamped >= 0.0f ? (clamped + 0.5f) : (clamped - 0.5f)));
     }
     s->params[id] = clamped;
     if (id == P_SCALE) {

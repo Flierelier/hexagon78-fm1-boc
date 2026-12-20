@@ -2,6 +2,7 @@ boc_fm1_sim
 boc_demo_render
 demos/*.wav
 build_fm1/
+build_au/
 fm1_base/
 .DS_Store
 *.o

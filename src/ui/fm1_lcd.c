@@ -190,10 +190,12 @@ void fm1_lcd_render(fm1_lcd_t *lcd, const boc_synth_t *s, float dt_sec) {
         draw_text(lcd, 117, 9, pr->era, COL_TURQ);
     }
 
-    /* Voice Activity LEDs */
+    /* Voice Activity LEDs (fits cleanly for both 6-voice FM-1 and 8-voice Mac/WASM!) */
+    int vstep = (BOC_MAX_VOICES > 6) ? 5 : 6;
+    int vw    = (BOC_MAX_VOICES > 6) ? 3 : 4;
     for (int v = 0; v < BOC_MAX_VOICES; ++v) {
         uint16_t vc = s->voices[v].active ? COL_ORANGE : COL_BORDER;
-        fill_rect(lcd, 170 + v * 6, 7, 4, 10, vc);
+        fill_rect(lcd, 170 + v * vstep, 7, vw, 10, vc);
     }
 
     /* Stereo peak mini VU */

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hexagon-78 — Playable Boards of Canada Polysynth (M-VAVE FM-1)</title>
+  <style>
+    :root {
+      --bg: #12100e;
+      --chassis: #211e1a;
+      --panel: #2b2721;
+      --border: #4d4539;
+      --cream: #f2e8d0;
+      --dim: #9e9480;
+      --turq: #52b4ac;
+      --turq-dk: #1b4240;
+      --orange: #ee742c;
+      --ochre: #e4ae44;
+      --rust: #c83e2b;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .stripe-o { width: 100%; height: 6px; background: var(--orange); }
+    .stripe-t { width: 100%; height: 4px; background: var(--turq); }
+    .topbar {
+      width: 100%; max-width: 980px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 14px 18px 8px;
+    }
+    .brand { font-size: 1rem; font-weight: 700; letter-spacing: 0.05em; }
+    .brand span { color: var(--orange); }
+    .links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .link-btn {
+      padding: 6px 11px; border-radius: 5px; font-size: 0.78rem; font-weight: 700;
+      text-decoration: none; color: var(--cream); background: var(--panel);
+      border: 1px solid var(--border); cursor: pointer; font-family: inherit;
+    }
+    .link-btn.accent { background: var(--orange); color: #14120f; border-color: var(--orange); }
+    .link-btn:hover { filter: brightness(1.12); }
+
+    .fm1 {
+      width: 100%; max-width: 960px;
+      background: var(--chassis);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 6px 12px 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+
+    .upper {
+      display: grid;
+      grid-template-columns: 220px 1fr 220px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .upper { grid-template-columns: 1fr; }
+    }
+
+    .col { display: flex; flex-direction: column; gap: 8px; }
+    .col-title {
+      font-size: 0.72rem; color: var(--ochre); letter-spacing: 0.08em;
+      border-bottom: 1px solid var(--border); padding-bottom: 4px; margin-bottom: 2px;
+    }
+
+    .screen-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .bezel {
+      background: #080807; padding: 10px; border-radius: 10px;
+      border: 2px solid #3a342c; box-shadow: inset 0 0 12px #000;
+    }
+    canvas#lcd {
+      width: 312px; height: 312px; display: block;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+      background: #14120f;
+    }
+    @media (max-width: 420px) {
+      canvas#lcd { width: 240px; height: 240px; }
+    }
+
+    .btn-row { display: flex; gap: 6px; }
+    button.hw, select.hw {
+      font-family: inherit; font-size: 0.78rem; font-weight: 700;
+      color: var(--cream); background: var(--panel);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 8px 10px; cursor: pointer; flex: 1;
+      transition: background 0.08s, border-color 0.08s;
+    }
+    button.hw:hover, select.hw:hover { border-color: var(--ochre); }
+    button.hw:active, button.hw.active {
+      background: var(--orange); color: #14120f; border-color: var(--orange);
+    }
+    button.hw.rnd { background: var(--turq-dk); border-color: var(--turq); color: var(--turq); }
+    button.hw.rnd.active, button.hw.rnd:hover { background: var(--turq); color: #14120f; }
+    button.hw.brake { background: #3b1c18; border-color: var(--rust); color: #ffaba0; }
+    button.hw.brake.active { background: var(--rust); color: #fff; }
+    button.hw.jam.active { background: var(--ochre); color: #14120f; border-color: var(--ochre); }
+
+    .bank-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .bank-grid button.hw { padding: 6px 6px; font-size: 0.72rem; }
+
+    /* 8 FM-1 Section Buttons */
+    .sections {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
+      margin-top: 14px;
+    }
+    @media (max-width: 680px) { .sections { grid-template-columns: repeat(4, 1fr); } }
+    .sec-btn {
+      position: relative; padding: 9px 4px 7px; text-align: center;
+      font-family: inherit; font-size: 0.75rem; font-weight: 700;
+      background: var(--panel); color: var(--cream);
+      border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+    }
+    .sec-btn .led {
+      display: block; width: 18px; height: 3px; border-radius: 2px;
+      background: #443d33; margin: 0 auto 5px;
+    }
+    .sec-btn.active { border-color: var(--orange); background: #382c20; }
+    .sec-btn.active .led { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+
+    /* 4 Big K1-K4 Rotary Encoders */
+    .knobs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      margin-top: 14px; padding: 12px; background: #1a1815;
+      border: 1px solid var(--border); border-radius: 10px;
+    }
+    .knob-cell {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .knob-dial {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #3a352e, #1d1a16);
+      border: 3px solid var(--turq);
+      position: relative; cursor: ns-resize; touch-action: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+    .knob-dial.orange { border-color: var(--orange); }
+    .knob-ptr {
+      position: absolute; left: 50%; top: 50%;
+      width: 4px; height: 26px; background: var(--cream);
+      border-radius: 2px; transform-origin: 50% 0%;
+      margin-left: -2px;
+    }
+    .knob-tag { font-size: 0.76rem; color: var(--ochre); font-weight: 700; }
+
+    /* 27 FM-1 Touch Keys */
+    .keys-wrap {
+      margin-top: 14px; overflow-x: auto; padding-bottom: 4px;
+    }
+    .keys {
+      display: grid; grid-template-columns: repeat(27, minmax(26px, 1fr));
+      gap: 3px; min-width: 720px;
+    }
+    .key {
+      height: 112px; border-radius: 4px; position: relative; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      padding-bottom: 8px; font-size: 0.65rem; font-weight: 700;
+      border: 1px solid #3c362d; touch-action: none;
+    }
+    .key.white { background: #dfd5be; color: #3a332a; }
+    .key.black { background: #2d2924; color: #b6ab96; }
+    .key.pressed { background: var(--orange) !important; color: #14120f !important; }
+    .key .kled {
+      width: 6px; height: 6px; border-radius: 50%; margin-bottom: 6px;
+      background: rgba(82,180,172,0.35);
+    }
+    .key.pressed .kled { background: #fff4c4; box-shadow: 0 0 6px #fff; }
+
+    .status {
+      margin-top: 10px; font-size: 0.74rem; color: var(--dim);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    }
+    .status strong { color: var(--turq); }
+  </style>
+</head>
+<body>
+  <div class="stripe-o"></div>
+  <div class="stripe-t"></div>
+
+  <div class="topbar">
+    <div class="brand">M-VAVE FM-1 // <span>HEXAGON-78</span> BOARDS OF CANADA POLYSYNTH</div>
+    <div class="links">
+      <button id="audioBtn" class="link-btn accent">▶ START AUDIO</button>
+      <a class="link-btn" href="manual.html">📖 English Manual</a>
+      <a class="link-btn" href="https://github.com/Flierelier/hexagon78-fm1-boc/releases">⬇ Download .fwsc</a>
+      <a class="link-btn" href="https://github.com/Flierelier/hexagon78-fm1-boc">GitHub</a>
+    </div>
+  </div>
+
+  <div class="fm1">
+    <div class="upper">
+      <!-- Left Column: Presets, Demo Jam, Octave, Utility -->
+      <div class="col">
+        <div class="col-title">PRESETS (128 PATCHES)</div>
+        <select id="presetSelect" class="hw" aria-label="Preset Selector">
+          <option>Loading WASM...</option>
+        </select>
+        <div class="btn-row">
+          <button id="prevPreset" class="hw">◀ PREV</button>
+          <button id="nextPreset" class="hw">NEXT ▶</button>
+        </div>
+
+        <div class="col-title" style="margin-top:6px;">PLAY &amp; PERFORMANCE</div>
+        <button id="jamBtn" class="hw jam">▶ BoC DEMO JAM</button>
+        <div class="btn-row">
+          <button id="octDn" class="hw">OCT -</button>
+          <button id="octUp" class="hw">OCT +</button>
+        </div>
+        <div class="btn-row">
+          <button id="reloadBtn" class="hw">↺ SAVE: RESET</button>
+          <button id="panicBtn" class="hw">PANIC</button>
+        </div>
+        <button id="postBtn" class="hw">REC: TAPE POST/PRE</button>
+      </div>
+
+      <!-- Center: Authentic 240x240 FM-1 LCD -->
+      <div class="screen-wrap">
+        <div class="bezel">
+          <canvas id="lcd" width="240" height="240"></canvas>
+        </div>
+        <div class="btn-row" style="width:312px; max-width:100%;">
+          <button id="selPrev" class="hw">SEL ◀ PG</button>
+          <button id="selNext" class="hw">SEL PG ▶</button>
+          <button id="algPrev" class="hw">ALG ◀ BNK</button>
+          <button id="algNext" class="hw">ALG BNK ▶</button>
+        </div>
+      </div>
+
+      <!-- Right Column: 8 Banks, Musical Randomizer, Tape Brake -->
+      <div class="col">
+        <div class="col-title">ALGORITHM: 8 BANKS</div>
+        <div class="bank-grid" id="bankGrid"></div>
+
+        <div class="col-title" style="margin-top:6px;">MAGIC CONTROLS</div>
+        <button id="rndBtn" class="hw rnd">✦ SEQ: MUSICAL RANDOM (P)</button>
+        <button id="brakeBtn" class="hw brake">▼ PLAY: TAPE BRAKE (SPACE)</button>
+      </div>
+    </div>
+
+    <!-- 8 Physical FM-1 Section Buttons -->
+    <div class="sections" id="sectionRow"></div>
+
+    <!-- 4 Large K1-K4 Rotary Encoders -->
+    <div class="knobs" id="knobRow"></div>
+
+    <!-- 27 FM-1 Touch Keys -->
+    <div class="keys-wrap">
+      <div class="keys" id="keyRow"></div>
+    </div>
+
+    <div class="status">
+      <div id="statusMsg">Click <strong>▶ START AUDIO</strong> or press any key to wake the WebAssembly synth.</div>
+      <div>QWERTY: <strong>Z–M / Q–I</strong> · Presets: <strong>[ / ]</strong> · Random: <strong>P</strong> · Brake: <strong>Space</strong> · <strong>WebMIDI Ready</strong></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const SECTIONS = [
+      { name: 'HOME', lo: 0,  hi: 1  },
+      { name: 'EDIT', lo: 2,  hi: 6  },
+      { name: 'ENV',  lo: 7,  hi: 8  },
+      { name: 'LFO',  lo: 9,  hi: 10 },
+      { name: 'FX',   lo: 11, hi: 15 },
+      { name: 'SCL',  lo: 16, hi: 16 },
+      { name: 'ARP',  lo: 17, hi: 17 },
+      { name: 'GLO',  lo: 18, hi: 19 },
+    ];
+    const BANKS = ['A:MHTR','B:GEOG','C:CAMP','D:HARV','E:EPS','F:ANLG','G:ACOU','H:VHS'];
+    const QWERTY = 'zsxdcvgbhnjm,q2w3er5t6y7ui';
+
+    let ctx = null, node = null, started = false, ready = false;
+    let curPage = 0, curPreset = 0, curNorms = [0.5, 0.2, 0.5, 0.5];
+    let jamTimer = null, jamTick = 0, jamNotes = [];
+    const heldQwerty = new Set();
+
+    const lcd = document.getElementById('lcd');
+    const lcdCtx = lcd.getContext('2d');
+    const imgData = lcdCtx.createImageData(240, 240);
+    const statusMsg = document.getElementById('statusMsg');
+    const presetSelect = document.getElementById('presetSelect');
+    const audioBtn = document.getElementById('audioBtn');
+    const rndBtn = document.getElementById('rndBtn');
+    const brakeBtn = document.getElementById('brakeBtn');
+    const jamBtn = document.getElementById('jamBtn');
+
+    function send(msg) { if (node) node.port.postMessage(msg); }
+
+    async function ensureAudio() {
+      if (started) {
+        if (ctx && ctx.state === 'suspended') await ctx.resume();
+        return;
+      }
+      started = true;
+      audioBtn.textContent = 'LOADING WASM...';
+      try {
+        ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 44100 });
+        await ctx.audioWorklet.addModule('worklet.js');
+        const res = await fetch('hexagon78.wasm');
+        if (!res.ok) throw new Error('Could not load hexagon78.wasm (' + res.status + ')');
+        const wasmBytes = await res.arrayBuffer();
+        node = new AudioWorkletNode(ctx, 'hexagon78-processor', {
+          numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2]
+        });
+        node.connect(ctx.destination);
+        node.port.onmessage = onWorkletMsg;
+        node.port.postMessage({ type: 'init', wasmBytes }, [wasmBytes]);
+        if (ctx.state === 'suspended') await ctx.resume();
+        initWebMIDI();
+      } catch (err) {
+        started = false;
+        audioBtn.textContent = '▶ RETRY AUDIO';
+        statusMsg.innerHTML = '<strong style="color:#ff8a7a">Audio init error:</strong> ' + err.message;
+      }
+    }
+
+    function onWorkletMsg(ev) {
+      const m = ev.data;
+      if (m.type === 'ready') {
+        ready = true;
+        audioBtn.textContent = '● AUDIO LIVE';
+        audioBtn.classList.remove('accent');
+        statusMsg.innerHTML = 'Running exact <strong>Hexagon-78 C99 DSP</strong> in WebAssembly — 128 presets ready!';
+        presetSelect.innerHTML = '';
+        m.presets.forEach((name, idx) => {
+          const opt = document.createElement('option');
+          opt.value = idx; opt.textContent = name;
+          presetSelect.appendChild(opt);
+        });
+      } else if (m.type === 'frame') {
+        imgData.data.set(new Uint8ClampedArray(m.rgba));
+        lcdCtx.putImageData(imgData, 0, 0);
+        curPage = m.page;
+        curPreset = m.preset;
+        curNorms = m.norms;
+        if (Number(presetSelect.value) !== m.preset) presetSelect.value = m.preset;
+        updateSectionLEDs();
+        updateKnobDials();
+        rndBtn.classList.toggle('active', !!m.isRandom);
+        brakeBtn.classList.toggle('active', !!m.brake);
+      } else if (m.type === 'error') {
+        statusMsg.innerHTML = '<strong style="color:#ff8a7a">WASM error:</strong> ' + m.message;
+      }
+    }
+
+    /* Build 8 Bank buttons */
+    const bankGrid = document.getElementById('bankGrid');
+    BANKS.forEach((label, idx) => {
+      const b = document.createElement('button');
+      b.className = 'hw'; b.textContent = label;
+      b.onclick = async () => { await ensureAudio(); send({ type: 'bank', idx }); };
+      bankGrid.appendChild(b);
+    });
+
+    /* Build 8 FM-1 Section buttons */
+    const secRow = document.getElementById('sectionRow');
+    const secBtns = SECTIONS.map((s) => {
+      const b = document.createElement('button');
+      b.className = 'sec-btn';
+      b.innerHTML = '<span class="led"></span>' + s.name;
+      b.onclick = async () => {
+        await ensureAudio();
+        const np = (curPage >= s.lo && curPage < s.hi) ? (curPage + 1) : s.lo;
+        send({ type: 'page', idx: np });
+      };
+      secRow.appendChild(b);
+      return b;
+    });
+    function updateSectionLEDs() {
+      SECTIONS.forEach((s, i) => secBtns[i].classList.toggle('active', curPage >= s.lo && curPage <= s.hi));
+    }
+
+    /* Build 4 Interactive Rotary Knobs (K1..K4) */
+    const knobRow = document.getElementById('knobRow');
+    const knobPtrs = [];
+    for (let k = 0; k < 4; k++) {
+      const cell = document.createElement('div');
+      cell.className = 'knob-cell';
+      const dial = document.createElement('div');
+      dial.className = 'knob-dial' + (k === 2 ? ' orange' : '');
+      const ptr = document.createElement('div');
+      ptr.className = 'knob-ptr';
+      dial.appendChild(ptr);
+      knobPtrs.push(ptr);
+      const tag = document.createElement('div');
+      tag.className = 'knob-tag';
+      tag.textContent = 'KNOB ' + (k + 1) + ' (K' + (k + 1) + ')';
+      cell.appendChild(dial);
+      cell.appendChild(tag);
+      knobRow.appendChild(cell);
+
+      let dragging = false, startY = 0, startNorm = 0;
+      dial.addEventListener('pointerdown', async (e) => {
+        await ensureAudio();
+        dragging = true; startY = e.clientY; startNorm = curNorms[k];
+        dial.setPointerCapture(e.pointerId);
+      });
+      dial.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const next = Math.max(0, Math.min(1, startNorm + (startY - e.clientY) / 140));
+        send({ type: 'paramNorm', slot: k, norm: next });
+      });
+      dial.addEventListener('pointerup', () => { dragging = false; });
+      dial.addEventListener('wheel', async (e) => {
+        e.preventDefault();
+        await ensureAudio();
+        send({ type: 'encTurn', slot: k, delta: e.deltaY < 0 ? 1 : -1 });
+      }, { passive: false });
+    }
+    function updateKnobDials() {
+      for (let k = 0; k < 4; k++) {
+        const deg = -135 + curNorms[k] * 270;
+        knobPtrs[k].style.transform = `rotate(${deg + 180}deg)`;
+      }
+    }
+
+    /* Build 27 FM-1 Touch Keys */
+    const keyRow = document.getElementById('keyRow');
+    const keyEls = [];
+    for (let k = 0; k < 27; k++) {
+      const pc = k % 12;
+      const isBlack = [1,3,6,8,10].includes(pc);
+      const el = document.createElement('div');
+      el.className = 'key ' + (isBlack ? 'black' : 'white');
+      const qw = k < QWERTY.length ? QWERTY[k].toUpperCase() : '';
+      el.innerHTML = '<div class="kled"></div><span>' + qw + '</span>';
+      keyRow.appendChild(el);
+      keyEls.push(el);
+
+      let down = false;
+      el.addEventListener('pointerdown', async (e) => {
+        e.preventDefault();
+        await ensureAudio();
+        down = true; el.classList.add('pressed');
+        el.setPointerCapture(e.pointerId);
+        send({ type: 'keyOn', key: k, vel: 0.85 });
+      });
+      const rel = () => {
+        if (!down) return;
+        down = false; el.classList.remove('pressed');
+        send({ type: 'keyOff', key: k });
+      };
+      el.addEventListener('pointerup', rel);
+      el.addEventListener('pointercancel', rel);
+    }
+
+    /* Wire buttons */
+    audioBtn.onclick = ensureAudio;
+    presetSelect.onchange = async () => { await ensureAudio(); send({ type: 'preset', idx: Number(presetSelect.value) }); };
+    document.getElementById('prevPreset').onclick = async () => { await ensureAudio(); send({ type: 'presetDelta', delta: -1 }); };
+    document.getElementById('nextPreset').onclick = async () => { await ensureAudio(); send({ type: 'presetDelta', delta: 1 }); };
+    document.getElementById('selPrev').onclick = async () => { await ensureAudio(); send({ type: 'pageDelta', delta: -1 }); };
+    document.getElementById('selNext').onclick = async () => { await ensureAudio(); send({ type: 'pageDelta', delta: 1 }); };
+    document.getElementById('algPrev').onclick = async () => { await ensureAudio(); send({ type: 'bankDelta', delta: -1 }); };
+    document.getElementById('algNext').onclick = async () => { await ensureAudio(); send({ type: 'bankDelta', delta: 1 }); };
+    document.getElementById('octDn').onclick = async () => { await ensureAudio(); send({ type: 'octDelta', delta: -1 }); };
+    document.getElementById('octUp').onclick = async () => { await ensureAudio(); send({ type: 'octDelta', delta: 1 }); };
+    document.getElementById('reloadBtn').onclick = async () => { await ensureAudio(); send({ type: 'reload' }); };
+    document.getElementById('panicBtn').onclick = async () => { await ensureAudio(); stopJam(); send({ type: 'panic' }); };
+    document.getElementById('postBtn').onclick = async () => { await ensureAudio(); send({ type: 'postRev' }); };
+    rndBtn.onclick = async () => {
+      await ensureAudio();
+      send({ type: 'random', seed: (Date.now() ^ (Math.random() * 0xFFFFFFFF)) >>> 0 });
+    };
+
+    /* Hold Tape Motor Brake */
+    brakeBtn.addEventListener('pointerdown', async (e) => {
+      e.preventDefault(); await ensureAudio();
+      brakeBtn.setPointerCapture(e.pointerId);
+      send({ type: 'brake', held: 1 });
+    });
+    const releaseBrake = () => send({ type: 'brake', held: 0 });
+    brakeBtn.addEventListener('pointerup', releaseBrake);
+    brakeBtn.addEventListener('pointercancel', releaseBrake);
+
+    /* Built-in BoC Demo Jam (Fmaj7 -> Dm9 -> Bbmaj7 -> Cadd9) */
+    const CHORDS = [[53,57,60,64],[50,53,57,64],[46,50,53,57],[48,52,55,62]];
+    function stopJam() {
+      if (jamTimer) { clearInterval(jamTimer); jamTimer = null; }
+      jamNotes.forEach(n => send({ type: 'noteOff', note: n }));
+      jamNotes = [];
+      jamBtn.classList.remove('active');
+      jamBtn.textContent = '▶ BoC DEMO JAM';
+    }
+    jamBtn.onclick = async () => {
+      await ensureAudio();
+      if (jamTimer) { stopJam(); return; }
+      jamTick = 0;
+      jamBtn.classList.add('active');
+      jamBtn.textContent = '■ STOP DEMO JAM';
+      const step = () => {
+        const stepInBar = jamTick % 12;
+        const ch = CHORDS[Math.floor(jamTick / 12) % CHORDS.length];
+        if (stepInBar === 0) {
+          jamNotes.forEach(n => send({ type: 'noteOff', note: n }));
+          jamNotes = ch.slice();
+          jamNotes.forEach(n => send({ type: 'noteOn', note: n, vel: 0.78 }));
+        } else if (stepInBar === 10) {
+          jamNotes.forEach(n => send({ type: 'noteOff', note: n }));
+          jamNotes = [];
+        }
+        jamTick++;
+      };
+      step();
+      jamTimer = setInterval(step, 340);
+    };
+
+    /* QWERTY Keyboard Support */
+    window.addEventListener('keydown', async (e) => {
+      if (e.repeat || e.target.tagName === 'SELECT') return;
+      const ch = e.key.toLowerCase();
+      if (ch === ' ') { e.preventDefault(); await ensureAudio(); send({ type: 'brake', held: 1 }); return; }
+      if (ch === '[') { await ensureAudio(); send({ type: 'presetDelta', delta: -1 }); return; }
+      if (ch === ']') { await ensureAudio(); send({ type: 'presetDelta', delta: 1 }); return; }
+      if (ch === 'p') { await ensureAudio(); send({ type: 'random', seed: (Date.now() ^ (Math.random() * 0xFFFFFFFF)) >>> 0 }); return; }
+      if (ch === '-') { await ensureAudio(); send({ type: 'octDelta', delta: -1 }); return; }
+      if (ch === '=' || ch === '+') { await ensureAudio(); send({ type: 'octDelta', delta: 1 }); return; }
+      const k = QWERTY.indexOf(ch);
+      if (k >= 0 && !heldQwerty.has(ch)) {
+        heldQwerty.add(ch);
+        await ensureAudio();
+        keyEls[k].classList.add('pressed');
+        send({ type: 'keyOn', key: k, vel: 0.85 });
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      const ch = e.key.toLowerCase();
+      if (ch === ' ') { send({ type: 'brake', held: 0 }); return; }
+      const k = QWERTY.indexOf(ch);
+      if (k >= 0 && heldQwerty.has(ch)) {
+        heldQwerty.delete(ch);
+        keyEls[k].classList.remove('pressed');
+        send({ type: 'keyOff', key: k });
+      }
+    });
+
+    /* WebMIDI External Keyboard Support */
+    async function initWebMIDI() {
+      if (!navigator.requestMIDIAccess) return;
+      try {
+        const midi = await navigator.requestMIDIAccess();
+        const bind = () => {
+          for (const inp of midi.inputs.values()) {
+            inp.onmidimessage = (ev) => {
+              const [st, d1, d2 = 0] = ev.data;
+              const cmd = st & 0xF0;
+              if (cmd === 0x90 && d2 > 0) send({ type: 'noteOn', note: d1, vel: d2 / 127 });
+              else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) send({ type: 'noteOff', note: d1 });
+              else if (cmd === 0xB0) send({ type: 'cc', cc: d1, val: d2 });
+              else if (cmd === 0xE0) send({ type: 'pitchBend', val: (((d2 << 7) | d1) - 8192) / 8192 });
+              else if (cmd === 0xC0) send({ type: 'preset', idx: d1 % 128 });
+            };
+          }
+        };
+        bind();
+        midi.onstatechange = bind;
+      } catch (_) {}
+    }
+  })();
+  </script>
+</body>
+</html>

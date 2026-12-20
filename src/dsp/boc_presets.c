@@ -152,7 +152,7 @@ void boc_format_param_value(boc_param_id_t id, float val, char *buf, int buf_len
     static const char *arps[]   = {"OFF","UP","DN","U/D","RND","BOC"};
     static const char *scales[] = {"CHR","MIN","DOR","MIX","MAJ","PNT"};
 
-    int iv = (int)boc_floorf(val + (val >= 0.0f ? 0.5f : -0.5f));
+    int iv = (int)(val >= 0.0f ? (val + 0.5f) : (val - 0.5f));
     switch (id) {
         case P_OSC_A_WAVE:      copy_str(buf, buf_len, waves[iv < 0 ? 0 : (iv > 9 ? 9 : iv)]); break;
         case P_OSC_B_MODE:      copy_str(buf, buf_len, bmodes[iv < 0 ? 0 : (iv > 9 ? 9 : iv)]); break;
