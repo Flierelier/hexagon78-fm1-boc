@@ -138,6 +138,27 @@ static void copy_str(char *dst, int dst_len, const char *src) {
     dst[i] = '\0';
 }
 
+/* Format ADSR time in <= 4 chars ("2ms", "65ms", "0.8s", "6.6s") for BIG 2x FM-1 LCD display! */
+static void fmt_env_sec(float sec, char *buf, int buf_len) {
+    if (sec < 0.0995f) {
+        int ms = (int)(sec * 1000.0f + 0.5f);
+        if (ms < 1) ms = 1;
+        int n = boc_fmt_int(buf, buf_len - 2, ms, 0);
+        if (n + 2 < buf_len) { buf[n++] = 'm'; buf[n++] = 's'; buf[n] = '\0'; }
+    } else {
+        int tenths = (int)(sec * 10.0f + 0.5f);
+        int whole  = tenths / 10;
+        int frac   = tenths % 10;
+        int n = boc_fmt_int(buf, buf_len - 3, whole, 0);
+        if (n + 3 < buf_len) {
+            buf[n++] = '.';
+            buf[n++] = (char)('0' + frac);
+            buf[n++] = 's';
+            buf[n] = '\0';
+        }
+    }
+}
+
 void boc_format_param_value(boc_param_id_t id, float val, char *buf, int buf_len) {
     static const char *waves[]  = {"SAW","PLS","TRI","S+T","2SW","SP3","SNC","WEP","C70","RMD"};
     static const char *bmodes[] = {"FM","FLT","ORG","STR","BEL","VOX","GTR","S1K","HPN","REC"};
@@ -172,6 +193,24 @@ void boc_format_param_value(boc_param_id_t id, float val, char *buf, int buf_len
         case P_VARISPEED_CENTS: boc_fmt_int(buf, buf_len, iv, 1); break;
         case P_ARP_BPM:         boc_fmt_int(buf, buf_len, iv, 0); break;
         case P_FILT_ENV_AMT:    boc_fmt_int(buf, buf_len, (int)(val * 99.0f), 1); break;
+        case P_AMP_ATTACK:
+        case P_FILT_ATTACK: {
+            float n = boc_clampf(val, 0.0f, 1.0f);
+            fmt_env_sec(0.002f + 0.14f * n * n + 6.50f * n * n * n, buf, buf_len);
+            break;
+        }
+        case P_AMP_DECAY:
+        case P_FILT_DECAY: {
+            float n = boc_clampf(val, 0.0f, 1.0f);
+            fmt_env_sec(0.015f + 0.45f * n * n + 6.50f * n * n * n, buf, buf_len);
+            break;
+        }
+        case P_AMP_RELEASE:
+        case P_FILT_RELEASE: {
+            float n = boc_clampf(val, 0.0f, 1.0f);
+            fmt_env_sec(0.015f + 0.50f * n * n + 8.50f * n * n * n, buf, buf_len);
+            break;
+        }
         default: {
             int n = boc_fmt_int(buf, buf_len - 1, (int)(val * 100.0f + 0.5f), 0);
             if (n < buf_len - 1) { buf[n++] = '%'; buf[n] = '\0'; }

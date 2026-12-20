@@ -19,6 +19,9 @@ typedef struct {
     float decay_rate;
     float sustain;
     float release_rate;
+    float last_atk;
+    float last_dec;
+    float last_rel;
 } boc_adsr_t;
 
 /* Multi-mode filter state: 4-pole ladder + 2-pole SVF (LP12/BP12/HPF) */

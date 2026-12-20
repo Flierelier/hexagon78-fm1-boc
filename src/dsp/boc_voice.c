@@ -11,8 +11,24 @@ static const float k_fm_ratios[12] = {
 static const float k_vowel_f1[4] = { 340.0f, 700.0f, 310.0f, 260.0f };
 static const float k_vowel_f2[4] = { 760.0f, 1180.0f, 2200.0f, 920.0f };
 
-static float env_time_to_rate(float norm, float min_sec, float max_sec, float sr) {
-    float sec = min_sec * boc_powf(max_sec / min_sec, boc_clampf(norm, 0.0f, 1.0f));
+/* Musical cubic time curves (zero powf!) matching LCD ms/s display 1-to-1:
+ *   Attack:  0% = 2ms, 25% = 0.11s, 50% = 0.85s, 75% = 2.8s, 100% = 6.6s
+ *   Decay:   0% = 15ms, 50% = 0.94s, 100% = 7.0s
+ *   Release: 0% = 15ms, 50% = 1.20s, 100% = 9.0s */
+static inline float adsr_attack_sec(float norm) {
+    float n = boc_clampf(norm, 0.0f, 1.0f);
+    return 0.002f + 0.14f * n * n + 6.50f * n * n * n;
+}
+static inline float adsr_decay_sec(float norm) {
+    float n = boc_clampf(norm, 0.0f, 1.0f);
+    return 0.015f + 0.45f * n * n + 6.50f * n * n * n;
+}
+static inline float adsr_release_sec(float norm) {
+    float n = boc_clampf(norm, 0.0f, 1.0f);
+    return 0.015f + 0.50f * n * n + 8.50f * n * n * n;
+}
+
+static inline float exp_decay_coeff(float sec, float sr) {
     float samples = sec * sr;
     if (samples < 1.0f) samples = 1.0f;
     return 1.0f - boc_expf(-4.5f / samples);
@@ -20,16 +36,30 @@ static float env_time_to_rate(float norm, float min_sec, float max_sec, float sr
 
 static void adsr_update_rates(boc_adsr_t *e, float atk, float dec, float sus, float rel,
                               float scale, float sr) {
-    e->attack_rate  = env_time_to_rate(atk, 0.002f * scale, 4.2f * scale, sr);
-    e->decay_rate   = env_time_to_rate(dec, 0.015f * scale, 6.5f * scale, sr);
+    float a_samples = adsr_attack_sec(atk) * scale * sr;
+    if (a_samples < 1.0f) a_samples = 1.0f;
+    e->attack_rate  = 1.0f / a_samples; /* True linear attack increment! */
+    e->decay_rate   = exp_decay_coeff(adsr_decay_sec(dec) * scale, sr);
     e->sustain      = boc_clampf(sus, 0.0f, 1.0f);
-    e->release_rate = env_time_to_rate(rel, 0.020f * scale, 9.0f * scale, sr);
+    e->release_rate = exp_decay_coeff(adsr_release_sec(rel) * scale, sr);
+    e->last_atk     = atk;
+    e->last_dec     = dec;
+    e->last_rel     = rel;
+}
+
+static inline void adsr_sync_live(boc_adsr_t *e, float atk, float dec, float sus, float rel,
+                                  float scale, float sr) {
+    e->sustain = boc_clampf(sus, 0.0f, 1.0f);
+    if (atk != e->last_atk || dec != e->last_dec || rel != e->last_rel) {
+        adsr_update_rates(e, atk, dec, sus, rel, scale, sr);
+    }
 }
 
 static inline float adsr_tick(boc_adsr_t *e) {
     switch (e->stage) {
         case ENV_ATTACK:
-            e->value += (1.08f - e->value) * e->attack_rate;
+            /* True linear ramp so long 1s..6.6s swells bloom evenly across the full duration! */
+            e->value += e->attack_rate;
             if (e->value >= 1.0f) {
                 e->value = 1.0f;
                 e->stage = ENV_DECAY;
@@ -107,6 +137,8 @@ void boc_voice_note_on(boc_voice_t *v, int midi_note, float velocity,
     v->age          = age_counter;
 
     if (v->amp_env.stage == ENV_IDLE) {
+        v->amp_env.value  = 0.0f;
+        v->filt_env.value = 0.0f;
         v->phase_a1    = boc_rng_unipolar(&v->rng);
         v->phase_a2    = boc_rng_unipolar(&v->rng);
         v->phase_a3    = boc_rng_unipolar(&v->rng);
@@ -127,7 +159,7 @@ void boc_voice_note_on(boc_voice_t *v, int midi_note, float velocity,
                       v->cal_env_scale, BOC_SAMPLE_RATE);
     adsr_update_rates(&v->filt_env,
                       params[P_FILT_ATTACK], params[P_FILT_DECAY],
-                      0.15f, params[P_FILT_RELEASE],
+                      0.25f, params[P_FILT_RELEASE],
                       v->cal_env_scale, BOC_SAMPLE_RATE);
 
     v->amp_env.stage  = ENV_ATTACK;
@@ -495,8 +527,15 @@ void boc_voice_process_block(boc_voice_t *v,
     if (v->pitch_sag_env < 0.0f) v->pitch_sag_env = 0.0f;
     float sag_semis = -v->pitch_sag_env * params[P_PITCH_SAG] * 1.15f;
 
-    /* Live sustain tracking without recomputing powf/expf */
-    v->amp_env.sustain = params[P_AMP_SUSTAIN];
+    /* Live ADSR tracking (zero CPU cost unless user actually turns an ADSR knob!) */
+    adsr_sync_live(&v->amp_env,
+                   params[P_AMP_ATTACK], params[P_AMP_DECAY],
+                   params[P_AMP_SUSTAIN], params[P_AMP_RELEASE],
+                   v->cal_env_scale, BOC_SAMPLE_RATE);
+    adsr_sync_live(&v->filt_env,
+                   params[P_FILT_ATTACK], params[P_FILT_DECAY],
+                   0.25f, params[P_FILT_RELEASE],
+                   v->cal_env_scale, BOC_SAMPLE_RATE);
 
     /* Portamento / glide */
     float glide_norm = params[P_GLIDE];
@@ -605,10 +644,11 @@ void boc_voice_process_block(boc_voice_t *v,
             break;
         }
 
-        /* Backwards-tape swell curve (slow concave bloom!) */
+        /* Natural perceptual swell curve (smooth loudness bloom on long attacks; deeper with SWEL!) */
+        float a_nat = a_env * (0.45f + 0.55f * a_env);
         float amp_shaped = (rev_swell > 0.02f)
-                           ? boc_lerpf(a_env, a_env * a_env * a_env, rev_swell)
-                           : a_env;
+                           ? boc_lerpf(a_nat, a_env * a_env * a_env, rev_swell)
+                           : a_nat;
 
         if ((i & 15) == 0) {
             float mc = boc_clampf(base_cut_mod + f_env * env_amt * 0.68f, 0.0f, 1.0f);
