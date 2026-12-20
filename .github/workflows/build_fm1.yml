@@ -20,7 +20,7 @@ jobs:
         run: fm1_base/tools/get_toolchain.sh
 
       - name: Fetch JieLi AC79 SDK files
-        run: fm1_base/firmware/bsp/tools/get_sdk.sh
+        run: fm1_base/firmware/bsp/tools/get_sdk.sh || fm1_base/firmware/bsp/tools/get_sdk.sh
 
       - name: Build Hexagon-78 FM-1 Firmware (.fwsc)
         run: python3 firmware_fm1/build_fwsc.py
@@ -28,7 +28,7 @@ jobs:
       - name: Build Online Playable WebAssembly Synth (hexagon78.wasm)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq clang lld
-          clang --target=wasm32 -O3 -std=c99 -nostdlib \
+          clang --target=wasm32 -O3 -std=c99 -nostdlib -fno-builtin \
             -fno-math-errno -fno-trapping-math \
             -Wno-unused-function -Wno-unused-parameter -Wno-initializer-overrides \
             -Isrc \

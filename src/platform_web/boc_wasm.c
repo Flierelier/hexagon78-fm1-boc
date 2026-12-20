@@ -24,6 +24,12 @@ void *memcpy(void *dst, const void *src, size_t n) {
     return dst;
 }
 
+size_t strlen(const char *s) {
+    size_t n = 0;
+    while (s[n]) n++;
+    return n;
+}
+
 /* Unity build of exact Hexagon-78 DSP + 240x240 LCD UI */
 #include "../dsp/boc_math.c"
 #include "../dsp/boc_voice.c"
